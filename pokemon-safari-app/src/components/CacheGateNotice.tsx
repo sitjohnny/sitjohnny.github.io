@@ -14,7 +14,7 @@ export function CacheGateNotice() {
       />
       <Link
         to="/boot"
-        className="touch-target pixel-border inline-flex items-center justify-center bg-accent px-4 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text touch-manipulation transition-transform duration-[80ms] ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+        className="touch-target inline-flex items-center justify-center rounded-[4px] bg-accent px-4 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text shadow-[4px_4px_0_#1a3324] touch-manipulation transition-transform duration-[80ms] ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         See progress
       </Link>

@@ -12,8 +12,8 @@ export function EmptyState({
   body = DEFAULT_BODY,
 }: EmptyStateProps) {
   return (
-    <div className="pixel-border mx-auto max-w-sm bg-dominant p-2">
-      <div className="space-y-3 p-2 text-center">
+    <div className="mx-auto w-full max-w-sm rounded-md border-2 border-text bg-surface p-5">
+      <div className="space-y-2 text-center">
         <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] tracking-[0.02em] text-text">
           {heading}
         </h2>

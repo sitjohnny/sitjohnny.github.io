@@ -35,7 +35,9 @@ export function BottomNav() {
               className={({ isActive }) =>
                 [
                   'touch-target relative flex w-full flex-col items-center justify-center gap-1 rounded-sm px-1 py-2 text-center transition-[color,transform] duration-150 ease-out',
-                  isActive ? 'text-accent' : 'text-on-secondary/80',
+                  // Gold text on canopy is only 2.84:1; the gold bar below carries
+                  // the active state and the label stays cream (4.97:1).
+                  isActive ? 'font-bold text-on-secondary' : 'text-on-secondary',
                 ].join(' ')
               }
             >

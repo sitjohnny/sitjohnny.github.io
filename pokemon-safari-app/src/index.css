@@ -4,12 +4,17 @@
   --color-dominant: #e3f2c9;
   --color-secondary: #2f7a4b;
   --color-accent: #e8b923;
+  /* Paper: cards, sheets and inputs share it; the 2px ink frame defines edges. */
+  --color-surface: #f5fbef;
+  /* Native control tint (checkbox accent) — same gold as the primary action. */
+  --color-primary: #e8b923;
   --color-dpad: #e67e22;
   --color-dpad-pressed: #c45f12;
   --color-destructive: #c45c4a;
   --color-text: #1a3324;
   --color-on-secondary: #f5fbef;
-  --color-muted: #6b8f6e;
+  /* 5.01:1 on dominant, 5.61:1 on surface — the old #6b8f6e was 3.08:1. */
+  --color-muted: #4e6b54;
   --font-display: 'Pixelify Sans', 'Courier New', monospace;
   /* Blockier pixel face for math lines — Pixelify Sans' rounded bowls make 2
      and 5 hard to tell apart at a glance. Same 0.7em cap height, 28% wider. */
@@ -34,8 +39,9 @@
     overscroll-behavior: none;
   }
 
+  /* Ink, not gold: gold on the field is 1.56:1, ink is 11.5:1. */
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-text);
     outline-offset: 2px;
   }
 }
@@ -46,15 +52,16 @@
     image-rendering: crisp-edges;
   }
 
-  .pixel-border {
-    border: 4px solid var(--color-secondary);
-    border-radius: 4px;
-    box-shadow: 4px 4px 0 #1a3324;
-  }
-
   .touch-target {
     min-width: 48px;
     min-height: 48px;
+  }
+
+  /* Horizontally scrolling chip rails: fade the right edge so off-screen
+     options read as "more this way" rather than clipped content. */
+  .scroll-fade-x {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
 
   .encounter-scrim {
@@ -69,7 +76,7 @@
   }
 
   .dex-tile-caught {
-    box-shadow: inset 0 -2px 0 var(--color-accent);
+    box-shadow: inset 0 -3px 0 var(--color-accent);
   }
 
   .dex-sparkle {
@@ -78,11 +85,14 @@
     right: 4px;
   }
 
+  /* Encounter card: paper on the scrim, 2px ink frame, soft offset instead of
+     the old heavy canopy frame + hard black shadow. The left stripe is set
+     inline from the Pokémon's primary type. */
   .gba-dialog {
-    background-color: #f5fbef;
-    border: 4px solid var(--color-secondary);
-    border-radius: 4px;
-    box-shadow: 4px 4px 0 #1a3324;
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-text);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-text) 30%, transparent);
   }
 
   .encounter-flash {
@@ -122,7 +132,7 @@
   }
 
   .timing-band-miss {
-    background: color-mix(in srgb, #6b8f6e 35%, #f5fbef);
+    background: color-mix(in srgb, var(--color-muted) 35%, var(--color-surface));
   }
 
   .timing-band-good {

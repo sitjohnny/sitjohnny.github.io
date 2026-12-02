@@ -119,7 +119,9 @@ export function DPad({ onPress, onRelease, className = '' }: DPadProps) {
               'shadow-[2px_2px_0_#1A3324] touch-manipulation transition-transform duration-[80ms]',
               'ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
               ARM_CELL[dir],
-              pressed ? 'bg-dpad-pressed text-on-secondary' : 'bg-dpad text-on-secondary',
+              // Cream chevrons were 2.70:1 on orange. Ink is 4.78:1 (3.24:1
+              // while pressed), and the fill change still signals press.
+              pressed ? 'bg-dpad-pressed text-text' : 'bg-dpad text-text',
             ].join(' ')}
           >
             <Chevron dir={dir} />

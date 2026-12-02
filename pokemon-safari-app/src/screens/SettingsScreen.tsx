@@ -44,6 +44,15 @@ export function eraseProgress(): void {
   window.location.reload()
 }
 
+const SECTION_HEADING_CLASS =
+  'mb-2 font-[family-name:var(--font-display)] text-[16px] font-bold leading-[1.2] tracking-[0.02em] text-text'
+
+/** Paper card: settings are a sheet of rows, not a stack of framed blocks. */
+const CARD_CLASS = 'rounded-md border-2 border-text bg-surface px-3'
+
+const ROW_CLASS =
+  'flex min-h-12 cursor-pointer gap-3 py-3 font-[family-name:var(--font-body)] text-[16px] leading-[1.5] text-text'
+
 export function SettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [math, setMath] = useState(loadMathEducationSettings)
@@ -83,75 +92,77 @@ export function SettingsScreen() {
       <header className="shrink-0 bg-dominant px-4 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
         <ScreenTitle>Settings</ScreenTitle>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-[max(48px,env(safe-area-inset-bottom))]">
-        <fieldset className="flex flex-col gap-3 border-0 p-0">
-          <legend className="font-[family-name:var(--font-display)] text-[18px] font-bold leading-[1.2] tracking-[0.02em] text-text">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-[max(48px,env(safe-area-inset-bottom))]">
+        <fieldset className="flex flex-col border-0 p-0">
+          <legend className={SECTION_HEADING_CLASS}>
             {mathSettingsCopy.operatorsHeading}
           </legend>
-          <ul className="flex flex-col gap-2">
-            {OPERATOR_KEYS.map((key) => {
-              const label = mathSettingsCopy.operators[key]
-              const checked = math.operators[key]
-              const disabled = checked && countEnabledOperators(math) === 1
-              return (
-                <li key={key}>
-                  <label className="flex cursor-pointer items-center gap-3 font-[family-name:var(--font-body)] text-[16px] leading-[1.5] text-text">
-                    <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-primary"
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggleOperator(key)}
-                    />
-                    {label}
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
+          <div className={CARD_CLASS}>
+            <ul className="divide-y divide-text/10">
+              {OPERATOR_KEYS.map((key) => {
+                const label = mathSettingsCopy.operators[key]
+                const checked = math.operators[key]
+                const disabled = checked && countEnabledOperators(math) === 1
+                return (
+                  <li key={key}>
+                    <label className={`${ROW_CLASS} items-center`}>
+                      <input
+                        type="checkbox"
+                        className="size-5 shrink-0 accent-primary"
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={() => toggleOperator(key)}
+                      />
+                      {label}
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3 border-0 p-0">
-          <legend className="font-[family-name:var(--font-display)] text-[18px] font-bold leading-[1.2] tracking-[0.02em] text-text">
+        <fieldset className="flex flex-col border-0 p-0">
+          <legend className={SECTION_HEADING_CLASS}>
             {mathSettingsCopy.levelsHeading}
           </legend>
-          <label className="flex cursor-pointer items-center gap-3 font-[family-name:var(--font-body)] text-[16px] leading-[1.5] text-text">
-            <input
-              type="checkbox"
-              className="size-5 shrink-0 accent-primary"
-              checked={allLevelsEnabled(math)}
-              onChange={(e) => toggleAllLevels(e.target.checked)}
-            />
-            {mathSettingsCopy.allLevels}
-          </label>
-          <ul className="flex flex-col gap-3">
-            {LEVEL_KEYS.map((level) => {
-              const { label, description } = mathSettingsCopy.levels[level]
-              const checked = math.levels[level]
-              const disabled = checked && countEnabledLevels(math) === 1
-              return (
-                <li key={level}>
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 size-5 shrink-0 accent-primary"
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggleLevel(level)}
-                    />
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-[family-name:var(--font-body)] text-[16px] leading-[1.5] text-text">
-                        {label}
+          <div className={CARD_CLASS}>
+            <label className={`${ROW_CLASS} items-center border-b border-text/10`}>
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-primary"
+                checked={allLevelsEnabled(math)}
+                onChange={(e) => toggleAllLevels(e.target.checked)}
+              />
+              {mathSettingsCopy.allLevels}
+            </label>
+            <ul className="divide-y divide-text/10">
+              {LEVEL_KEYS.map((level) => {
+                const { label, description } = mathSettingsCopy.levels[level]
+                const checked = math.levels[level]
+                const disabled = checked && countEnabledLevels(math) === 1
+                return (
+                  <li key={level}>
+                    <label className={`${ROW_CLASS} items-start`}>
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-5 shrink-0 accent-primary"
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={() => toggleLevel(level)}
+                      />
+                      <span className="flex flex-col gap-0.5">
+                        <span>{label}</span>
+                        <span className="font-[family-name:var(--font-body)] text-[14px] leading-[1.4] text-muted">
+                          {description}
+                        </span>
                       </span>
-                      <span className="font-[family-name:var(--font-body)] text-[14px] leading-[1.4] text-muted">
-                        {description}
-                      </span>
-                    </span>
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         </fieldset>
 
         <div className="mt-auto flex justify-center pt-2">
@@ -166,7 +177,7 @@ export function SettingsScreen() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-save-title"
-          className="pixel-border fixed inset-x-4 top-1/3 z-20 mx-auto max-w-sm bg-dominant p-4 shadow-none"
+          className="fixed inset-x-4 top-1/3 z-20 mx-auto max-w-sm rounded-md border-2 border-text bg-surface p-5 shadow-[4px_4px_0_rgba(26,51,36,0.32)]"
         >
           <h2
             id="reset-save-title"

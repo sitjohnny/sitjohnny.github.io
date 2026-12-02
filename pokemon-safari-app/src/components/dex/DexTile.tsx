@@ -43,8 +43,9 @@ export function DexTile({ speciesId, entry, onSelect, pokemon }: DexTileProps) {
       aria-label={accessibleName}
       onClick={() => onSelect(speciesId)}
       className={[
-        'touch-target pixel-border relative flex flex-col items-center justify-center gap-1 bg-dominant p-1 touch-manipulation',
-        'transition-transform duration-[80ms] ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
+        // Paper tile with a 2px frame: the grid stays quiet so caught tiles read.
+        'touch-target relative flex flex-col items-center justify-center gap-1 rounded-[5px] border-2 border-text bg-surface p-1 touch-manipulation',
+        'transition-transform duration-[120ms] ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
         !isUnknown ? 'dex-tile-caught' : '',
       ]
         .filter(Boolean)
@@ -69,7 +70,10 @@ export function DexTile({ speciesId, entry, onSelect, pokemon }: DexTileProps) {
       )}
       <span
         aria-hidden="true"
-        className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-text"
+        className={[
+          'font-[family-name:var(--font-numeral)] text-[12px] leading-[1.4]',
+          tile.kind === 'caught' ? 'text-text' : 'text-muted',
+        ].join(' ')}
       >
         #{num}
       </span>

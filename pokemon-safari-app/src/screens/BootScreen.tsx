@@ -69,22 +69,23 @@ export function BootScreen() {
       <div className="flex w-full max-w-[320px] flex-col items-center gap-6">
         <ScreenTitle>Getting ready</ScreenTitle>
 
-        <p className="font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text">
-          Catching them all… {done}/{total}
-        </p>
-
-        <div
-          role="progressbar"
-          aria-label="Catching them all"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={done}
-          className="pixel-border h-4 w-full overflow-hidden bg-dominant"
-        >
+        <div className="w-full rounded-md border-2 border-text bg-surface p-4 shadow-[3px_3px_0_#1a3324]">
+          <p className="font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text">
+            Catching them all… {done}/{total}
+          </p>
           <div
-            className="h-full rounded-[4px] bg-accent transition-[width] duration-150 ease-out motion-reduce:transition-none"
-            style={{ width: `${pct}%` }}
-          />
+            role="progressbar"
+            aria-label="Catching them all"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done}
+            className="mt-3 h-2 w-full overflow-hidden rounded-full border border-text/35 bg-dominant"
+          >
+            <div
+              className="h-full origin-left bg-accent transition-transform duration-150 ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${pct / 100})` }}
+            />
+          </div>
         </div>
       </div>
     </section>

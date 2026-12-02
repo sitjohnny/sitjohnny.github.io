@@ -58,9 +58,10 @@ describe('DexHeader mode filters', () => {
     })
 
     expect(
-      screen.getByText(
-        new RegExp(`Seen 1/${MEGA_CATALOG_LENGTH}\\s*·\\s*Caught 0/${MEGA_CATALOG_LENGTH}`),
-      ),
+      screen.getByRole('group', { name: `Seen 1 of ${MEGA_CATALOG_LENGTH}` }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: `Caught 0 of ${MEGA_CATALOG_LENGTH}` }),
     ).toBeInTheDocument()
   })
 
@@ -69,7 +70,7 @@ describe('DexHeader mode filters', () => {
     const { onModeChange } = renderHeader()
 
     const group = screen.getByRole('group', { name: 'Dex mode filter' })
-    expect(within(group).getByRole('button', { name: 'All' })).toHaveAttribute(
+    expect(within(group).getByRole('button', { name: 'All dexes' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

@@ -12,7 +12,7 @@ type DexGridProps = {
  */
 export function DexGrid({ dex, speciesIds, onSelect }: DexGridProps) {
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-4 gap-1.5">
       {speciesIds.map((id) => (
         <DexTile
           key={id}

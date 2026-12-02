@@ -207,7 +207,7 @@ export function EducationQuestion({
               onChange={handleSpellingChange}
               onKeyDown={handleKeyDown}
               disabled={locked}
-              className="pixel-border min-h-12 w-full bg-surface px-3 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text"
+              className="min-h-12 w-full rounded-md border-2 border-text bg-surface px-3 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text"
             />
           </div>
 
@@ -301,7 +301,7 @@ export function EducationQuestion({
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             disabled={locked}
-            className="pixel-border min-h-12 w-full bg-surface px-3 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text"
+            className="min-h-12 w-full rounded-md border-2 border-text bg-surface px-3 py-3 font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text"
           />
         </div>
 

@@ -76,9 +76,10 @@ describe('DexScreen browse + stub sheet (DEX-03)', () => {
     renderDex()
     expect(screen.getByRole('heading', { name: 'Pokédex' })).toBeInTheDocument()
     expect(
-      screen.getByText(
-        new RegExp(`Seen 0/${TOTAL_ROSTER_COUNT}\\s*·\\s*Caught 0/${TOTAL_ROSTER_COUNT}`),
-      ),
+      screen.getByRole('group', { name: `Seen 0 of ${TOTAL_ROSTER_COUNT}` }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: `Caught 0 of ${TOTAL_ROSTER_COUNT}` }),
     ).toBeInTheDocument()
   })
 
@@ -149,9 +150,10 @@ describe('DexScreen browse + stub sheet (DEX-03)', () => {
     renderDex()
 
     expect(
-      screen.getByText(
-        new RegExp(`Seen 1/${TOTAL_ROSTER_COUNT}\\s*·\\s*Caught 1/${TOTAL_ROSTER_COUNT}`),
-      ),
+      screen.getByRole('group', { name: `Seen 1 of ${TOTAL_ROSTER_COUNT}` }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: `Caught 1 of ${TOTAL_ROSTER_COUNT}` }),
     ).toBeInTheDocument()
     const tile = screen.getByRole('button', { name: /#025 Pikachu/i })
     const img = within(tile).getByRole('img')
@@ -197,9 +199,10 @@ describe('DexScreen filters (DEX filters)', () => {
     await user.click(screen.getByRole('button', { name: 'Mega' }))
 
     expect(
-      screen.getByText(
-        new RegExp(`Seen 0/${MEGA_CATALOG_LENGTH}\\s*·\\s*Caught 0/${MEGA_CATALOG_LENGTH}`),
-      ),
+      screen.getByRole('group', { name: `Seen 0 of ${MEGA_CATALOG_LENGTH}` }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: `Caught 0 of ${MEGA_CATALOG_LENGTH}` }),
     ).toBeInTheDocument()
     expect(dexTileButtons().length).toBe(MEGA_CATALOG_LENGTH)
   })
@@ -223,9 +226,10 @@ describe('DexScreen filters (DEX filters)', () => {
     await user.click(screen.getByRole('button', { name: 'Mega' }))
 
     expect(
-      screen.getByText(
-        new RegExp(`Seen 0/${MEGA_CATALOG_LENGTH}\\s*·\\s*Caught 0/${MEGA_CATALOG_LENGTH}`),
-      ),
+      screen.getByRole('group', { name: `Seen 0 of ${MEGA_CATALOG_LENGTH}` }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: `Caught 0 of ${MEGA_CATALOG_LENGTH}` }),
     ).toBeInTheDocument()
   })
 })
