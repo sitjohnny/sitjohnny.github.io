@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { PixelButton } from '@/components/PixelButton'
+import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
 import { EncounterPokemonShowcase } from '@/components/encounter/EncounterPokemonShowcase'
 import { encounterDialogAccentProps } from '@/data/typeColors'
 import { spellingCopy, spellingImageTimeoutMs } from '@/data/educationConfig'
@@ -304,15 +305,14 @@ export function EducationQuestion({
           />
         </div>
 
-        <PixelButton
-          type="button"
+        <EncounterActionButton
           variant="primary"
           className="w-full"
           disabled={!canSubmit}
-          onClick={handleSubmit}
+          onActivate={handleSubmit}
         >
           Submit Answer
-        </PixelButton>
+        </EncounterActionButton>
 
         {feedback ? (
           <p

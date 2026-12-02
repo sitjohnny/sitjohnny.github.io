@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { PixelButton } from '@/components/PixelButton'
+import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
 import { EncounterPokemonShowcase } from '@/components/encounter/EncounterPokemonShowcase'
 import { captureCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
@@ -161,14 +161,14 @@ export function TimingBar({
         />
         <div ref={indicatorRef} className="timing-indicator" />
       </div>
-      <PixelButton
+      <EncounterActionButton
         variant="primary"
         className="w-full min-h-14"
         disabled={!canCapture}
-        onClick={handleCapture}
+        onActivate={handleCapture}
       >
         {captureCopy.captureCta}
-      </PixelButton>
+      </EncounterActionButton>
     </div>
   )
 }

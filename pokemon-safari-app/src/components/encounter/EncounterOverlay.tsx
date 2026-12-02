@@ -92,13 +92,13 @@ export function EncounterOverlay() {
   return (
     <div
       ref={dialogRef}
-      className="encounter-scrim absolute inset-0 z-20 flex flex-col items-center justify-center px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(16px,env(safe-area-inset-top))]"
+      className="encounter-scrim fixed inset-0 z-30 flex flex-col items-start overflow-y-auto overscroll-contain px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(16px,env(safe-area-inset-top))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
       tabIndex={-1}
     >
-      <div id="encounter-stage-content" className="w-full max-w-sm">
+      <div id="encounter-stage-content" className="m-auto w-full max-w-sm">
         {showError || !session || !pokemon ? (
           <div className="flex flex-col gap-4">
             <EmptyState heading={ERROR_HEADING} body={ERROR_BODY} />
