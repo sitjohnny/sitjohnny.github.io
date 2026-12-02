@@ -34,7 +34,7 @@ export type MathEducationQuestion = {
   a: number
   b: number
   expected: number
-  /** Equation shown on Quick recap, e.g. `7 × 8 = 56` or `48 ÷ 6 = 8`. */
+  /** Equation shown on the recap, e.g. `7 × 8 = 56` or `48 ÷ 6 = 8`. */
   recapLine: string
 }
 

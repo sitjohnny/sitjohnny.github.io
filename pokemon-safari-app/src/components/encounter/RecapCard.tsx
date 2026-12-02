@@ -64,7 +64,7 @@ export function RecapCard({
         {showImageBlock ? (
           <img
             src={imageUrl!}
-            alt="Quick recap spelling picture"
+            alt="Recap spelling picture"
             onLoad={handleImageLoad}
             onError={handleImageError}
             className="max-h-36 w-full max-w-xs object-cover"

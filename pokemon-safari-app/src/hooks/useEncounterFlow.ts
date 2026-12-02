@@ -246,7 +246,7 @@ export function continueFromFlee(): void {
   continueFromResult()
 }
 
-/** Overlay: Continue on the Quick recap always returns to explore. */
+/** Overlay: Continue on the recap always returns to explore. */
 export function dismissRecap(): void {
   if (useEncounterStore.getState().stage !== 'recap') return
   useEncounterStore.getState().close()

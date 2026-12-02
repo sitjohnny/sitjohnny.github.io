@@ -34,7 +34,7 @@ describe('RecapCard', () => {
     expect(screen.getByText(recapCopy.closing)).toBeInTheDocument()
   })
 
-  it('renders spelling image and word on Quick recap', () => {
+  it('renders spelling image and word on the recap', () => {
     render(
       <RecapCard pokemon={charmander}
         equation="elephant"
