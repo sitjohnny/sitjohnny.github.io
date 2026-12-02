@@ -167,7 +167,7 @@ export function BallShake({
 
   return (
     <div
-      className="encounter-throw flex w-full flex-col"
+      className="encounter-scene encounter-throw flex w-full flex-col"
       data-phase={phase}
       style={{ '--stage-color': primaryTypeColor(pokemon.types) } as CSSProperties}
     >
@@ -213,7 +213,7 @@ export function BallShake({
           <span className="encounter-throw-badge">{typeLabel(primaryType)}</span>
         ) : null}
       </div>
-      <div className="encounter-throw-sheet">
+      <div className="encounter-sheet">
         <div className="encounter-throw-head">
           <p className="encounter-throw-label">{throwLabel}</p>
           <div className="encounter-throw-pips" aria-hidden="true">

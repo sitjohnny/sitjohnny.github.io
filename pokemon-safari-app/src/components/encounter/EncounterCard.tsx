@@ -7,6 +7,11 @@ import type { PokemonDto } from '@/types/pokemon'
 type EncounterCardProps = {
   pokemon: PokemonDto
   shiny?: boolean
+  /**
+   * `card` docks a paper card over the Safari; `scene` fills the screen with the
+   * type-tinted clearing, for the Pokémon moments (result, recap).
+   */
+  variant?: 'card' | 'scene'
   children: ReactNode
 }
 
@@ -16,17 +21,31 @@ type EncounterCardProps = {
  * stops the sprite, the question and the answer competing in one column and
  * keeps the action in the thumb zone.
  */
-export function EncounterCard({ pokemon, shiny = false, children }: EncounterCardProps) {
+export function EncounterCard({
+  pokemon,
+  shiny = false,
+  variant = 'card',
+  children,
+}: EncounterCardProps) {
   const stageColor = primaryTypeColor(pokemon.types)
+  const scene = variant === 'scene'
 
   return (
     <div
-      className="gba-dialog flex w-full flex-col overflow-hidden"
+      className={
+        scene
+          ? 'encounter-scene flex w-full flex-col'
+          : 'gba-dialog flex w-full flex-col overflow-hidden'
+      }
       data-primary-type={pokemon.types[0] ?? ''}
+      style={{ '--stage-color': stageColor } as CSSProperties}
     >
       <div
-        className="encounter-stage flex flex-col items-center justify-center gap-2 border-b-2 border-text px-4 py-6"
-        style={{ '--stage-color': stageColor } as CSSProperties}
+        className={
+          scene
+            ? 'encounter-clearing'
+            : 'encounter-stage flex flex-col items-center justify-center gap-2 border-b-2 border-text px-4 py-6'
+        }
       >
         <PokemonSprite
           pokemon={pokemon}
@@ -46,7 +65,15 @@ export function EncounterCard({ pokemon, shiny = false, children }: EncounterCar
           </div>
         ) : null}
       </div>
-      <div className="flex flex-col gap-4 p-4 text-center">{children}</div>
+      <div
+        className={
+          scene
+            ? 'encounter-sheet flex flex-col gap-3 text-center'
+            : 'flex flex-col gap-4 p-4 text-center'
+        }
+      >
+        {children}
+      </div>
     </div>
   )
 }

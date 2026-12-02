@@ -15,7 +15,7 @@ type FleeCardProps = {
  */
 export function FleeCard({ pokemon, shiny = false, onContinue }: FleeCardProps) {
   return (
-    <EncounterCard pokemon={pokemon} shiny={shiny}>
+    <EncounterCard pokemon={pokemon} shiny={shiny} variant="scene">
       <h2
         id="encounter-flee-heading"
         className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text"

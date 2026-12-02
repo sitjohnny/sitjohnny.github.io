@@ -170,6 +170,8 @@ export function EncounterOverlay() {
           />
         ) : showRecap && education ? (
           <RecapCard
+            pokemon={pokemon}
+            shiny={session.shiny}
             equation={education.recapLine}
             imageUrl={education.imageUrl}
             photographer={education.photographer}

@@ -16,7 +16,7 @@ export function CaughtCard({ pokemon, shiny = false, onContinue }: CaughtCardPro
   const body = captureCopy.gotchaBody.replace('{Name}', pokemon.name)
 
   return (
-    <EncounterCard pokemon={pokemon} shiny={shiny}>
+    <EncounterCard pokemon={pokemon} shiny={shiny} variant="scene">
       <h2
         id="encounter-caught-heading"
         className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text"

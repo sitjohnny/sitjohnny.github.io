@@ -27,13 +27,14 @@ describe('CaughtCard', () => {
     expect(screen.getByText('Grass')).toBeInTheDocument()
     expect(screen.getByText('Poison')).toBeInTheDocument()
 
-    const dialog = screen.getByRole('heading', { name: captureCopy.gotchaHeading }).closest(
-      '.gba-dialog',
-    )
+    const dialog = screen
+      .getByRole('heading', { name: captureCopy.gotchaHeading })
+      .closest('[data-primary-type]')
     expect(dialog).toHaveAttribute('data-primary-type', 'grass')
-    const stage = dialog?.querySelector('.encounter-stage')
-    expect(stage).not.toBeNull()
-    expect(stage?.getAttribute('style')).toContain(typeColors.grass)
+    expect(
+      dialog?.querySelector('.encounter-stage, .encounter-clearing'),
+    ).not.toBeNull()
+    expect(dialog?.getAttribute('style')).toContain(typeColors.grass)
   })
 
   it('calls onContinue from the primary button', async () => {

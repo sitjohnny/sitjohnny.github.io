@@ -186,8 +186,9 @@ describe('TimingBar', () => {
     const group = screen.getByRole('group', { name: /timing/i })
     const dialog = group.querySelector('.gba-dialog')
     expect(dialog).toHaveAttribute('data-primary-type', 'electric')
-    const stage = dialog?.querySelector('.encounter-stage')
-    expect(stage).not.toBeNull()
-    expect(stage?.getAttribute('style')).toContain(typeColors.electric)
+    expect(
+      dialog?.querySelector('.encounter-stage, .encounter-clearing'),
+    ).not.toBeNull()
+    expect(dialog?.getAttribute('style')).toContain(typeColors.electric)
   })
 })

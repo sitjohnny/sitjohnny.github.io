@@ -275,9 +275,10 @@ describe('EducationQuestion', () => {
     expect(screen.getByText('Electric')).toBeInTheDocument()
     const dialog = screen.getByRole('heading', { name: 'pikachu' }).closest('.gba-dialog')
     expect(dialog).toHaveAttribute('data-primary-type', 'electric')
-    const stage = dialog?.querySelector('.encounter-stage')
-    expect(stage).not.toBeNull()
-    expect(stage?.getAttribute('style')).toContain(typeColors.electric)
+    expect(
+      dialog?.querySelector('.encounter-stage, .encounter-clearing'),
+    ).not.toBeNull()
+    expect(dialog?.getAttribute('style')).toContain(typeColors.electric)
   })
 
   it('shows loading copy before the image loads', () => {

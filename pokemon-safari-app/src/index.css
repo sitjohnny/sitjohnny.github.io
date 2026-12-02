@@ -171,6 +171,7 @@
   }
 
   /* Throw scene: one clearing tinted by the species' type, paper sheet below. */
+  .encounter-scene,
   .encounter-throw {
     position: relative;
     height: calc(100dvh - 40px);
@@ -318,7 +319,7 @@
     background: var(--stage-color, var(--color-muted));
   }
 
-  .encounter-throw-sheet {
+  .encounter-sheet {
     flex: 0 0 auto;
     margin: 0 12px 12px;
     padding: 14px 16px 16px;
@@ -361,6 +362,17 @@
   .throw-pip[data-filled='true'] {
     background-color: var(--color-accent);
     animation: throw-pip-fill 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  /* The correction is pressed onto the result sheet rather than replacing it:
+     one framed block, stamped in from slightly above size. */
+  .recap-stamp {
+    padding: 12px 14px;
+    border: 2px solid var(--color-text);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-surface) 55%, var(--color-dominant));
+    box-shadow: 3px 3px 0 var(--color-text);
+    animation: recap-stamp 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 
   .encounter-throw-line {
@@ -605,6 +617,17 @@
   100% {
     opacity: 0;
     transform: scale(1.25);
+  }
+}
+
+@keyframes recap-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
   }
 }
 

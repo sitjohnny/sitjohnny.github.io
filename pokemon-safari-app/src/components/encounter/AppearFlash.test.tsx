@@ -44,9 +44,10 @@ describe('AppearFlash', () => {
 
     const dialog = screen.getByText(/A wild charmander appeared!/i).closest('.gba-dialog')
     expect(dialog).toHaveAttribute('data-primary-type', 'fire')
-    const stage = dialog?.querySelector('.encounter-stage')
-    expect(stage).not.toBeNull()
-    expect(stage?.getAttribute('style')).toContain(typeColors.fire)
+    expect(
+      dialog?.querySelector('.encounter-stage, .encounter-clearing'),
+    ).not.toBeNull()
+    expect(dialog?.getAttribute('style')).toContain(typeColors.fire)
   })
 
   it('uses a type-tinted flash wash when motion is allowed', () => {
