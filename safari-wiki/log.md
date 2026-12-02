@@ -90,3 +90,9 @@ Append-only history. Newest entries at the bottom.
 - The recap is the same card as the result, so it keeps that card's heading — "Gotcha!" or "It got away!" — instead of announcing itself as "Quick recap". Only the sheet's content changes.
 - The correction is pressed onto the sheet beneath the heading (260ms scale/rotate settle) rather than replacing the celebration, so a wrong answer reads as an addition to the catch, not a new screen.
 - The heading is carried from the encounter outcome (`session.lastCaught`), not from copy inside the recap.
+
+## [2026-12-02] decision | Prototypes live in the design wiki
+
+- Design studies move to `safari-wiki/prototypes/`, one folder per study, served locally with a static file server.
+- They never live in `pokemon-safari-app/public/`: everything there is copied into the build and published to GitHub Pages, which leaked an unfinished study earlier.
+- Studies stay out of the app's toolchain — no bundler, no framework, no tests — and are deleted once their decision is written up.
