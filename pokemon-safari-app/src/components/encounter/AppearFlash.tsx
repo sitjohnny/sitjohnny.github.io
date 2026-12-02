@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { EncounterPokemonShowcase } from '@/components/encounter/EncounterPokemonShowcase'
+import { EncounterCard } from '@/components/encounter/EncounterCard'
 import { encounterTimingMs } from '@/data/rates'
-import { encounterDialogAccentProps, primaryTypeColor } from '@/data/typeColors'
+import { primaryTypeColor } from '@/data/typeColors'
 import { prefersReducedMotion } from '@/hooks/useMapCamera'
 import type { RarityBand } from '@/types/encounter'
 import type { PokemonDto } from '@/types/pokemon'
@@ -26,7 +26,6 @@ export function AppearFlash({
 }: AppearFlashProps) {
   const reducedMotion = prefersReducedMotion()
   const accentColor = primaryTypeColor(pokemon.types)
-  const accentProps = encounterDialogAccentProps(pokemon.types)
 
   useEffect(() => {
     const delay = reducedMotion
@@ -37,28 +36,23 @@ export function AppearFlash({
   }, [onComplete, reducedMotion])
 
   return (
-    <div
-      className="gba-dialog relative flex w-full flex-col items-center gap-2 overflow-hidden p-6 text-center"
-      {...accentProps}
-    >
+    <div className="relative w-full">
       {!reducedMotion ? (
         <div
-          className="encounter-flash pointer-events-none absolute inset-0 z-10"
+          className="encounter-flash pointer-events-none absolute inset-0 z-10 rounded-lg"
           style={{ backgroundColor: `${accentColor}33` }}
         />
       ) : null}
-      <EncounterPokemonShowcase pokemon={pokemon} shiny={shiny} />
-      <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text">
-        {pokemon.name}
-      </h2>
-      {rarity !== 'common' ? (
-        <p className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-muted">
-          {RARITY_LABEL[rarity]}
+      <EncounterCard pokemon={pokemon} shiny={shiny}>
+        {rarity !== 'common' ? (
+          <p className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-muted">
+            {RARITY_LABEL[rarity]}
+          </p>
+        ) : null}
+        <p aria-live="polite" className="font-[family-name:var(--font-body)] text-[16px]">
+          A wild {pokemon.name} appeared!
         </p>
-      ) : null}
-      <p aria-live="polite" className="font-[family-name:var(--font-body)] text-[16px]">
-        A wild {pokemon.name} appeared!
-      </p>
+      </EncounterCard>
     </div>
   )
 }

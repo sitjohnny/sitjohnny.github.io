@@ -98,7 +98,7 @@ export function EncounterOverlay() {
       aria-labelledby={labelledBy}
       tabIndex={-1}
     >
-      <div id="encounter-stage-content" className="m-auto w-full max-w-sm">
+      <div id="encounter-stage-content" className="mt-auto w-full max-w-sm">
         {showError || !session || !pokemon ? (
           <div className="flex flex-col gap-4">
             <EmptyState heading={ERROR_HEADING} body={ERROR_BODY} />

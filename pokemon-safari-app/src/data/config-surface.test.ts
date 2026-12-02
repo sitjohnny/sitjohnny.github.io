@@ -38,7 +38,7 @@ import { biomeUnlockThresholds } from '@/data/unlocks'
 import { dailyRewardAmounts } from '@/data/dailyRewards'
 import { captureModifiers } from '@/data/captureModifiers'
 import { timingBar } from '@/data/timingBar'
-import { primaryTypeAccentStyle, primaryTypeColor, typeColors } from '@/data/typeColors'
+import { primaryTypeColor, typeColors } from '@/data/typeColors'
 import {
   POCKET_NOISE_SCALE,
   pocketHabitats,
@@ -292,11 +292,6 @@ describe('DATA-03 config surface', () => {
     expect(primaryTypeColor(['fire', 'flying'])).toBe(typeColors.fire)
     expect(primaryTypeColor([])).toBe('#787878')
     expect(primaryTypeColor(['unknown'])).toBe('#787878')
-    expect(primaryTypeAccentStyle(['water'])).toEqual({
-      borderLeftWidth: 4,
-      borderLeftStyle: 'solid',
-      borderLeftColor: typeColors.water,
-    })
   })
 
   it('exports forest pocket thresholds, habitats, and habitat weights', () => {

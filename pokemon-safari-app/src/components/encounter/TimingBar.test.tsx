@@ -157,7 +157,7 @@ describe('TimingBar', () => {
     expect(screen.getByText(/Throw 1 of 1/)).toBeInTheDocument()
   })
 
-  it('shows artwork, type badges, and primary type accent', () => {
+  it('shows artwork, type badges, and a type-tinted stage', () => {
     const typed = makePokemonDto(25, {
       name: 'pikachu',
       types: ['electric'],
@@ -183,8 +183,11 @@ describe('TimingBar', () => {
       'https://example.test/art/25.png',
     )
     expect(screen.getByText('Electric')).toBeInTheDocument()
-    const dialog = screen.getByRole('group', { name: /timing/i })
+    const group = screen.getByRole('group', { name: /timing/i })
+    const dialog = group.querySelector('.gba-dialog')
     expect(dialog).toHaveAttribute('data-primary-type', 'electric')
-    expect(dialog).toHaveStyle({ borderLeftColor: typeColors.electric })
+    const stage = dialog?.querySelector('.encounter-stage')
+    expect(stage).not.toBeNull()
+    expect(stage?.getAttribute('style')).toContain(typeColors.electric)
   })
 })

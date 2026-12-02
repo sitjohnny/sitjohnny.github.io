@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
-import { EncounterPokemonShowcase } from '@/components/encounter/EncounterPokemonShowcase'
+import { EncounterCard } from '@/components/encounter/EncounterCard'
 import { captureCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
-import { encounterDialogAccentProps } from '@/data/typeColors'
 import { timingBar } from '@/data/timingBar'
 import { pingPong } from '@/game/timing'
 import { capture } from '@/hooks/useEncounterFlow'
@@ -70,7 +69,6 @@ export function TimingBar({
     .replace('{max}', String(maxThrows))
   const boostLabel = captureCopy.mathBoost.replace('{n}', String(bonusPercent))
   const canCapture = !locked && !frozen
-  const accentProps = encounterDialogAccentProps(pokemon.types)
 
   function writeIndicator(pos: number): void {
     const track = trackRef.current
@@ -121,16 +119,8 @@ export function TimingBar({
   }
 
   return (
-    <div
-      role="group"
-      aria-label={TIMING_GROUP_LABEL}
-      className="gba-dialog flex w-full flex-col items-center gap-4 p-6 text-center"
-      {...accentProps}
-    >
-      <EncounterPokemonShowcase pokemon={pokemon} shiny={shiny} />
-      <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text">
-        {pokemon.name}
-      </h2>
+    <div role="group" aria-label={TIMING_GROUP_LABEL} className="w-full">
+      <EncounterCard pokemon={pokemon} shiny={shiny}>
       <p className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-muted">
         {throwLabel}
       </p>
@@ -169,6 +159,7 @@ export function TimingBar({
       >
         {captureCopy.captureCta}
       </EncounterActionButton>
+      </EncounterCard>
     </div>
   )
 }

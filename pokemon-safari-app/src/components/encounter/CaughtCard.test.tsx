@@ -19,7 +19,7 @@ const grassPokemon = makePokemonDto(1, {
 afterEach(cleanup)
 
 describe('CaughtCard', () => {
-  it('shows artwork, type badges, and primary type accent', () => {
+  it('shows artwork, type badges, and a type-tinted stage', () => {
     render(<CaughtCard pokemon={grassPokemon} onContinue={vi.fn()} />)
 
     const img = screen.getByRole('img', { name: 'bulbasaur' })
@@ -31,10 +31,9 @@ describe('CaughtCard', () => {
       '.gba-dialog',
     )
     expect(dialog).toHaveAttribute('data-primary-type', 'grass')
-    expect(dialog).toHaveStyle({
-      borderLeftWidth: '4px',
-      borderLeftColor: typeColors.grass,
-    })
+    const stage = dialog?.querySelector('.encounter-stage')
+    expect(stage).not.toBeNull()
+    expect(stage?.getAttribute('style')).toContain(typeColors.grass)
   })
 
   it('calls onContinue from the primary button', async () => {

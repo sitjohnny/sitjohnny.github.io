@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { PixelButton } from '@/components/PixelButton'
 import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
-import { EncounterPokemonShowcase } from '@/components/encounter/EncounterPokemonShowcase'
-import { encounterDialogAccentProps } from '@/data/typeColors'
+import { EncounterCard } from '@/components/encounter/EncounterCard'
 import { spellingCopy, spellingImageTimeoutMs } from '@/data/educationConfig'
 import {
   pickSpellingHintIndices,
@@ -70,7 +69,6 @@ export function EducationQuestion({
   }, [question.factKey])
 
   const locked = feedback !== null || submitted
-  const accentProps = encounterDialogAccentProps(pokemon.types)
 
   function commitSubmit(raw: string) {
     if (submittedRef.current) return
@@ -142,15 +140,7 @@ export function EducationQuestion({
         : null
 
     return (
-      <div
-        className="gba-dialog flex w-full flex-col items-center gap-6 px-6 py-6 text-center"
-        {...accentProps}
-      >
-        <EncounterPokemonShowcase pokemon={pokemon} shiny={shiny} />
-        <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text">
-          {pokemon.name}
-        </h2>
-
+      <EncounterCard pokemon={pokemon} shiny={shiny}>
         <p className="font-[family-name:var(--font-body)] text-[18px] font-normal leading-[1.4] text-text">
           {question.prompt}
         </p>
@@ -246,7 +236,7 @@ export function EducationQuestion({
             </p>
           ) : null}
         </div>
-      </div>
+      </EncounterCard>
     )
   }
 
@@ -269,15 +259,7 @@ export function EducationQuestion({
   }
 
   return (
-    <div
-      className="gba-dialog flex w-full flex-col items-center gap-6 px-6 py-6 text-center"
-      {...accentProps}
-    >
-      <EncounterPokemonShowcase pokemon={pokemon} shiny={shiny} />
-      <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text">
-        {pokemon.name}
-      </h2>
-
+    <EncounterCard pokemon={pokemon} shiny={shiny}>
       <p className="font-[family-name:var(--font-numeral)] text-[24px] font-normal leading-[1.2] tracking-[0.06em] text-text min-[360px]:text-[28px]">
         {question.prompt}
       </p>
@@ -327,6 +309,6 @@ export function EducationQuestion({
           </p>
         ) : null}
       </div>
-    </div>
+    </EncounterCard>
   )
 }

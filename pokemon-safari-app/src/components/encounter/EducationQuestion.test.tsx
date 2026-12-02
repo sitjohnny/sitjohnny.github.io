@@ -249,7 +249,7 @@ describe('EducationQuestion', () => {
     expect(container.textContent).not.toContain('=')
   })
 
-  it('shows artwork, type badges, and primary type accent', () => {
+  it('shows artwork, type badges, and a type-tinted stage', () => {
     const electric = makePokemonDto(25, {
       name: 'pikachu',
       types: ['electric'],
@@ -275,7 +275,9 @@ describe('EducationQuestion', () => {
     expect(screen.getByText('Electric')).toBeInTheDocument()
     const dialog = screen.getByRole('heading', { name: 'pikachu' }).closest('.gba-dialog')
     expect(dialog).toHaveAttribute('data-primary-type', 'electric')
-    expect(dialog).toHaveStyle({ borderLeftColor: typeColors.electric })
+    const stage = dialog?.querySelector('.encounter-stage')
+    expect(stage).not.toBeNull()
+    expect(stage?.getAttribute('style')).toContain(typeColors.electric)
   })
 
   it('shows loading copy before the image loads', () => {

@@ -95,6 +95,15 @@
     box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-text) 30%, transparent);
   }
 
+  /* Stage behind the encountered Pokémon, tinted by its primary type. */
+  .encounter-stage {
+    background-color: color-mix(
+      in srgb,
+      var(--stage-color, var(--color-surface)) 22%,
+      var(--color-surface)
+    );
+  }
+
   .encounter-flash {
     animation: encounter-flash 240ms ease-out both;
   }
