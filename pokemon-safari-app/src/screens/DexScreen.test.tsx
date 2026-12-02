@@ -207,6 +207,23 @@ describe('DexScreen filters (DEX filters)', () => {
     expect(dexTileButtons().length).toBe(MEGA_CATALOG_LENGTH)
   })
 
+  it('type picker filters the grid, names the type, and keeps the nav inert while open', async () => {
+    const user = userEvent.setup()
+    renderDexWithNav()
+
+    await user.click(screen.getByRole('button', { name: 'All types' }))
+    const dialog = screen.getByRole('dialog', { name: 'Filter by type' })
+    expect(document.querySelector('nav[aria-label="Main"]')!.hasAttribute('inert')).toBe(true)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Fire' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.querySelector('nav[aria-label="Main"]')!.hasAttribute('inert')).toBe(false)
+    expect(dexTileButtons().length).toBe(0)
+    expect(screen.getByRole('heading', { name: 'No caught Fire Pokémon yet.' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Fire' })).toBeInTheDocument()
+  })
+
   it('Mega mode progress ignores caught National species', async () => {
     const user = userEvent.setup()
     useDexStore.setState({

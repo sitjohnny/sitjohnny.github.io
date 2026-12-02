@@ -13,8 +13,8 @@ type DexHeaderTestProps = {
   denominator: number
   filter: DexFilterState
   onStatusChange: (status: DexStatusFilter) => void
-  onTypeChange: (type: string | null) => void
   onModeChange: (mode: DexModeFilter) => void
+  onOpenTypePicker: () => void
 }
 
 const TestDexHeader = DexHeader as unknown as ComponentType<DexHeaderTestProps>
@@ -40,8 +40,8 @@ function renderHeader(
       denominator={overrides.denominator ?? TOTAL_ROSTER_COUNT}
       filter={filter}
       onStatusChange={() => {}}
-      onTypeChange={() => {}}
       onModeChange={onModeChange}
+      onOpenTypePicker={() => {}}
     />,
   )
 
@@ -79,5 +79,36 @@ describe('DexHeader mode filters', () => {
     await user.click(within(group).getByRole('button', { name: 'Mega' }))
 
     expect(onModeChange).toHaveBeenCalledWith('mega')
+  })
+})
+
+describe('DexHeader type picker trigger', () => {
+  it('names the active type and opens the picker', async () => {
+    const user = userEvent.setup()
+    const onOpenTypePicker = vi.fn()
+
+    render(
+      <TestDexHeader
+        seen={0}
+        caught={0}
+        denominator={TOTAL_ROSTER_COUNT}
+        filter={{ status: 'all', type: 'fire', mode: 'all' }}
+        onStatusChange={() => {}}
+        onModeChange={() => {}}
+        onOpenTypePicker={onOpenTypePicker}
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Fire' })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+
+    await user.click(trigger)
+
+    expect(onOpenTypePicker).toHaveBeenCalledTimes(1)
+  })
+
+  it('falls back to All types when no type is filtered', () => {
+    renderHeader()
+    expect(screen.getByRole('button', { name: 'All types' })).toBeInTheDocument()
   })
 })

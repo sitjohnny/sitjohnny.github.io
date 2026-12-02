@@ -24,6 +24,11 @@ export const typeColors: Record<string, string> = {
 
 const FALLBACK_TYPE_COLOR = '#787878'
 
+/** Display name for a type slug: "fire" -> "Fire". */
+export function typeLabel(type: string): string {
+  return type.charAt(0).toUpperCase() + type.slice(1)
+}
+
 export function primaryTypeColor(types: string[]): string {
   const primary = types[0]
   if (!primary) return FALLBACK_TYPE_COLOR

@@ -1,4 +1,4 @@
-import { typeColors } from '@/data/typeColors'
+import { typeColors, typeLabel } from '@/data/typeColors'
 import type { DexFilterState, DexStatusFilter } from '@/game/dexFilters'
 
 /** Gen 1 type names for horizontal filter chips (stable order). */
@@ -17,19 +17,24 @@ function statusEmptyHeading(status: DexStatusFilter): string {
   }
 }
 
-function typeLabel(type: string): string {
-  return type.charAt(0).toUpperCase() + type.slice(1)
-}
-
 export function dexFilterEmptyCopy(filter: DexFilterState): {
   heading: string
   body: string
 } {
   const typePart = filter.type ? ` ${typeLabel(filter.type)}` : ''
+  // Type filters only match caught species (an uncaught match would leak the
+  // answer type), so the empty copy has to say so rather than claim there are none.
   const heading =
     filter.type && filter.status === 'all'
-      ? `No${typePart} Pokémon in the dex.`
+      ? `No caught${typePart} Pokémon yet.`
       : statusEmptyHeading(filter.status)
+
+  if (filter.type && filter.status === 'all') {
+    return {
+      heading,
+      body: 'Catch one in the grass to fill this list.',
+    }
+  }
 
   if (filter.type && filter.status !== 'all') {
     return {

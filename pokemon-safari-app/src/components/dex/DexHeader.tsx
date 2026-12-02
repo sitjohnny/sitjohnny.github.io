@@ -1,6 +1,5 @@
 import { ScreenTitle } from '@/components/ScreenTitle'
-import { DEX_TYPE_FILTER_OPTIONS } from '@/data/dexFilterCopy'
-import { typeColors } from '@/data/typeColors'
+import { typeColors, typeLabel } from '@/data/typeColors'
 import type { DexFilterState, DexModeFilter, DexStatusFilter } from '@/game/dexFilters'
 
 type DexHeaderProps = {
@@ -9,8 +8,8 @@ type DexHeaderProps = {
   denominator: number
   filter: DexFilterState
   onStatusChange: (status: DexStatusFilter) => void
-  onTypeChange: (type: string | null) => void
   onModeChange: (mode: DexModeFilter) => void
+  onOpenTypePicker: () => void
 }
 
 const STATUS_OPTIONS: { value: DexStatusFilter; label: string }[] = [
@@ -27,44 +26,39 @@ const MODE_OPTIONS: { value: DexModeFilter; label: string }[] = [
   { value: 'mega', label: 'Mega' },
 ]
 
-function typeChipLabel(type: string): string {
-  return type.charAt(0).toUpperCase() + type.slice(1)
-}
-
-type FilterChipProps = {
+type FilterTabProps = {
   pressed: boolean
   label: string
   onClick: () => void
-  /** Type swatch colour; omit for status/mode chips. */
-  swatch?: string
 }
 
 /**
- * Borderless chip: only the selected value carries a fill, so a rail of
- * filters reads as text with one highlight instead of a wall of outlined pills.
- * The 44px height keeps the target size the outlined version had.
+ * Underline tab: selection is ink text plus a gold bar, never a filled pill, so
+ * a rail of filters reads as text and the only "selected" language on screen is
+ * the one the bottom nav already uses. 44px tall keeps the touch target.
  */
-function FilterChip({ pressed, label, onClick, swatch }: FilterChipProps) {
+function FilterTab({ pressed, label, onClick }: FilterTabProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
       className={[
-        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3',
+        'inline-flex min-h-11 shrink-0 items-center rounded-full px-3',
         'font-[family-name:var(--font-label)] text-[13px] leading-none touch-manipulation',
         'transition-colors duration-150 ease-out motion-reduce:transition-none',
-        pressed ? 'bg-secondary text-on-secondary' : 'text-muted active:bg-text/10',
+        pressed ? 'text-text' : 'text-muted active:bg-text/10',
       ].join(' ')}
     >
-      {swatch ? (
-        <span
-          aria-hidden="true"
-          className="size-2 shrink-0 rounded-full"
-          style={{ backgroundColor: swatch }}
-        />
-      ) : null}
-      {label}
+      <span className="relative">
+        {label}
+        {pressed ? (
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-1.5 inset-x-0 h-[3px] rounded-full bg-accent"
+          />
+        ) : null}
+      </span>
     </button>
   )
 }
@@ -98,12 +92,12 @@ function StatCell({
 }
 
 /**
- * Seen/Caught strip over one merged filter rail, plus labelled type chips.
- * Counts arrive pre-computed from pure selectors — the header never re-derives
- * reveal rules.
+ * Seen/Caught strip, a status tab row, and a mode row ending in the type picker
+ * trigger. Counts arrive pre-computed from pure selectors — the header never
+ * re-derives reveal rules.
  *
- * Four 44px chip rows left almost no grid on a 390px phone, so status and mode
- * share one rail and the whole header stays under 260px.
+ * The 19 types live behind the trigger (DexTypeSheet): keeping them inline cost
+ * three screen-widths of horizontal scrolling and grew with every new filter.
  */
 export function DexHeader({
   seen,
@@ -111,8 +105,8 @@ export function DexHeader({
   denominator,
   filter,
   onStatusChange,
-  onTypeChange,
   onModeChange,
+  onOpenTypePicker,
 }: DexHeaderProps) {
   const completePct =
     denominator > 0 ? Math.round((caught / denominator) * 100) : 0
@@ -156,21 +150,23 @@ export function DexHeader({
         </div>
 
         <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 pb-1">
+          <div className="flex items-center gap-0.5" role="group" aria-label="Dex status filter">
+            {STATUS_OPTIONS.map((opt) => (
+              <FilterTab
+                key={opt.value}
+                label={opt.label}
+                pressed={filter.status === opt.value}
+                onClick={() => onStatusChange(opt.value)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 pb-1">
           <div className="flex items-center gap-1">
-            <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label="Dex status filter">
-              {STATUS_OPTIONS.map((opt) => (
-                <FilterChip
-                  key={opt.value}
-                  label={opt.label}
-                  pressed={filter.status === opt.value}
-                  onClick={() => onStatusChange(opt.value)}
-                />
-              ))}
-            </div>
-            <span aria-hidden="true" className="mx-1 h-4 w-0.5 shrink-0 rounded-full bg-text/15" />
             <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label="Dex mode filter">
               {MODE_OPTIONS.map((opt) => (
-                <FilterChip
+                <FilterTab
                   key={opt.value}
                   label={opt.label}
                   pressed={filter.mode === opt.value}
@@ -178,28 +174,28 @@ export function DexHeader({
                 />
               ))}
             </div>
+            <span aria-hidden="true" className="mx-1 h-4 w-0.5 shrink-0 rounded-full bg-text/15" />
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpenTypePicker}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-[family-name:var(--font-label)] text-[13px] leading-none text-text touch-manipulation active:bg-text/10"
+            >
+              {filter.type ? (
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: typeColors[filter.type] }}
+                />
+              ) : null}
+              <span className={filter.type ? undefined : 'text-muted'}>
+                {filter.type ? typeLabel(filter.type) : 'All types'}
+              </span>
+              <span aria-hidden="true" className="text-[10px] leading-none text-muted">
+                ▾
+              </span>
+            </button>
           </div>
-        </div>
-
-        <div
-          className="scroll-fade-x -mx-4 flex gap-1 overflow-x-auto px-4 pb-1"
-          role="group"
-          aria-label="Dex type filter"
-        >
-          <FilterChip
-            label="All types"
-            pressed={filter.type === null}
-            onClick={() => onTypeChange(null)}
-          />
-          {DEX_TYPE_FILTER_OPTIONS.map((type) => (
-            <FilterChip
-              key={type}
-              label={typeChipLabel(type)}
-              swatch={typeColors[type]}
-              pressed={filter.type === type}
-              onClick={() => onTypeChange(type)}
-            />
-          ))}
         </div>
 
         {caught === 0 ? (
