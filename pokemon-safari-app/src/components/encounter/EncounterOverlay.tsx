@@ -9,6 +9,7 @@ import { ShakeSequence } from '@/components/encounter/ShakeSequence'
 import { TimingBar } from '@/components/encounter/TimingBar'
 import { EmptyState } from '@/components/EmptyState'
 import { PixelButton } from '@/components/PixelButton'
+import { captureCopy } from '@/data/educationConfig'
 import { captureThrowLimits } from '@/data/rates'
 import {
   advanceFromAppear,
@@ -172,6 +173,7 @@ export function EncounterOverlay() {
           <RecapCard
             pokemon={pokemon}
             shiny={session.shiny}
+            heading={session.lastCaught ? captureCopy.gotchaHeading : captureCopy.fleeHeading}
             equation={education.recapLine}
             imageUrl={education.imageUrl}
             photographer={education.photographer}

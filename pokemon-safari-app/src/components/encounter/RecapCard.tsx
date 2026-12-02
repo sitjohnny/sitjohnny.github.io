@@ -6,6 +6,8 @@ import type { PokemonDto } from '@/types/pokemon'
 
 type RecapCardProps = {
   pokemon: PokemonDto
+  /** The result heading this recap continues — "Gotcha!" or "It got away!". */
+  heading: string
   equation: string
   onContinue: () => void
   imageUrl?: string | null
@@ -18,6 +20,7 @@ type ImageStatus = 'loading' | 'ready' | 'error'
 
 export function RecapCard({
   pokemon,
+  heading,
   equation,
   onContinue,
   imageUrl,
@@ -55,7 +58,7 @@ export function RecapCard({
         id="encounter-recap-heading"
         className="font-[family-name:var(--font-display)] text-[22px] font-bold leading-[1.2] text-text"
       >
-        {recapCopy.heading}
+        {heading}
       </h2>
       <div className="recap-stamp flex flex-col items-center gap-2">
         {showImageBlock ? (

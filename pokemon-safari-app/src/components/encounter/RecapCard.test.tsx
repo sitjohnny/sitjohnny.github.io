@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RecapCard } from '@/components/encounter/RecapCard'
-import { recapCopy, spellingCopy } from '@/data/educationConfig'
+import { captureCopy, recapCopy, spellingCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
 import { makePokemonDto } from '@/test/pokeapi-test-helpers'
 
@@ -19,10 +19,17 @@ const charmander = makePokemonDto(4, {
 afterEach(cleanup)
 
 describe('RecapCard', () => {
-  it('renders the Quick recap heading, full fact with ×, and closing line', () => {
-    render(<RecapCard pokemon={charmander} equation="7 × 8 = 56" onContinue={vi.fn()} />)
+  it('keeps the result heading and renders the full fact with × and closing line', () => {
+    render(
+      <RecapCard
+        pokemon={charmander}
+        heading={captureCopy.gotchaHeading}
+        equation="7 × 8 = 56"
+        onContinue={vi.fn()}
+      />,
+    )
 
-    expect(screen.getByRole('heading', { name: recapCopy.heading })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: captureCopy.gotchaHeading })).toBeInTheDocument()
     expect(screen.getByText('7 × 8 = 56.')).toBeInTheDocument()
     expect(screen.getByText(recapCopy.closing)).toBeInTheDocument()
   })
@@ -77,14 +84,28 @@ describe('RecapCard', () => {
     expect(screen.getByText('elephant')).toBeInTheDocument()
   })
 
-  it('renders a division equation on Quick recap', () => {
-    render(<RecapCard pokemon={charmander} equation="48 ÷ 6 = 8" onContinue={vi.fn()} />)
+  it('renders the flee heading when the encounter ended in a flee', () => {
+    render(
+      <RecapCard
+        pokemon={charmander}
+        heading={captureCopy.fleeHeading}
+        equation="7 × 8 = 56"
+        onContinue={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: captureCopy.fleeHeading })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: captureCopy.gotchaHeading })).not.toBeInTheDocument()
+  })
+
+  it('renders a division equation on the recap', () => {
+    render(<RecapCard pokemon={charmander} heading={captureCopy.gotchaHeading} equation="48 ÷ 6 = 8" onContinue={vi.fn()} />)
 
     expect(screen.getByText('48 ÷ 6 = 8.')).toBeInTheDocument()
   })
 
   it('renders the fact line in the numeral font, not the display font', () => {
-    render(<RecapCard pokemon={charmander} equation="7 × 8 = 56" onContinue={vi.fn()} />)
+    render(<RecapCard pokemon={charmander} heading={captureCopy.gotchaHeading} equation="7 × 8 = 56" onContinue={vi.fn()} />)
 
     const fact = screen.getByText('7 × 8 = 56.')
     expect(fact.className).toMatch(/var\(--font-numeral\)/)
@@ -96,7 +117,7 @@ describe('RecapCard', () => {
   it('exposes a touch-sized Continue button that calls onContinue once', async () => {
     const user = userEvent.setup()
     const onContinue = vi.fn()
-    render(<RecapCard pokemon={charmander} equation="7 × 8 = 56" onContinue={onContinue} />)
+    render(<RecapCard pokemon={charmander} heading={captureCopy.gotchaHeading} equation="7 × 8 = 56" onContinue={onContinue} />)
 
     const cta = screen.getByRole('button', { name: 'Continue' })
     expect(cta.className).toMatch(/touch-target/)
@@ -107,7 +128,7 @@ describe('RecapCard', () => {
   it('does not auto-advance — onContinue stays uncalled past the longest hold', async () => {
     vi.useFakeTimers()
     const onContinue = vi.fn()
-    render(<RecapCard pokemon={charmander} equation="7 × 8 = 56" onContinue={onContinue} />)
+    render(<RecapCard pokemon={charmander} heading={captureCopy.gotchaHeading} equation="7 × 8 = 56" onContinue={onContinue} />)
 
     const longest =
       Math.max(

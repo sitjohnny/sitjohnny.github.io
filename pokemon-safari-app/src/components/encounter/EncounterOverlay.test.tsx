@@ -287,3 +287,75 @@ describe('EncounterOverlay — shiny session threading (DEX-02 / D-09)', () => {
     expect(screen.getByText('elephant')).toBeInTheDocument()
   })
 })
+
+describe('EncounterOverlay — recap keeps the result heading', () => {
+  beforeEach(() => {
+    useExploreStore.getState().reset()
+    useEncounterStore.getState().reset()
+    clearPokeCacheKey()
+    resetCacheMemoryForTests()
+    seedPokeCache()
+    hydrateFromStorage()
+    vi.useRealTimers()
+  })
+
+  afterEach(() => {
+    cleanup()
+    useExploreStore.getState().reset()
+    useEncounterStore.getState().reset()
+    clearPokeCacheKey()
+    resetCacheMemoryForTests()
+    vi.useRealTimers()
+  })
+
+  function openWrongAnswerSession(): void {
+    act(() => {
+      useEncounterStore.getState().open({
+        speciesId: SEEDED_SPECIES,
+        rarity: 'common',
+        biome: 'forest',
+        education: {
+          factKey: '7x8',
+          prompt: 'What is 7 × 8?',
+          expected: 56,
+          correct: false,
+          recapLine: '7 × 8 = 56',
+        },
+        captureBonus: 0,
+      })
+    })
+  }
+
+  it('continues the Gotcha! heading after a catch with a wrong answer', () => {
+    render(<EncounterOverlay />)
+    openWrongAnswerSession()
+    act(() => {
+      useEncounterStore.getState().startTiming()
+      useEncounterStore.getState().registerThrow({ grade: 'perfect', caught: true, chance: 1 })
+      useEncounterStore.getState().toResult()
+    })
+    expect(screen.getByRole('heading', { name: captureCopy.gotchaHeading })).toBeInTheDocument()
+
+    act(() => {
+      useEncounterStore.getState().toRecap()
+    })
+    expect(screen.getByRole('heading', { name: captureCopy.gotchaHeading })).toBeInTheDocument()
+    expect(screen.getByText('7 × 8 = 56.')).toBeInTheDocument()
+    expect(screen.queryByText('Quick recap')).not.toBeInTheDocument()
+  })
+
+  it('continues the It got away! heading after a flee', () => {
+    render(<EncounterOverlay />)
+    openWrongAnswerSession()
+    act(() => {
+      useEncounterStore.getState().toFlee()
+    })
+    expect(screen.getByRole('heading', { name: captureCopy.fleeHeading })).toBeInTheDocument()
+
+    act(() => {
+      useEncounterStore.getState().toRecap()
+    })
+    expect(screen.getByRole('heading', { name: captureCopy.fleeHeading })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: captureCopy.gotchaHeading })).not.toBeInTheDocument()
+  })
+})

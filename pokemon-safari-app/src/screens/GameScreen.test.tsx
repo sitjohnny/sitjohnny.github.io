@@ -533,7 +533,7 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     expect(screen.getByRole('group', { name: 'Walk controls' })).toBeInTheDocument()
   })
 
-  it('shows Quick recap after a wrong answer flee Continue, then returns to the map', async () => {
+  it('keeps the It got away! heading on the recap after a wrong answer, then returns to the map', async () => {
     const user = userEvent.setup()
     renderExplore()
     const { expected, recapLine } = await walkIntoPokemonEncounter(user)
@@ -560,10 +560,12 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
+    // The recap continues the result sheet: same heading, the fact stamped beneath.
     expect(
-      await screen.findByRole('heading', { name: 'Quick recap' }),
+      await screen.findByRole('heading', { name: 'It got away!' }),
     ).toBeInTheDocument()
     expect(screen.getByText(`${recapLine}.`)).toBeInTheDocument()
+    expect(screen.queryByText(/Quick recap/)).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
@@ -577,7 +579,7 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     expect(useExploreStore.getState().tile).not.toEqual(tile)
   })
 
-  it('skips Quick recap after a correct-answer Gotcha and returns straight to the map', async () => {
+  it('skips the recap after a correct-answer Gotcha and returns straight to the map', async () => {
     const user = userEvent.setup()
     renderExplore()
     const { expected } = await walkIntoPokemonEncounter(user)
@@ -605,8 +607,8 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(screen.queryByRole('heading', { name: 'Quick recap' })).toBeNull()
-    expect(screen.queryByText(/Quick recap/)).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Gotcha!' })).toBeNull()
+    expect(screen.queryByText(/You’ll see this one again soon/)).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('group', { name: 'Walk controls' })).toBeInTheDocument()
   })
@@ -668,7 +670,7 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     expect(navAfter!.hasAttribute('inert')).toBe(false)
   })
 
-  it('completes the wrong-answer loop to Quick recap under prefers-reduced-motion', async () => {
+  it('completes the wrong-answer loop to the recap under prefers-reduced-motion', async () => {
     const originalMatchMedia = window.matchMedia
     window.matchMedia = ((query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
@@ -710,7 +712,7 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
       await user.click(screen.getByRole('button', { name: 'Continue' }))
 
       expect(
-        await screen.findByRole('heading', { name: 'Quick recap' }),
+        await screen.findByRole('heading', { name: 'It got away!' }),
       ).toBeInTheDocument()
       expect(screen.getByText(`${recapLine}.`)).toBeInTheDocument()
     } finally {

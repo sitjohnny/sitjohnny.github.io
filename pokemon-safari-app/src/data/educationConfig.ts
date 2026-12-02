@@ -118,7 +118,6 @@ export const feedbackCopy = {
 } as const
 
 export const recapCopy = {
-  heading: 'Quick recap',
   closing: 'You’ll see this one again soon.',
 } as const
 
