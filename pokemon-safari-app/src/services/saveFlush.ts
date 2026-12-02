@@ -2,6 +2,7 @@ import { dexSaveDebounceMs } from '@/data/rates'
 import { persistSave } from '@/services/save'
 import { useDexStore } from '@/store/dexStore'
 import { useExploreStore } from '@/store/exploreStore'
+import { useProgressStore } from '@/store/progressStore'
 
 const flushTimerRef: {
   current: ReturnType<typeof setTimeout> | null
@@ -23,9 +24,14 @@ export function flushSaveNow(): void {
   clearFlushTimer()
   const dex = useDexStore.getState().dex
   const { tile, facing } = useExploreStore.getState()
+  const { team, wardens, quests, settings } = useProgressStore.getState()
   const result = persistSave({
     dex,
     explore: { x: tile.x, y: tile.y, facing },
+    team,
+    wardens,
+    quests,
+    settings,
   })
   if (result === 'quota') {
     useDexStore.setState({ saveSoftFail: true })

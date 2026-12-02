@@ -27,7 +27,7 @@ describe('saveFlush lifecycle', () => {
       version: number
       data: { explore: { x: number; y: number; facing: string } }
     }
-    expect(envelope.version).toBe(2)
+    expect(envelope.version).toBe(3)
     expect(envelope.data.explore).toEqual({ x, y, facing })
   }
 

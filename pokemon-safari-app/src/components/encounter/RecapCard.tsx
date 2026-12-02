@@ -9,6 +9,7 @@ type RecapCardProps = {
   /** The result heading this recap continues — "Gotcha!" or "It got away!". */
   heading: string
   equation: string
+  explanation?: string | null
   onContinue: () => void
   imageUrl?: string | null
   photographer?: string | null
@@ -22,6 +23,7 @@ export function RecapCard({
   pokemon,
   heading,
   equation,
+  explanation,
   onContinue,
   imageUrl,
   photographer,
@@ -79,6 +81,11 @@ export function RecapCard({
           {/* Math recaps keep a trailing period; spelling words stay punctuation-free. */}
           {showImage ? equation : `${equation}.`}
         </p>
+        {explanation ? (
+          <p className="font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text">
+            {explanation}
+          </p>
+        ) : null}
         <p className="font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text">
           {recapCopy.closing}
         </p>

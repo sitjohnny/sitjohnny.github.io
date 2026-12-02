@@ -111,11 +111,29 @@ export const masteryThreshold = {
 export const feedbackCopy = {
   correct: ['That’s right!', 'You got it right!', 'Correct — great job!'],
   incorrect: [
-    'That’s not right — try again next time!',
-    'Wrong answer — you’ll get the next one!',
+    'Not quite — you still get one throw!',
+    'Close! One throw left — make it count!',
   ],
   correctSuffix: '+{boost}% catch boost',
 } as const
+
+/** Settings copy for the subject mix and difficulty band. */
+export const subjectCopy = {
+  heading: 'Question subjects',
+  math: 'Math',
+  mathAlways: 'Always on',
+  science: 'Science',
+  world: 'World',
+  levelHeading: 'Question level',
+  levels: {
+    sprout: { label: 'Sprout', description: 'Ages 6–8' },
+    explorer: { label: 'Explorer', description: 'Ages 9–10' },
+  },
+  creditsHeading: 'Credits',
+} as const
+
+/** Timing copy when a wrong answer leaves exactly one throw. */
+export const oneThrowCopy = 'One throw only — make it count!' as const
 
 export const recapCopy = {
   closing: 'You’ll see this one again soon.',

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { mathSettingsCopy } from '@/data/educationConfig'
+import { ASSET_CREDITS } from '@/data/credits'
+import { mathSettingsCopy, subjectCopy } from '@/data/educationConfig'
 import { privacyCopy } from '@/data/privacyCopy'
 import { isAnalyticsEnabled, setAnalyticsEnabled } from '@/services/telemetry'
 import { clearAdaptiveStats } from '@/game/education/adaptiveStore'
@@ -18,6 +19,11 @@ import { cancelPendingSaveFlush } from '@/services/saveFlush'
 import { useEncounterStore } from '@/store/encounterStore'
 import { useDexStore } from '@/store/dexStore'
 import { useExploreStore } from '@/store/exploreStore'
+import {
+  resetProgressStoreForTests,
+  useProgressStore,
+} from '@/store/progressStore'
+import type { EducationSettingsSave } from '@/types/save'
 
 const OPERATOR_KEYS = ['addition', 'subtraction', 'multiplication', 'division'] as const
 
@@ -42,6 +48,7 @@ export function eraseProgress(): void {
   useExploreStore.getState().reset()
   useEncounterStore.getState().reset()
   clearSave()
+  resetProgressStoreForTests()
   clearAdaptiveStats()
   clearMathEducationSettings()
   window.location.reload()
@@ -60,6 +67,23 @@ export function SettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [math, setMath] = useState(loadMathEducationSettings)
   const [analyticsOn, setAnalyticsOn] = useState(isAnalyticsEnabled)
+  const settings = useProgressStore((state) => state.settings)
+  const setSettings = useProgressStore((state) => state.setSettings)
+
+  function updateSettings(next: EducationSettingsSave) {
+    setSettings(next)
+  }
+
+  function toggleSubject(subject: 'science' | 'world', enabled: boolean) {
+    updateSettings({
+      ...settings,
+      subjects: { ...settings.subjects, [subject]: enabled },
+    })
+  }
+
+  function changeQuestionLevel(level: EducationSettingsSave['questionLevel']) {
+    updateSettings({ ...settings, questionLevel: level })
+  }
 
   function updateMath(next: MathEducationSettings) {
     if (!persistMathEducationSettings(next)) return
@@ -197,6 +221,119 @@ export function SettingsScreen() {
             {privacyCopy.more}
           </Link>
         </fieldset>
+
+        <fieldset className="flex flex-col border-0 p-0">
+          <legend className={SECTION_HEADING_CLASS}>{subjectCopy.heading}</legend>
+          <div className={CARD_CLASS}>
+            <ul className="divide-y divide-text/10">
+              <li>
+                <label className={`${ROW_CLASS} items-center`}>
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-primary"
+                    checked
+                    disabled
+                    readOnly
+                  />
+                  <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                    <span>{subjectCopy.math}</span>
+                    <span className="font-[family-name:var(--font-label)] text-[13px] leading-[1.4] text-muted">
+                      {subjectCopy.mathAlways}
+                    </span>
+                  </span>
+                </label>
+              </li>
+              <li>
+                <label className={`${ROW_CLASS} items-center`}>
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-primary"
+                    checked={settings.subjects.science}
+                    onChange={(event) =>
+                      toggleSubject('science', event.target.checked)
+                    }
+                  />
+                  {subjectCopy.science}
+                </label>
+              </li>
+              <li>
+                <label className={`${ROW_CLASS} items-center`}>
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-primary"
+                    checked={settings.subjects.world}
+                    onChange={(event) =>
+                      toggleSubject('world', event.target.checked)
+                    }
+                  />
+                  {subjectCopy.world}
+                </label>
+              </li>
+            </ul>
+          </div>
+        </fieldset>
+
+        <fieldset className="flex flex-col border-0 p-0">
+          <legend className={SECTION_HEADING_CLASS}>
+            {subjectCopy.levelHeading}
+          </legend>
+          <div className={CARD_CLASS}>
+            <ul className="divide-y divide-text/10">
+              {(['sprout', 'explorer'] as const).map((level) => {
+                const { label, description } = subjectCopy.levels[level]
+                return (
+                  <li key={level}>
+                    <label className={`${ROW_CLASS} items-start`}>
+                      <input
+                        type="radio"
+                        name="question-level"
+                        className="mt-0.5 size-5 shrink-0 accent-primary"
+                        checked={settings.questionLevel === level}
+                        onChange={() => changeQuestionLevel(level)}
+                      />
+                      <span className="flex flex-col gap-0.5">
+                        <span>{label}</span>
+                        <span className="font-[family-name:var(--font-body)] text-[14px] leading-[1.4] text-muted">
+                          {description}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </fieldset>
+
+        <details className="rounded-md border-2 border-text bg-surface px-3 py-2">
+          <summary className={SECTION_HEADING_CLASS + ' cursor-pointer'}>
+            {subjectCopy.creditsHeading}
+          </summary>
+          <ul className="mt-2 flex flex-col gap-2 pb-1">
+            {ASSET_CREDITS.map((credit) => (
+              <li
+                key={credit.asset}
+                className="font-[family-name:var(--font-body)] text-[13px] leading-[1.4] text-text"
+              >
+                <span className="font-semibold">{credit.asset}</span> — {credit.artist}.{' '}
+                {credit.terms}.
+                {credit.sourceUrl ? (
+                  <>
+                    {' '}
+                    <a
+                      href={credit.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                    >
+                      Source
+                    </a>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </details>
 
         <div className="mt-auto flex justify-center pt-2">
           <PixelButton variant="destructive" onClick={() => setConfirmOpen(true)}>

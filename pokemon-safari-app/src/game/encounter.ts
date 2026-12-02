@@ -8,6 +8,8 @@ import { biomeEncounterTables } from '@/data/encounterTables'
 import {
   pocketHabitats,
   pocketHabitatWeights,
+  pocketTypes,
+  pocketTypeWeights,
   type PocketId,
 } from '@/data/pocketConfig'
 import { WORLD_SEED } from '@/data/worldConfig'
@@ -23,13 +25,24 @@ export type HabitatLookup = (speciesId: number) => string | null
 export function speciesWeightForPocket(
   habitat: string | null,
   pocket: PocketId,
+  types: readonly string[] = [],
 ): number {
   const preferred = pocketHabitats[pocket]
-  if (habitat && preferred.includes(habitat)) return pocketHabitatWeights.match
-  if (pocket === 'meadow' && habitat === null) return pocketHabitatWeights.meadowNull
-  if (pocket === 'meadow' && habitat === 'urban')
-    return pocketHabitatWeights.meadowUrban
-  return pocketHabitatWeights.miss
+  let weight: number
+  if (habitat && preferred.includes(habitat)) {
+    weight = pocketHabitatWeights.match
+  } else if (pocket === 'meadow' && habitat === null) {
+    weight = pocketHabitatWeights.meadowNull
+  } else if (pocket === 'meadow' && habitat === 'urban') {
+    weight = pocketHabitatWeights.meadowUrban
+  } else {
+    weight = pocketHabitatWeights.miss
+  }
+
+  if (types.some((type) => pocketTypes[pocket].includes(type))) {
+    weight *= pocketTypeWeights.match
+  }
+  return weight
 }
 
 export function pickSpeciesWeighted(
@@ -37,14 +50,24 @@ export function pickSpeciesWeighted(
   pool: readonly number[],
   pocket: PocketId,
   habitatOf: HabitatLookup,
+  typesOf: (speciesId: number) => readonly string[] = () => [],
 ): number {
   if (pool.length === 0) throw new Error('Empty encounter pool')
-  const entries = pool.map((id) => ({
-    id: String(id),
-    weight: speciesWeightForPocket(habitatOf(id), pocket),
-  }))
-  const picked = weightedPick(rng, entries)
-  return Number(picked)
+  try {
+    const entries = pool.map((id) => ({
+      id: String(id),
+      weight: speciesWeightForPocket(habitatOf(id), pocket, typesOf(id)),
+    }))
+    const picked = weightedPick(rng, entries)
+    return Number(picked)
+  } catch {
+    // A broken habitat/type lookup must not lose the encounter: equal weight.
+    const index = Math.min(
+      pool.length - 1,
+      Math.floor(rng.next() * pool.length),
+    )
+    return pool[index]!
+  }
 }
 
 export function rollGrass(
@@ -86,7 +109,10 @@ export type ResolveCandidateOptions = {
   /** When true, pokemon/rare/legendary weights are zeroed so only nothing remains. */
   suppressPokemon?: boolean
   habitatOf?: HabitatLookup
+  typesOf?: (speciesId: number) => readonly string[]
   worldSeed?: number
+  /** Lure override: skip the grass roll and use this rarity. */
+  forcedRarity?: RarityBand
 }
 
 function grassWeightsForResolve(suppressPokemon: boolean): GrassOutcomeWeights {
@@ -106,21 +132,33 @@ export function resolveCandidate(
   event: EncounterCandidateEvent,
   options: ResolveCandidateOptions = {},
 ): EncounterResolution {
-  const outcome = rollGrass(
-    rng,
-    grassWeightsForResolve(options.suppressPokemon === true),
-  )
-  if (outcome === 'nothing') return { kind: 'nothing' }
-  const rarity = rarityForOutcome(outcome)
-  if (!rarity) {
-    throw new Error(`Unexpected grass outcome without rarity: ${outcome}`)
+  let rarity: RarityBand
+  if (options.forcedRarity) {
+    rarity = options.forcedRarity
+  } else {
+    const outcome = rollGrass(
+      rng,
+      grassWeightsForResolve(options.suppressPokemon === true),
+    )
+    if (outcome === 'nothing') return { kind: 'nothing' }
+    const rolled = rarityForOutcome(outcome)
+    if (!rolled) {
+      throw new Error(`Unexpected grass outcome without rarity: ${outcome}`)
+    }
+    rarity = rolled
   }
   const pool = biomeEncounterTables[event.biome][rarity]
   let speciesId: number
   if (options.habitatOf) {
     try {
       const pocket = pocketAt(options.worldSeed ?? WORLD_SEED, event.x, event.y)
-      speciesId = pickSpeciesWeighted(rng, pool, pocket, options.habitatOf)
+      speciesId = pickSpeciesWeighted(
+        rng,
+        pool,
+        pocket,
+        options.habitatOf,
+        options.typesOf,
+      )
     } catch {
       speciesId = pickSpecies(rng, event.biome, rarity)
     }

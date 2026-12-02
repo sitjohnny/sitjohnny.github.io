@@ -44,8 +44,11 @@ import {
   pocketHabitats,
   pocketHabitatWeights,
   pocketThresholds,
+  pocketTypes,
+  pocketTypeWeights,
   type PocketId,
 } from '@/data/pocketConfig'
+import { decorDensity, pocketDecor } from '@/data/decorConfig'
 import { NATIONAL_DEX_COUNT } from '@/services/pokeapi/keys'
 
 const srcRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -103,7 +106,7 @@ describe('DATA-03 config surface', () => {
   it('exports educationCaptureBonus and encounterTimingMs knobs', () => {
     expect(educationCaptureBonus.correct).toBe(0.15)
     expect(educationCaptureBonus.incorrect).toBe(0)
-    expect(educationCaptureBonus.incorrectMultiplier).toBe(0.01)
+    expect(educationCaptureBonus.incorrectMultiplier).toBe(0.25)
     expect(captureThrowLimits).toEqual({
       educationCorrect: 3,
       educationIncorrect: 1,
@@ -316,6 +319,31 @@ describe('DATA-03 config surface', () => {
     expect(pocketHabitats.meadow).toEqual(['grassland'])
     expect(pocketHabitats.wetland).toEqual(['waters-edge'])
     expect(pocketHabitats.canopy).toEqual(['forest', 'rare'])
+  })
+
+  it('exports pocket type affinity and a complete prop set per pocket', () => {
+    expect(pocketTypeWeights).toEqual({ match: 3, miss: 1 })
+    expect(pocketTypes.wetland).toEqual(['water', 'grass'])
+    expect(pocketTypes.meadow).toEqual(['bug', 'grass', 'fairy'])
+    expect(pocketTypes.woodland).toEqual(['bug', 'grass', 'poison'])
+    expect(pocketTypes.canopy).toEqual(['flying', 'bug', 'grass'])
+    expect(pocketDecor.wetland).toEqual(['reed', 'lily', 'cattail'])
+    expect(pocketDecor.meadow).toEqual([
+      'flower-red',
+      'flower-blue',
+      'flower-white',
+    ])
+    expect(pocketDecor.woodland).toEqual([
+      'stump',
+      'mushroom-red',
+      'mushroom-brown',
+      'fern',
+    ])
+    expect(pocketDecor.canopy).toEqual(['fern', 'moss-rock'])
+    for (const pocket of ['wetland', 'meadow', 'woodland', 'canopy'] as const) {
+      expect(decorDensity[pocket]).toBeGreaterThan(0)
+      expect(decorDensity[pocket]).toBeLessThan(1)
+    }
   })
 
   it('exports spelling mix, tier probability, hint ratios, and copy', () => {

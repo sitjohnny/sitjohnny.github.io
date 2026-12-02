@@ -16,6 +16,9 @@ type UiState = {
   /** Session flag — DexDetailSheet open on /dex so BottomNav goes inert (no persist). */
   dexSheetOpen: boolean
   setDexSheetOpen: (open: boolean) => void
+  /** Session flag — Game modal (quests/duel) open so BottomNav goes inert. */
+  gameSheetOpen: boolean
+  setGameSheetOpen: (open: boolean) => void
   settings: {
     mute: boolean
   }
@@ -35,6 +38,8 @@ export const useUiStore = create<UiState>((set) => ({
   dismissSaveRecovered: () => set({ saveRecovered: false }),
   dexSheetOpen: false,
   setDexSheetOpen: (open) => set({ dexSheetOpen: open }),
+  gameSheetOpen: false,
+  setGameSheetOpen: (open) => set({ gameSheetOpen: open }),
   settings: {
     mute: false,
   },

@@ -670,3 +670,95 @@
     opacity: 1;
   }
 }
+
+/* Trail Button ready cue: one bloom, a decaying bell swing, then a gentle rock.
+   The global reduced-motion rule above collapses all three to a static gold/!. */
+.trail-button {
+  position: relative;
+  transform-origin: 50% 0%;
+}
+
+.trail-button--ready {
+  animation:
+    trail-bloom 520ms cubic-bezier(0.23, 1, 0.32, 1) both,
+    trail-swing 1800ms cubic-bezier(0.37, 0, 0.63, 1) 520ms forwards,
+    trail-idle 3200ms ease-in-out 2320ms infinite;
+}
+
+.trail-button--ready::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.trail-ready-mark {
+  animation: trail-mark-pop 420ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both;
+}
+
+@keyframes trail-bloom {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes trail-swing {
+  0% {
+    transform: rotate(0);
+  }
+  16% {
+    transform: rotate(-7deg);
+  }
+  34% {
+    transform: rotate(5.5deg);
+  }
+  52% {
+    transform: rotate(-3.5deg);
+  }
+  70% {
+    transform: rotate(2deg);
+  }
+  86% {
+    transform: rotate(-0.8deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes trail-idle {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes trail-mark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

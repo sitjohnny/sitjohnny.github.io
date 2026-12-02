@@ -3,6 +3,7 @@ import { DexDetailSheet } from '@/components/dex/DexDetailSheet'
 import { DexGrid } from '@/components/dex/DexGrid'
 import { DexHeader } from '@/components/dex/DexHeader'
 import { DexTypeSheet } from '@/components/dex/DexTypeSheet'
+import { TeamSheet } from '@/components/dex/TeamSheet'
 import { EmptyState } from '@/components/EmptyState'
 import { QuotaNote } from '@/components/QuotaNote'
 import { dexFilterEmptyCopy } from '@/data/dexFilterCopy'
@@ -17,6 +18,7 @@ import {
 import { hydrateFromStorage, getPokemon } from '@/services/pokeapi/cache'
 import { useUiStore } from '@/store'
 import { useDexStore } from '@/store/dexStore'
+import { useProgressStore } from '@/store/progressStore'
 
 const DEX_QUOTA_MESSAGE =
   'Couldn\u2019t save your Pokédex on this device. You can still play this visit.'
@@ -61,9 +63,12 @@ export function DexScreen() {
   const dex = useDexStore((s) => s.dex)
   const saveSoftFail = useDexStore((s) => s.saveSoftFail)
   const dismissSaveSoftFail = useDexStore((s) => s.dismissSaveSoftFail)
+  const team = useProgressStore((s) => s.team)
+  const wardens = useProgressStore((s) => s.wardens)
   const setDexSheetOpen = useUiStore((s) => s.setDexSheetOpen)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [typePickerOpen, setTypePickerOpen] = useState(false)
+  const [teamOpen, setTeamOpen] = useState(false)
   const [filter, setFilter] = useState<DexFilterState>(DEFAULT_FILTER)
 
   const denominator = useMemo(() => dexDenominator(filter.mode), [filter.mode])
@@ -84,8 +89,8 @@ export function DexScreen() {
   }, [])
 
   useEffect(() => {
-    setDexSheetOpen(selectedId !== null || typePickerOpen)
-  }, [selectedId, typePickerOpen, setDexSheetOpen])
+    setDexSheetOpen(selectedId !== null || typePickerOpen || teamOpen)
+  }, [selectedId, typePickerOpen, teamOpen, setDexSheetOpen])
 
   useEffect(() => {
     return () => {
@@ -124,6 +129,9 @@ export function DexScreen() {
         onStatusChange={onStatusChange}
         onModeChange={onModeChange}
         onOpenTypePicker={() => setTypePickerOpen(true)}
+        teamCount={team.speciesIds.length}
+        onOpenTeam={() => setTeamOpen(true)}
+        badgeEarned={wardens.defeatedIds.includes('forest-warden')}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(48px,env(safe-area-inset-bottom))] pt-6">
         {speciesIds.length === 0 ? (
@@ -151,6 +159,7 @@ export function DexScreen() {
           onClose={closeSheet}
         />
       ) : null}
+      {teamOpen ? <TeamSheet dex={dex} onClose={() => setTeamOpen(false)} /> : null}
     </section>
   )
 }

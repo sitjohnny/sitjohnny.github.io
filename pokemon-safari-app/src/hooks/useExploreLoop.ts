@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import {
   IDLE_POSE,
@@ -14,7 +14,11 @@ import type { WorldProvider } from '@/game/world/worldProvider'
 import { prefersReducedMotion, useMapCamera } from '@/hooks/useMapCamera'
 import { primaryDirection } from '@/hooks/usePlayerInput'
 import { useEncounterStore } from '@/store/encounterStore'
+import { useDuelStore } from '@/store/duelStore'
 import { useExploreStore } from '@/store/exploreStore'
+import { useProgressStore } from '@/store/progressStore'
+import { WORLD_SEED } from '@/data/worldConfig'
+import { pocketAt } from '@/game/world/pocket'
 import type { Direction, PlayerState, Vec2 } from '@/types/map'
 
 export type ExploreLoopOptions = {
@@ -25,6 +29,8 @@ export type ExploreLoopOptions = {
   viewportRef: RefObject<HTMLDivElement | null>
   canvasRef: RefObject<HTMLCanvasElement | null>
   imagesRef: RefObject<TileImages>
+  /** Modal open — freeze movement without unmounting the surface. */
+  paused?: boolean
 }
 
 type ActiveTween = {
@@ -87,8 +93,11 @@ export function useExploreLoop({
   viewportRef,
   canvasRef,
   imagesRef,
+  paused = false,
 }: ExploreLoopOptions): void {
   const camera = useMapCamera(worldRef, useExploreStore.getState().tile)
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
 
   useEffect(() => {
     let frame = 0
@@ -96,6 +105,7 @@ export function useExploreLoop({
     let viewportHeight = 0
     let tween: ActiveTween | null = null
     let walkPhaseMs = 0
+    let lastProgressTile: string | null = null
     let lastTime = 0
     let playerPx: Vec2 = tileToPx(useExploreStore.getState().tile)
 
@@ -181,7 +191,10 @@ export function useExploreLoop({
         }
       }
 
-      const encounterActive = useEncounterStore.getState().stage !== 'idle'
+      const encounterActive =
+        pausedRef.current ||
+        useEncounterStore.getState().stage !== 'idle' ||
+        useDuelStore.getState().stage !== 'idle'
 
       if (!tween && !encounterActive) {
         store = useExploreStore.getState()
@@ -200,6 +213,17 @@ export function useExploreLoop({
           // a follow-up immunity set in this rAF was desyncing data-facing.
           const moved = result.next.x !== state.x || result.next.y !== state.y
           store.setPlayer(result.next, { tickImmunity: moved })
+          if (moved) {
+            const landed = world.tileAt(result.next.x, result.next.y)
+            if (landed === 'grass') {
+              const pocket = pocketAt(WORLD_SEED, result.next.x, result.next.y)
+              const progressKey = `${result.next.x},${result.next.y}:${pocket}`
+              if (progressKey !== lastProgressTile) {
+                lastProgressTile = progressKey
+                useProgressStore.getState().progressPocket(pocket)
+              }
+            }
+          }
           if (result.next.facing !== state.facing) {
             writeFacing(result.next.facing)
           }

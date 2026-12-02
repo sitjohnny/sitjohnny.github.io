@@ -10,6 +10,11 @@ type DexHeaderProps = {
   onStatusChange: (status: DexStatusFilter) => void
   onModeChange: (mode: DexModeFilter) => void
   onOpenTypePicker: () => void
+  /** Chosen Team size for the Dex team button. */
+  teamCount?: number
+  onOpenTeam?: () => void
+  /** Green Trail Badge is derived from the Warden defeat record. */
+  badgeEarned?: boolean
 }
 
 const STATUS_OPTIONS: { value: DexStatusFilter; label: string }[] = [
@@ -107,14 +112,50 @@ export function DexHeader({
   onStatusChange,
   onModeChange,
   onOpenTypePicker,
+  teamCount = 0,
+  onOpenTeam,
+  badgeEarned = false,
 }: DexHeaderProps) {
-  const completePct =
-    denominator > 0 ? Math.round((caught / denominator) * 100) : 0
+  const completePct = denominator > 0 ? Math.round((caught / denominator) * 100) : 0
 
   return (
     <header className="shrink-0 bg-dominant px-4 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
       <div className="flex flex-col gap-2">
-        <ScreenTitle>Pokédex</ScreenTitle>
+        <div className="flex items-start justify-between gap-3">
+          <ScreenTitle>Pokédex</ScreenTitle>
+          {onOpenTeam ? (
+            <button
+              type="button"
+              onClick={onOpenTeam}
+              aria-label={`Team ${teamCount}/3`}
+              aria-haspopup="dialog"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[4px] border-2 border-text bg-surface px-3 font-[family-name:var(--font-label)] text-[13px] leading-none text-text shadow-[2px_2px_0_#1a3324] touch-manipulation active:scale-95 motion-reduce:active:scale-100"
+            >
+              <span>Team</span>
+              <span className="font-[family-name:var(--font-numeral)] text-[13px] text-muted">
+                {teamCount}/3
+              </span>
+            </button>
+          ) : null}
+        </div>
+
+        {badgeEarned ? (
+          <div
+            role="status"
+            aria-label="Green Trail Badge earned"
+            className="flex items-center gap-2 rounded-[4px] border-2 border-text bg-surface px-2.5 py-2 shadow-[2px_2px_0_#1a3324]"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-text bg-accent font-[family-name:var(--font-label)] text-[13px] leading-none text-text"
+            >
+              ★
+            </span>
+            <span className="font-[family-name:var(--font-label)] text-[13px] font-medium leading-[1.3] text-text">
+              Green Trail Badge
+            </span>
+          </div>
+        ) : null}
 
         <div className="overflow-hidden rounded-md border-2 border-text bg-surface shadow-[3px_3px_0_#1a3324]">
           <div className="grid grid-cols-2 divide-x-2 divide-text/25">
@@ -150,7 +191,11 @@ export function DexHeader({
         </div>
 
         <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 pb-1">
-          <div className="flex items-center gap-0.5" role="group" aria-label="Dex status filter">
+          <div
+            className="flex items-center gap-0.5"
+            role="group"
+            aria-label="Dex status filter"
+          >
             {STATUS_OPTIONS.map((opt) => (
               <FilterTab
                 key={opt.value}
@@ -164,7 +209,11 @@ export function DexHeader({
 
         <div className="scroll-fade-x -mx-4 overflow-x-auto px-4 pb-1">
           <div className="flex items-center gap-1">
-            <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label="Dex mode filter">
+            <div
+              className="flex shrink-0 items-center gap-0.5"
+              role="group"
+              aria-label="Dex mode filter"
+            >
               {MODE_OPTIONS.map((opt) => (
                 <FilterTab
                   key={opt.value}
@@ -174,7 +223,10 @@ export function DexHeader({
                 />
               ))}
             </div>
-            <span aria-hidden="true" className="mx-1 h-4 w-0.5 shrink-0 rounded-full bg-text/15" />
+            <span
+              aria-hidden="true"
+              className="mx-1 h-4 w-0.5 shrink-0 rounded-full bg-text/15"
+            />
             <button
               type="button"
               aria-haspopup="dialog"

@@ -25,8 +25,10 @@ export type EncounterEducationOutcome = {
   prompt: string
   expected: number | string
   correct: boolean
-  /** Equation for the recap, e.g. `7 × 8 = 56`. */
+  /** Equation or answer for the recap, e.g. `7 × 8 = 56`. */
   recapLine: string
+  /** One-line why for a bank question's recap. */
+  explanation?: string
   imageUrl?: string
   photographer?: string
   pexelsUrl?: string
