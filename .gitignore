@@ -9,3 +9,5 @@ node_modules/
 .worktrees/
 .serena
 .claude/
+.scratch/
+safari-wiki/prototypes
