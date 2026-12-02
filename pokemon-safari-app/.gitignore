@@ -24,4 +24,3 @@ scripts/.cache/
 .env
 .DS_Store
 
-public/prototype*/
