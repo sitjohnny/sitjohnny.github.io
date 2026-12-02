@@ -66,9 +66,6 @@ export function DexTypeSheet({ selected, onSelect, onClose }: DexTypeSheetProps)
         >
           Filter by type
         </h2>
-        <p className="mb-2 font-[family-name:var(--font-label)] text-[12px] leading-[1.4] text-muted">
-          Only shows the Pokémon you’ve caught.
-        </p>
         <div role="group" aria-label="Dex type filter" className="grid grid-cols-2 gap-x-2">
           {options.map((type) => {
             const pressed = selected === type

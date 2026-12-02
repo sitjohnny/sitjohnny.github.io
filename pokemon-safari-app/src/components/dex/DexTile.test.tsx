@@ -191,14 +191,15 @@ describe('DexDetailSheet caught lore (D-03, D-09, D-16, D-20)', () => {
     expect(img).toHaveAttribute('src', 'https://example.test/s25.png')
   })
 
-  it('stub branch stays leak-free for uncaught ids', () => {
+  it('stub branch shows only the type badges for uncaught ids', () => {
     render(
       <DexDetailSheet speciesId={25} entry={undefined} onClose={() => {}} />,
     )
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText('???')).toBeInTheDocument()
     expect(within(dialog).queryByText(/pikachu/i)).not.toBeInTheDocument()
-    expect(within(dialog).queryByText('Electric')).not.toBeInTheDocument()
+    // Types match the grid's type filter, so the stub keeps them visible.
+    expect(within(dialog).getByText('Electric')).toBeInTheDocument()
     expect(within(dialog).queryByText(/Mouse Pokémon/)).not.toBeInTheDocument()
     expect(within(dialog).queryByRole('img')).not.toBeInTheDocument()
     expect(within(dialog).queryByText(/First seen/)).not.toBeInTheDocument()

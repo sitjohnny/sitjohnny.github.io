@@ -120,10 +120,10 @@ describe('filterDexSpeciesIds', () => {
     expect(ids).toEqual([25])
   })
 
-  it('type filter on all status only includes caught species of that type', () => {
+  it('type filter matches roster species whether or not they are caught', () => {
     expect(
       filterDexSpeciesIds({}, { status: 'all', type: 'fire', mode: 'national' }, typeOf),
-    ).toEqual([])
+    ).toEqual([4])
     const dex = dexWithCaught([4, 25])
     expect(
       filterDexSpeciesIds(dex, { status: 'all', type: 'fire', mode: 'national' }, typeOf),
@@ -133,11 +133,14 @@ describe('filterDexSpeciesIds', () => {
     ).toEqual([25])
   })
 
-  it('missing + type is always empty (type match requires caught)', () => {
+  it('missing + type keeps uncaught species of that type', () => {
     const dex = dexWithCaught([4])
     expect(
       filterDexSpeciesIds(dex, { status: 'missing', type: 'fire', mode: 'national' }, typeOf),
     ).toEqual([])
+    expect(
+      filterDexSpeciesIds(dex, { status: 'missing', type: 'water', mode: 'national' }, typeOf),
+    ).toEqual([7])
   })
 
   it('type AND caught combine', () => {

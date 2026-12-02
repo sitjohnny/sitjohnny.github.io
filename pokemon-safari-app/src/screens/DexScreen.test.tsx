@@ -90,7 +90,7 @@ describe('DexScreen browse + stub sheet (DEX-03)', () => {
     expect(screen.queryByText('Safari isn’t ready yet')).not.toBeInTheDocument()
   })
 
-  it('tap uncaught opens dialog with ??? and Not caught yet; Close dismisses', async () => {
+  it('tap uncaught opens dialog with ???, types, and Not caught yet; Close dismisses', async () => {
     const user = userEvent.setup()
     renderDex()
 
@@ -107,7 +107,8 @@ describe('DexScreen browse + stub sheet (DEX-03)', () => {
       ),
     ).toBeInTheDocument()
     expect(within(dialog).queryByText(/pikachu/i)).not.toBeInTheDocument()
-    expect(within(dialog).queryByText('Electric')).not.toBeInTheDocument()
+    // Types stay visible: the grid filter already narrows by type.
+    expect(within(dialog).getByText('Normal')).toBeInTheDocument()
     expect(within(dialog).queryByText(/Mouse Pokémon/)).not.toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: 'Close' }))
@@ -207,8 +208,20 @@ describe('DexScreen filters (DEX filters)', () => {
     expect(dexTileButtons().length).toBe(MEGA_CATALOG_LENGTH)
   })
 
-  it('type picker filters the grid, names the type, and keeps the nav inert while open', async () => {
+  function seedFireSpecies() {
+    seedPokeCache(
+      makeFullRosterDtos().map((pokemon) =>
+        pokemon.id === 4 || pokemon.id === 6
+          ? { ...pokemon, types: ['fire'] }
+          : pokemon,
+      ),
+    )
+    hydrateFromStorage()
+  }
+
+  it('type picker filters an empty dex by type and keeps the nav inert while open', async () => {
     const user = userEvent.setup()
+    seedFireSpecies()
     renderDexWithNav()
 
     await user.click(screen.getByRole('button', { name: 'All types' }))
@@ -219,9 +232,33 @@ describe('DexScreen filters (DEX filters)', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(document.querySelector('nav[aria-label="Main"]')!.hasAttribute('inert')).toBe(false)
-    expect(dexTileButtons().length).toBe(0)
-    expect(screen.getByRole('heading', { name: 'No caught Fire Pokémon yet.' })).toBeInTheDocument()
+    expect(dexTileButtons()).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Fire' })).toBeInTheDocument()
+  })
+
+  it('Missing + type shows uncaught species of that type for a new trainer', async () => {
+    const user = userEvent.setup()
+    seedFireSpecies()
+    renderDex()
+
+    await user.click(screen.getByRole('button', { name: 'Missing' }))
+    expect(dexTileButtons()).toHaveLength(TOTAL_ROSTER_COUNT)
+
+    await user.click(screen.getByRole('button', { name: 'All types' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fire' }))
+
+    expect(dexTileButtons()).toHaveLength(2)
+  })
+
+  it('type filter with no matching species shows the empty copy', async () => {
+    const user = userEvent.setup()
+    renderDex()
+
+    await user.click(screen.getByRole('button', { name: 'All types' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fire' }))
+
+    expect(dexTileButtons()).toHaveLength(0)
+    expect(screen.getByRole('heading', { name: 'No Fire Pokémon.' })).toBeInTheDocument()
   })
 
   it('Mega mode progress ignores caught National species', async () => {

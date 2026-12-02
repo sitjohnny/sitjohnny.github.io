@@ -35,7 +35,9 @@ function baseSpeciesLine(pokemon: PokemonDto): string | null {
 
 /**
  * Modal overlay for a single dex entry (D-08, D-09, D-13, D-16, D-20).
- * Stub branch is leak-free: ??? copy only — no name, sprite, or flavor.
+ * Stub branch keeps name, sprite, and lore hidden, but shows the type badges:
+ * the type filter already narrows the grid by type, so hiding types here would
+ * contradict a filter the player can see working.
  * Caught branch reveals sprite, lore, meta, and optional shiny toggle.
  */
 export function DexDetailSheet({ speciesId, entry, onClose }: DexDetailSheetProps) {
@@ -43,7 +45,7 @@ export function DexDetailSheet({ speciesId, entry, onClose }: DexDetailSheetProp
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const isCaught = entry?.firstCapturedAt != null
   const labelledBy = isCaught ? 'dex-detail-caught-heading' : 'dex-detail-stub-heading'
-  const pokemon = isCaught ? tryGetPokemon(speciesId) : null
+  const pokemon = tryGetPokemon(speciesId)
   const baseLine = pokemon ? baseSpeciesLine(pokemon) : null
   const [showShiny, setShowShiny] = useState(() => Boolean(entry?.shinyOwned))
 
@@ -216,6 +218,13 @@ export function DexDetailSheet({ speciesId, entry, onClose }: DexDetailSheetProp
             >
               ???
             </h2>
+            {pokemon && pokemon.types.length > 0 ? (
+              <div className="flex flex-wrap justify-center gap-1">
+                {pokemon.types.map((type) => (
+                  <TypeBadge key={type} type={type} />
+                ))}
+              </div>
+            ) : null}
             <p className="font-[family-name:var(--font-body)] text-[16px] font-normal leading-[1.5] text-text">
               Not caught yet. Catch one in the grass to reveal this entry.
             </p>
