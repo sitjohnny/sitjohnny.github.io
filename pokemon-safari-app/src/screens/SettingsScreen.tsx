@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { mathSettingsCopy } from '@/data/educationConfig'
+import { privacyCopy } from '@/data/privacyCopy'
+import { isAnalyticsEnabled, setAnalyticsEnabled } from '@/services/telemetry'
 import { clearAdaptiveStats } from '@/game/education/adaptiveStore'
 import {
   clearMathEducationSettings,
@@ -56,10 +59,16 @@ const ROW_CLASS =
 export function SettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [math, setMath] = useState(loadMathEducationSettings)
+  const [analyticsOn, setAnalyticsOn] = useState(isAnalyticsEnabled)
 
   function updateMath(next: MathEducationSettings) {
     if (!persistMathEducationSettings(next)) return
     setMath(next)
+  }
+
+  function onAnalyticsToggle(next: boolean) {
+    setAnalyticsEnabled(next)
+    setAnalyticsOn(next)
   }
 
   function toggleOperator(key: (typeof OPERATOR_KEYS)[number]) {
@@ -163,6 +172,30 @@ export function SettingsScreen() {
               })}
             </ul>
           </div>
+        </fieldset>
+
+        <fieldset className="flex flex-col border-0 p-0">
+          <legend className={SECTION_HEADING_CLASS}>{privacyCopy.heading}</legend>
+          <div className={CARD_CLASS}>
+            <label className={`${ROW_CLASS} items-center`}>
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-primary"
+                checked={analyticsOn}
+                onChange={(e) => onAnalyticsToggle(e.target.checked)}
+              />
+              {privacyCopy.share}
+            </label>
+            <p className="border-t border-text/10 py-3 font-[family-name:var(--font-body)] text-[14px] leading-[1.4] text-muted">
+              {privacyCopy.settingsNote}
+            </p>
+          </div>
+          <Link
+            to="/privacy"
+            className="mt-2 self-start font-[family-name:var(--font-body)] text-[16px] leading-[1.5] text-text underline"
+          >
+            {privacyCopy.more}
+          </Link>
         </fieldset>
 
         <div className="mt-auto flex justify-center pt-2">

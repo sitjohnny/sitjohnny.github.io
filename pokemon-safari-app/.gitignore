@@ -6,13 +6,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
 node_modules
 dist
 dist-ssr
 *.local
 scripts/.cache/
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -23,3 +21,7 @@ scripts/.cache/
 *.njsproj
 *.sln
 *.sw?
+.env
+.DS_Store
+
+public/prototype*/

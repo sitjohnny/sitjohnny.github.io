@@ -10,6 +10,7 @@ import { hasValidCache, hydrateFromStorage, isCacheReady } from '@/services/poke
 import { BootScreen } from '@/screens/BootScreen'
 import { DexScreen } from '@/screens/DexScreen'
 import { GameScreen } from '@/screens/GameScreen'
+import { PrivacyScreen } from '@/screens/PrivacyScreen'
 import { SettingsScreen } from '@/screens/SettingsScreen'
 import { loadSaveWithMeta } from '@/services/save'
 import { useUiStore } from '@/store'
@@ -79,6 +80,7 @@ export function createAppRouter() {
           { path: 'game', element: <GameScreen /> },
           { path: 'dex', element: <DexScreen /> },
           { path: 'settings', element: <SettingsScreen /> },
+          { path: 'privacy', element: <PrivacyScreen /> },
         ],
       },
     ],

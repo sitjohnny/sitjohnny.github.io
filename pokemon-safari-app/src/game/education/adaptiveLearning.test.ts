@@ -15,14 +15,12 @@ import {
   factsFor,
   factWeight,
   isMastered,
+  mathLevelOfFactKey,
   sampleFact,
   selectFact,
   subtractionFactKeyOf,
 } from './adaptiveLearning'
-import {
-  defaultMathEducationSettings,
-  type MathEducationSettings,
-} from './mathSettings'
+import { defaultMathEducationSettings, type MathEducationSettings } from './mathSettings'
 import type { AdaptiveStats, FactKey } from './questionTypes'
 
 const only = (
@@ -41,11 +39,7 @@ const only = (
   return settings
 }
 
-function expectFactMatches(
-  key: FactKey,
-  operator: MathOperator,
-  level: MathLevel,
-): void {
+function expectFactMatches(key: FactKey, operator: MathOperator, level: MathLevel): void {
   const separator = {
     addition: 'p',
     subtraction: 'm',
@@ -57,14 +51,16 @@ function expectFactMatches(
   expect(Number.isInteger(b)).toBe(true)
 
   const actualClasses = [digitClassOf(a!), digitClassOf(b!)].sort()
-  const expectedClasses = [...{
-    1: [1, 1],
-    2: [1, 2],
-    3: [2, 2],
-    4: [3, 1],
-    5: [3, 2],
-    6: [3, 3],
-  }[level]].sort()
+  const expectedClasses = [
+    ...{
+      1: [1, 1],
+      2: [1, 2],
+      3: [2, 2],
+      4: [3, 1],
+      5: [3, 2],
+      6: [3, 3],
+    }[level],
+  ].sort()
   expect(actualClasses).toEqual(expectedClasses)
 
   if (operator === 'subtraction') expect(a!).toBeGreaterThanOrEqual(b!)
@@ -163,9 +159,9 @@ describe('adaptiveLearning', () => {
     const mastered = { correct: masteryThreshold.minAttempts, incorrect: 0 }
     expect(isMastered(mastered)).toBe(true)
     expect(factWeight(mastered)).toBe(adaptiveWeights.masteredReviewWeight)
-    expect(
-      isMastered({ correct: masteryThreshold.minAttempts - 1, incorrect: 0 }),
-    ).toBe(false)
+    expect(isMastered({ correct: masteryThreshold.minAttempts - 1, incorrect: 0 })).toBe(
+      false,
+    )
   })
 
   it('selectFact with only addition and level 1 yields one-digit addition keys', () => {
@@ -285,5 +281,14 @@ describe('adaptiveLearning', () => {
       const [a, b] = key.split(separator!).map(Number)
       expect([digitClassOf(a!), digitClassOf(b!)].sort()).toEqual([1, 2])
     }
+  })
+})
+
+describe('mathLevelOfFactKey', () => {
+  it('maps a math fact to its level and returns null otherwise', () => {
+    expect(mathLevelOfFactKey(factKeyOf(7, 8))).toBe(1)
+    expect(mathLevelOfFactKey(additionFactKeyOf(12, 3))).toBe(2)
+    expect(mathLevelOfFactKey('spell:elephant')).toBeNull()
+    expect(mathLevelOfFactKey('not-a-fact')).toBeNull()
   })
 })

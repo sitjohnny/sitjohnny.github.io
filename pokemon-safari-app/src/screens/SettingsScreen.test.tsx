@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mathSettingsCopy } from '@/data/educationConfig'
+import { privacyCopy } from '@/data/privacyCopy'
 import {
   defaultMathEducationSettings,
   MATH_SETTINGS_KEY,
@@ -59,6 +60,7 @@ afterEach(() => {
   localStorage.removeItem(EDU_STATS_KEY)
   localStorage.removeItem(CACHE_KEY)
   localStorage.removeItem(MATH_SETTINGS_KEY)
+  localStorage.removeItem('pokemon-safari:analytics:v1')
 })
 
 describe('SettingsScreen erase progress', () => {
@@ -165,5 +167,28 @@ describe('SettingsScreen erase progress', () => {
 
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
     expect(reload).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SettingsScreen privacy', () => {
+  it('offers the usage-data toggle and the privacy page link', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    )
+
+    const toggle = screen.getByRole('checkbox', { name: privacyCopy.share })
+    expect(toggle).toBeChecked()
+
+    await user.click(toggle)
+    expect(toggle).not.toBeChecked()
+    expect(localStorage.getItem('pokemon-safari:analytics:v1')).toBe('off')
+    expect(screen.getByRole('link', { name: privacyCopy.more })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
   })
 })

@@ -1,0 +1,32 @@
+# Safari design wiki
+
+Catalog of maintained design knowledge for Pokémon Safari. Read this first.
+
+## Orientation
+
+- [Current loop](pages/current-loop.md) — what the game does today, verified against `pokemon-safari-app/src`.
+- [Design direction](pages/design-direction.md) — the emerging concept and how it addresses the four problems.
+- [World visuals](pages/world-visuals.md) — making procedurally generated places read as distinct places.
+- [Open questions](pages/open-questions.md) — decisions still on the frontier.
+
+## Measurement
+
+- [Telemetry](pages/telemetry.md) — what we measure, what we refuse to measure, and why now.
+
+## Specs
+
+- [Forest Warden vertical slice](specs/2026-12-02-forest-warden-slice.md) — implementation-ready plan for the first slice.
+
+## Decisions
+
+- [ADR 0001: Warden duels are set-piece encounters](adr/0001-battle-as-set-piece.md)
+- [ADR 0002: Wrong answers cost power, not the encounter](adr/0002-fail-forward-education.md)
+- [ADR 0003: School subjects are opt-in](adr/0003-opt-in-subjects.md)
+- [ADR 0004: Wardens gate biomes](adr/0004-wardens-gate-biomes.md)
+- [ADR 0005: Asset sourcing](adr/0005-asset-sourcing.md)
+- [ADR 0006: Analytics identifier without a consent banner](adr/0006-analytics-identifier-without-consent-banner.md)
+
+## Sources
+
+- [Raw source index](raw/README.md)
+- [Tileset index](raw/tileset-index.md)

@@ -1,0 +1,67 @@
+---
+status: draft
+updated: 2026-12-02
+---
+
+# World visuals
+
+## Today
+
+One Forest biome rendered from three 16×16 tiles: ground, grass, obstacle. Terrain is pure noise; the habitat pockets that bias encounters are invisible. The result is an endless green field where every direction looks the same.
+
+## Goal
+
+Make the procedurally generated world read as distinct places:
+
+- **Pockets have signatures.** A wetland pocket shows water and reeds; a meadow shows flowers; woodland shows stumps and mushrooms; canopy shows dense trees.
+- **Types follow the terrain.** Each pocket also biases a short list of Pokémon types, so the props are a promise: ponds show Water types, flowers show Bug types, stumps show Poison/Grass, dense trees show Flying.
+- **Biomes have palettes and landmarks.** Forest is green and shaded; Lake is blue, sand, and reeds; Mountain is rock, pine, and snow. Each has one landmark that doubles as the Warden trailhead.
+- **Props, not clutter.** A small set of 16×16 props scattered deterministically; no new collision until the decor layer proves itself.
+
+## Pocket type affinity
+
+- Any of a species' types matching the pocket list gives a 3× weight; the habitat match stays 5×; both gives 15×; non-matches stay 1×.
+- Mapping: wetland Water/Grass; meadow Bug/Grass/Fairy; woodland Bug/Grass/Poison; canopy Flying/Bug/Grass.
+- Non-matches remain in the pool, so every rarity band stays non-empty.
+- The visible props and the weighting share one pocket lookup: what you see is what you catch.
+
+## Proposed layers
+
+1. **Base terrain** — existing ground/grass/obstacle, plus per-biome palette variants.
+2. **Pocket overlay** — deterministic props keyed by `pocketAt`, plus a type-affinity weight in encounter resolution.
+3. **Landmark** — one authored set-piece per biome at the trailhead.
+4. **Optional later** — walkable terrain variants (paths, sand, shallow water) and collision changes.
+
+## Constraints
+
+- 16×16 pixel art, nearest-neighbor, matching the existing tiles.
+- Deterministic from the world seed; props must not flicker as chunks evict.
+- Canvas-drawn; no DOM node per prop.
+- Props are decorative: they must not change walkability or encounter eligibility in the first slice.
+- Type affinity layers on top of the existing habitat weighting; it never empties a rarity pool.
+
+## Asset policy
+
+The project uses a curated non-commercial Pokémon tileset index. In priority order:
+
+1. Prefer original fan-made packs, credited per the artist's terms.
+2. Use original or script-assisted art for props and landmarks where a pack has no suitable tile.
+3. Allow ripped Nintendo tilesets where a needed tile has no suitable fan-made or original option; record the source and accept the non-commercial risk.
+4. Stay on the 16×16 grid. Do not rescale 32×32 packs; many artists forbid edits.
+5. Record every imported asset in `ASSET-SOURCES.md` and the tile attribution file before use.
+
+The project must remain non-commercial: no paywalls, ads, or asset resale.
+
+## Candidate 16×16 packs
+
+- **Forest**: Ekat99 Safari Zone / Tall Grass; J-Treecko252 Tree Tiles, Path Tiles EX (Worn Grass), Animated Wildflowers; Magiscarf More Trees; ChaoticCherryCake Free Tileset 16×16.
+- **Lake** (spec only): Ekat99 Pond And Bridge; IgnathiusNZX Rivers and Lakes; J-Treecko252 White Sand Shore.
+- **Mountain** (spec only): Ekat99 All Cliffs / Snowpoint; Magiscarf Crystal Caves; J-Treecko252 Rock Tiles.
+
+Each candidate's page must be checked for credit and edit terms before import. The index is a meta-list, not a license.
+
+## Open
+
+- Which props encode each pocket?
+- How the four effectiveness tiers are worded in the duel UI.
+- The first Warden's landmark and clearing.

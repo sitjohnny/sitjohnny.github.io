@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "deploy:copy": "rm -rf ../pokemon-safari && mkdir -p ../pokemon-safari && cp -R dist/. ../pokemon-safari/ && rm -rf ../pokemon-safari/prototype",
+    "deploy:copy": "rm -rf ../pokemon-safari && mkdir -p ../pokemon-safari && cp -R dist/. ../pokemon-safari/ && rm -rf ../pokemon-safari/prototype ../pokemon-safari/prototypes",
     "preview": "vite preview",
     "test": "vitest run",
     "test:root": "node scripts/assert-root-listing.mjs",
@@ -14,6 +14,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "posthog-js": "^1.456.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.1",

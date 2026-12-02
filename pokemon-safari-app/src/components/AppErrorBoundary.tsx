@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { EmptyState } from '@/components/EmptyState'
 import { PixelButton } from '@/components/PixelButton'
+import { trackException } from '@/services/telemetry'
 
 type Props = { children: ReactNode }
 type State = { hasError: boolean }
@@ -17,10 +18,12 @@ export class AppErrorBoundary extends Component<Props, State> {
     return { hasError: true }
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo): void {
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    trackException(error, { react_component_stack: info.componentStack })
+
     // Intentionally no kid-facing stack; optional console for parents/devs.
     if (import.meta.env.DEV) {
-      console.error(_error, _info)
+      console.error(error, info)
     }
   }
 

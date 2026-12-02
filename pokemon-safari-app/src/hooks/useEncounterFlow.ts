@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { feedbackCopy } from '@/data/educationConfig'
+import { mathLevelOfFactKey } from '@/game/education/adaptiveLearning'
+import { track } from '@/services/telemetry'
 import {
   educationCaptureBonus,
   captureThrowLimits,
@@ -127,6 +129,11 @@ function doSubmitAnswer(rng: Rng, raw: string): void {
 
   const captureBonus = captureBonusFor(result)
   const message = buildFeedbackMessage(result.ok, rng)
+  track('question_answered', {
+    subject: question.category,
+    level: mathLevelOfFactKey(question.factKey),
+    correct: result.ok,
+  })
   const outcome: EncounterEducationOutcome = {
     factKey: question.factKey,
     prompt: question.prompt,
@@ -175,6 +182,12 @@ function doFleeAfterWrong(): void {
   if (state.stage !== 'feedback') return
   const session = state.session
   if (!session || session.education?.correct !== false) return
+  track('flee', {
+    species_id: session.speciesId,
+    rarity: session.rarity,
+    shiny: session.shiny,
+    reason: 'incorrect_answer',
+  })
   useEncounterStore.getState().toFlee()
 }
 
@@ -250,6 +263,12 @@ export function onShakeComplete(): void {
   const session = state.session
   if (!session) return
   if (session.lastCaught) {
+    track('catch', {
+      species_id: session.speciesId,
+      rarity: session.rarity,
+      shiny: session.shiny,
+      attempts_used: session.attemptsUsed,
+    })
     useDexStore.getState().recordCatch({
       speciesId: session.speciesId,
       shiny: session.shiny === true,
@@ -264,6 +283,13 @@ export function onShakeComplete(): void {
   // Clamp so NaN/out-of-range never skips flee (threat T-05-04).
   const attemptsUsed = Math.min(maxThrows, Math.max(0, session.attemptsUsed | 0))
   if (attemptsUsed >= maxThrows) {
+    track('flee', {
+      species_id: session.speciesId,
+      rarity: session.rarity,
+      shiny: session.shiny,
+      attempts_used: attemptsUsed,
+      reason: 'throws_exhausted',
+    })
     useEncounterStore.getState().toFlee()
     return
   }
@@ -349,6 +375,12 @@ export function useEncounterFlow(options: EncounterFlowOptions = {}): EncounterF
         biome: candidate.biome,
         education: null,
         captureBonus: 0,
+        shiny,
+      })
+      track('encounter_started', {
+        species_id: resolution.speciesId,
+        rarity: resolution.rarity,
+        biome: candidate.biome,
         shiny,
       })
       useDexStore.getState().markSeen(resolution.speciesId)

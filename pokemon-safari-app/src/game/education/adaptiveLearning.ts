@@ -17,10 +17,7 @@ import {
   type MathOperator,
 } from '@/data/educationConfig'
 import { weightedPick, type Rng } from '@/utils/rng'
-import {
-  defaultMathEducationSettings,
-  type MathEducationSettings,
-} from './mathSettings'
+import { defaultMathEducationSettings, type MathEducationSettings } from './mathSettings'
 import type { AdaptiveStats, FactKey, FactStat } from './questionTypes'
 
 const OPERATORS: readonly MathOperator[] = [
@@ -58,17 +55,11 @@ export function divisionFactKeyOf(
   return `${numerator}d${divisor}`
 }
 
-export function additionFactKeyOf(
-  a: number,
-  b: number,
-): `${number}p${number}` {
+export function additionFactKeyOf(a: number, b: number): `${number}p${number}` {
   return `${a}p${b}`
 }
 
-export function subtractionFactKeyOf(
-  a: number,
-  b: number,
-): `${number}m${number}` {
+export function subtractionFactKeyOf(a: number, b: number): `${number}m${number}` {
   return `${a}m${b}`
 }
 
@@ -97,8 +88,7 @@ function estimatePoolSize(operator: MathOperator, level: MathLevel): number {
 
   const [dividendClass, divisorClass] = divisionClasses(leftClass, rightClass)
   return (
-    rangeSize(dividendClass) *
-    rangeSize(divisorClass, trivialExclusions.divideMinDivisor)
+    rangeSize(dividendClass) * rangeSize(divisorClass, trivialExclusions.divideMinDivisor)
   )
 }
 
@@ -115,9 +105,7 @@ function divisionClasses(
   rightClass: DigitClass,
 ): readonly [dividend: DigitClass, divisor: DigitClass] {
   if (leftClass === rightClass) return [leftClass, rightClass]
-  return leftClass > rightClass
-    ? [leftClass, rightClass]
-    : [rightClass, leftClass]
+  return leftClass > rightClass ? [leftClass, rightClass] : [rightClass, leftClass]
 }
 
 function addOrderedPair(
@@ -127,20 +115,13 @@ function addOrderedPair(
   b: number,
   mixedClasses: boolean,
 ): void {
-  facts.add(
-    operator === 'addition' ? additionFactKeyOf(a, b) : factKeyOf(a, b),
-  )
+  facts.add(operator === 'addition' ? additionFactKeyOf(a, b) : factKeyOf(a, b))
   if (mixedClasses) {
-    facts.add(
-      operator === 'addition' ? additionFactKeyOf(b, a) : factKeyOf(b, a),
-    )
+    facts.add(operator === 'addition' ? additionFactKeyOf(b, a) : factKeyOf(b, a))
   }
 }
 
-export function factsFor(
-  operator: MathOperator,
-  level: MathLevel,
-): FactKey[] {
+export function factsFor(operator: MathOperator, level: MathLevel): FactKey[] {
   if (estimatePoolSize(operator, level) > maxEnumeratePoolSize) return []
 
   const [leftClass, rightClass] = levelDigitPairs[level]
@@ -148,20 +129,12 @@ export function factsFor(
 
   if (operator === 'addition' || operator === 'multiplication') {
     const minimum =
-      operator === 'multiplication'
-        ? trivialExclusions.multiplyMinFactor
-        : undefined
+      operator === 'multiplication' ? trivialExclusions.multiplyMinFactor : undefined
     const leftValues = valuesInClass(leftClass, minimum)
     const rightValues = valuesInClass(rightClass, minimum)
     for (const a of leftValues) {
       for (const b of rightValues) {
-        addOrderedPair(
-          facts,
-          operator,
-          a,
-          b,
-          leftClass !== rightClass,
-        )
+        addOrderedPair(facts, operator, a, b, leftClass !== rightClass)
       }
     }
     return [...facts]
@@ -180,10 +153,7 @@ export function factsFor(
 
   const [dividendClass, divisorClass] = divisionClasses(leftClass, rightClass)
   const dividends = valuesInClass(dividendClass)
-  const divisors = valuesInClass(
-    divisorClass,
-    trivialExclusions.divideMinDivisor,
-  )
+  const divisors = valuesInClass(divisorClass, trivialExclusions.divideMinDivisor)
   for (const numerator of dividends) {
     for (const divisor of divisors) {
       if (numerator % divisor === 0 && numerator / divisor > 0) {
@@ -194,14 +164,9 @@ export function factsFor(
   return [...facts]
 }
 
-function randomInDigitClass(
-  rng: Rng,
-  cls: DigitClass,
-  minValue?: number,
-): number {
+function randomInDigitClass(rng: Rng, cls: DigitClass, minValue?: number): number {
   const range = digitRanges[cls]
-  const lowerBound =
-    minValue == null ? range.min : Math.max(range.min, minValue)
+  const lowerBound = minValue == null ? range.min : Math.max(range.min, minValue)
   const span = range.max - lowerBound + 1
   if (span <= 0) {
     throw new Error(`sampleFact: digit class ${cls} has no eligible values`)
@@ -232,10 +197,7 @@ function sampleDivisionFact(
     }
   }
 
-  for (const divisor of valuesInClass(
-    divisorClass,
-    trivialExclusions.divideMinDivisor,
-  )) {
+  for (const divisor of valuesInClass(divisorClass, trivialExclusions.divideMinDivisor)) {
     const quotient = Math.max(1, Math.ceil(dividendRange.min / divisor))
     const numerator = divisor * quotient
     if (numerator <= dividendRange.max) {
@@ -245,11 +207,7 @@ function sampleDivisionFact(
   throw new Error('sampleFact: no exact positive division fact available')
 }
 
-export function sampleFact(
-  rng: Rng,
-  operator: MathOperator,
-  level: MathLevel,
-): FactKey {
+export function sampleFact(rng: Rng, operator: MathOperator, level: MathLevel): FactKey {
   const [leftClass, rightClass] = levelDigitPairs[level]
 
   if (operator === 'division') {
@@ -257,9 +215,7 @@ export function sampleFact(
   }
 
   const minimum =
-    operator === 'multiplication'
-      ? trivialExclusions.multiplyMinFactor
-      : undefined
+    operator === 'multiplication' ? trivialExclusions.multiplyMinFactor : undefined
   let a = randomInDigitClass(rng, leftClass, minimum)
   let b = randomInDigitClass(rng, rightClass, minimum)
 
@@ -321,6 +277,17 @@ function pickAdaptive(
   return entries.length > 0 ? weightedPick(rng, entries) : null
 }
 
+/** The level a math fact belongs to, or null for a non-math fact key. */
+export function mathLevelOfFactKey(key: string): MathLevel | null {
+  const match = key.match(/^(\d+)([pmxd])(\d+)$/)
+  if (!match) return null
+  try {
+    return levelForClasses(digitClassOf(Number(match[1])), digitClassOf(Number(match[3])))
+  } catch {
+    return null
+  }
+}
+
 function levelForClasses(
   leftClass: DigitClass,
   rightClass: DigitClass,
@@ -360,16 +327,11 @@ function parsedFactMatches(
   if (operator === 'subtraction') return a >= b
   if (operator === 'multiplication') {
     return (
-      a >= trivialExclusions.multiplyMinFactor &&
-      b >= trivialExclusions.multiplyMinFactor
+      a >= trivialExclusions.multiplyMinFactor && b >= trivialExclusions.multiplyMinFactor
     )
   }
   if (operator === 'division') {
-    if (
-      b < trivialExclusions.divideMinDivisor ||
-      a % b !== 0 ||
-      a / b <= 0
-    ) {
+    if (b < trivialExclusions.divideMinDivisor || a % b !== 0 || a / b <= 0) {
       return false
     }
     return leftClass === rightClass || leftClass > rightClass
@@ -402,19 +364,12 @@ function pickForOperatorAndLevel(
   }
 
   const review = Object.keys(stats).filter((key): key is FactKey => {
-    return (
-      key !== excludeFactKey && parsedFactMatches(key, operator, level)
-    )
+    return key !== excludeFactKey && parsedFactMatches(key, operator, level)
   })
   if (review.length > 0 && rng.next() < 0.5) {
     return pickAdaptive(rng, review, stats, excludeFactKey)
   }
-  return sampleWithoutExclusion(
-    rng,
-    operator,
-    level,
-    excludeFactKey,
-  )
+  return sampleWithoutExclusion(rng, operator, level, excludeFactKey)
 }
 
 function equalPick<T>(rng: Rng, values: readonly T[]): T {
@@ -474,13 +429,7 @@ export function selectFact(
       ...enabled.levels.filter((level) => level !== startingLevel),
     ]
     for (const level of orderedLevels) {
-      const picked = pickForOperatorAndLevel(
-        rng,
-        stats,
-        operator,
-        level,
-        excludeFactKey,
-      )
+      const picked = pickForOperatorAndLevel(rng, stats, operator, level, excludeFactKey)
       if (picked) return picked
     }
   }

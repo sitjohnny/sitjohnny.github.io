@@ -31,7 +31,10 @@ function pokemonTypes(speciesId: number): string[] {
   }
 }
 
-function countSeenForMode(dex: ReturnType<typeof useDexStore.getState>['dex'], ids: number[]): number {
+function countSeenForMode(
+  dex: ReturnType<typeof useDexStore.getState>['dex'],
+  ids: number[],
+): number {
   let n = 0
   for (const id of ids) {
     if (dex[String(id)]?.seen) n += 1
@@ -39,7 +42,10 @@ function countSeenForMode(dex: ReturnType<typeof useDexStore.getState>['dex'], i
   return n
 }
 
-function countCaughtForMode(dex: ReturnType<typeof useDexStore.getState>['dex'], ids: number[]): number {
+function countCaughtForMode(
+  dex: ReturnType<typeof useDexStore.getState>['dex'],
+  ids: number[],
+): number {
   let n = 0
   for (const id of ids) {
     if (dex[String(id)]?.firstCapturedAt != null) n += 1

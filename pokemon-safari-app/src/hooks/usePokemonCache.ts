@@ -6,6 +6,7 @@ import {
   isCacheReady,
 } from '@/services/pokeapi/cache'
 import { TOTAL_ROSTER_COUNT } from '@/services/pokeapi/keys'
+import { track } from '@/services/telemetry'
 import { useUiStore } from '@/store'
 
 export type PokemonCacheStatus = 'idle' | 'loading' | 'ready' | 'error' | 'quota'
@@ -28,6 +29,7 @@ export function usePokemonCache(): PokemonCacheState {
   const [error, setError] = useState<Error | null>(null)
   const running = useRef(false)
   const cancelled = useRef(false)
+  const bootStartedAt = useRef(Date.now())
 
   const runEnsure = useCallback(
     async (resume: boolean) => {
@@ -49,8 +51,14 @@ export function usePokemonCache(): PokemonCacheState {
         })
         // Unlock Explore even if Boot unmounted mid-prefetch.
         setCacheReady(true)
+        track('boot_ready', {
+          source: resume ? 'retry' : 'initial_load',
+          ms: Date.now() - bootStartedAt.current,
+          persistence: result,
+        })
         if (result === 'quota') {
           setQuotaSoftFail(true)
+          track('boot_quota', { persistence: result })
         }
         if (!cancelled.current) {
           if (result === 'quota') {
@@ -61,6 +69,9 @@ export function usePokemonCache(): PokemonCacheState {
           setProgress({ done: TOTAL_ROSTER_COUNT, total: TOTAL_ROSTER_COUNT })
         }
       } catch (e) {
+        track('boot_failed', {
+          reason: navigator.onLine === false ? 'offline' : 'network',
+        })
         if (!cancelled.current) {
           setStatus('error')
           setError(e instanceof Error ? e : new Error(String(e)))
@@ -79,6 +90,10 @@ export function usePokemonCache(): PokemonCacheState {
       hydrateFromStorage()
     }
     if (hasValidCache() && isCacheReady()) {
+      track('boot_ready', {
+        source: 'cache',
+        ms: Date.now() - bootStartedAt.current,
+      })
       setStatus('ready')
       setCacheReady(true)
       setProgress({ done: TOTAL_ROSTER_COUNT, total: TOTAL_ROSTER_COUNT })
