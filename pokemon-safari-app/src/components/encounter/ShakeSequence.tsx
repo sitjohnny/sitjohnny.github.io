@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { BallShake } from '@/components/encounter/BallShake'
 import { GradeFlash } from '@/components/encounter/GradeFlash'
 import type { TimingGrade } from '@/game/timing'
+import type { PokemonDto } from '@/types/pokemon'
 
 type ShakeSequenceProps = {
   grade: TimingGrade
   caught: boolean
+  pokemon: PokemonDto
+  throwNumber: number
+  maxThrows: number
   educationCorrect?: boolean
   onComplete: () => void
 }
@@ -24,6 +28,9 @@ type ShakeSequenceProps = {
 export function ShakeSequence({
   grade,
   caught,
+  pokemon,
+  throwNumber,
+  maxThrows,
   educationCorrect = true,
   onComplete,
 }: ShakeSequenceProps) {
@@ -41,8 +48,11 @@ export function ShakeSequence({
 
   return (
     <BallShake
+      pokemon={pokemon}
       caught={caught}
       educationCorrect={educationCorrect}
+      throwNumber={throwNumber}
+      maxThrows={maxThrows}
       onComplete={onComplete}
     />
   )

@@ -134,6 +134,7 @@ export const captureCopy = {
   continueCta: 'Continue',
   mathBoost: 'Math boost: +{n}%',
   throwOf: 'Throw {n} of {max}',
+  wobbleLine: 'The ball is wobbling…',
   grades: {
     perfect: 'Perfect!',
     great: 'Great!',

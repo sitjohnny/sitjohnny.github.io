@@ -1,7 +1,9 @@
 import { cleanup, render, screen, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { captureCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
 import { BallShake } from '@/components/encounter/BallShake'
+import { makePokemonDto } from '@/test/pokeapi-test-helpers'
 
 vi.mock('@/hooks/useMapCamera', () => ({
   prefersReducedMotion: vi.fn(() => false),
@@ -10,6 +12,16 @@ vi.mock('@/hooks/useMapCamera', () => ({
 import { prefersReducedMotion } from '@/hooks/useMapCamera'
 
 const prefersReducedMotionMock = vi.mocked(prefersReducedMotion)
+
+const charmander = makePokemonDto(4, {
+  name: 'charmander',
+  types: ['fire'],
+  sprites: {
+    front_default: 'https://example.test/4.png',
+    front_shiny: 'https://example.test/s4.png',
+    official_artwork: 'https://example.test/art/4.png',
+  },
+})
 
 function ballRoot() {
   return document.querySelector('[data-ending]') as HTMLElement
@@ -46,7 +58,7 @@ describe('BallShake sprites + phases', () => {
   it('on catch: always reports 3 shakes regardless of Math.random', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const onComplete = vi.fn()
-    render(<BallShake caught onComplete={onComplete} />)
+    render(<BallShake pokemon={charmander} caught onComplete={onComplete} />)
 
     expect(ballRoot().getAttribute('data-shakes')).toBe('3')
     expect(ballRoot().getAttribute('data-caught')).toBe('true')
@@ -65,7 +77,7 @@ describe('BallShake sprites + phases', () => {
     ] as const) {
       cleanup()
       vi.spyOn(Math, 'random').mockReturnValue(r)
-      render(<BallShake caught={false} onComplete={vi.fn()} />)
+      render(<BallShake pokemon={charmander} caught={false} onComplete={vi.fn()} />)
       expect(ballRoot().getAttribute('data-shakes')).toBe(expected)
     }
   })
@@ -74,14 +86,14 @@ describe('BallShake sprites + phases', () => {
     for (const caught of [true, false]) {
       cleanup()
       vi.spyOn(Math, 'random').mockReturnValue(0.99)
-      render(<BallShake caught={caught} educationCorrect={false} onComplete={vi.fn()} />)
+      render(<BallShake pokemon={charmander} caught={caught} educationCorrect={false} onComplete={vi.fn()} />)
       expect(ballRoot().getAttribute('data-shakes')).toBe('1')
     }
   })
 
   it('on catch: after 3 shakes enters resolve-caught with sparkles, never opens, then completes', () => {
     const onComplete = vi.fn()
-    render(<BallShake caught onComplete={onComplete} />)
+    render(<BallShake pokemon={charmander} caught onComplete={onComplete} />)
 
     act(() => {
       vi.advanceTimersByTime(shakeTotalMs(3))
@@ -100,7 +112,7 @@ describe('BallShake sprites + phases', () => {
   it('on escape: mid-open then full-open hold after randomized shakes, then completes', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0) // 1 shake
     const onComplete = vi.fn()
-    render(<BallShake caught={false} onComplete={onComplete} />)
+    render(<BallShake pokemon={charmander} caught={false} onComplete={onComplete} />)
     expect(ballRoot().getAttribute('data-caught')).toBe('false')
     expect(ballRoot().getAttribute('data-ending')).toBe('broke-free')
     expect(ballRoot().getAttribute('data-shakes')).toBe('1')
@@ -128,7 +140,7 @@ describe('BallShake sprites + phases', () => {
     prefersReducedMotionMock.mockReturnValue(true)
     vi.spyOn(Math, 'random').mockReturnValue(0.34) // 2 shakes
     const onComplete = vi.fn()
-    render(<BallShake caught={false} onComplete={onComplete} />)
+    render(<BallShake pokemon={charmander} caught={false} onComplete={onComplete} />)
 
     act(() => {
       vi.advanceTimersByTime(shakeTotalMs(2, true))
@@ -145,7 +157,7 @@ describe('BallShake sprites + phases', () => {
   it('reduced motion: on catch, resolve-caught with static sparkles, never opens, then completes', () => {
     prefersReducedMotionMock.mockReturnValue(true)
     const onComplete = vi.fn()
-    render(<BallShake caught onComplete={onComplete} />)
+    render(<BallShake pokemon={charmander} caught onComplete={onComplete} />)
 
     act(() => {
       vi.advanceTimersByTime(shakeTotalMs(3, true))
@@ -166,9 +178,31 @@ describe('BallShake sprites + phases', () => {
     expect(spriteSrc()).not.toMatch(/open/)
   })
 
+  it('shows the throw chrome and fills one pip per shake', () => {
+    render(
+      <BallShake pokemon={charmander} caught onComplete={vi.fn()} throwNumber={2} maxThrows={3} />,
+    )
+
+    expect(screen.getByText('charmander')).toBeInTheDocument()
+    expect(screen.getByText('Fire')).toBeInTheDocument()
+    expect(screen.getByText('Throw 2 of 3')).toBeInTheDocument()
+    expect(screen.getByText(captureCopy.wobbleLine)).toBeInTheDocument()
+    expect(document.querySelectorAll('.throw-pip[data-filled="true"]')).toHaveLength(0)
+
+    act(() => {
+      vi.advanceTimersByTime(encounterTimingMs.shakeOnce)
+    })
+    expect(document.querySelectorAll('.throw-pip[data-filled="true"]')).toHaveLength(1)
+
+    act(() => {
+      vi.advanceTimersByTime(encounterTimingMs.shakeOnce + encounterTimingMs.shakeGap)
+    })
+    expect(document.querySelectorAll('.throw-pip[data-filled="true"]')).toHaveLength(2)
+  })
+
   it('clears scheduled timers on unmount so onComplete is not called', () => {
     const onComplete = vi.fn()
-    const { unmount } = render(<BallShake caught onComplete={onComplete} />)
+    const { unmount } = render(<BallShake pokemon={charmander} caught onComplete={onComplete} />)
     unmount()
     act(() => {
       vi.runAllTimers()
@@ -177,17 +211,17 @@ describe('BallShake sprites + phases', () => {
   })
 
   it('applies ball-rock while shaking unless reduced motion', () => {
-    const { unmount } = render(<BallShake caught onComplete={vi.fn()} />)
+    const { unmount } = render(<BallShake pokemon={charmander} caught onComplete={vi.fn()} />)
     expect(ballRoot().className).toMatch(/ball-rock/)
     unmount()
 
     prefersReducedMotionMock.mockReturnValue(true)
-    render(<BallShake caught onComplete={vi.fn()} />)
+    render(<BallShake pokemon={charmander} caught onComplete={vi.fn()} />)
     expect(ballRoot().className).not.toMatch(/ball-rock/)
   })
 
   it('alternates rock direction across consecutive shakes', () => {
-    render(<BallShake caught onComplete={vi.fn()} />)
+    render(<BallShake pokemon={charmander} caught onComplete={vi.fn()} />)
     expect(ballRoot().getAttribute('data-rock-dir')).toBe('ltr')
     expect(ballRoot().className).not.toMatch(/ball-rock--rtl/)
 

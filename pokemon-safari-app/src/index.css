@@ -170,21 +170,234 @@
     color: var(--color-text);
   }
 
-  .ball-rock {
-    transform-origin: 50% 100%;
-    animation-name: ball-rock;
-    animation-timing-function: ease-in-out;
+  /* Throw scene: one clearing tinted by the species' type, paper sheet below. */
+  .encounter-throw {
+    position: relative;
+    height: calc(100dvh - 40px);
+    max-height: 820px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        130% 58% at 50% 34%,
+        color-mix(in srgb, var(--color-surface) 60%, transparent),
+        transparent 64%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--stage-color, var(--color-surface)) 10%, var(--color-dominant)),
+        color-mix(in srgb, var(--stage-color, var(--color-surface)) 36%, var(--color-surface)) 72%
+      );
   }
 
-  /* Odd shakes: reverse the rock so direction alternates L→R / R→L. */
+  .encounter-clearing {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 16px 8px;
+    overflow: hidden;
+  }
+
+  .encounter-clearing-pool {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 232px;
+    height: 232px;
+    margin: -116px 0 0 -116px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-surface) 85%, transparent),
+      transparent
+    );
+  }
+
+  .encounter-throw-flash {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .encounter-throw-ball-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 136px;
+    height: 136px;
+    transform-origin: 50% 84%;
+  }
+
+  .encounter-throw-ball {
+    width: 128px;
+    height: 128px;
+    image-rendering: pixelated;
+  }
+
+  .encounter-throw-ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--color-accent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .encounter-throw-puff {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-surface) 90%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+  }
+
+  .encounter-throw[data-phase='resolve-caught'] .encounter-throw-flash {
+    animation: throw-flash 320ms ease-out both;
+  }
+
+  .encounter-throw[data-phase='resolve-caught'] .encounter-clearing-pool {
+    animation: throw-pool-bloom 640ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw[data-phase='resolve-caught'] .encounter-throw-ring {
+    animation: throw-ring 560ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw[data-phase='resolve-caught'] .encounter-throw-ball {
+    animation: throw-catch 460ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw[data-phase='resolve-full-open'] .encounter-throw-ball {
+    animation: throw-burst 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw[data-phase='resolve-full-open'] .encounter-throw-puff {
+    animation: throw-puff 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw-name {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .encounter-throw-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  .encounter-throw-badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--stage-color, var(--color-muted));
+  }
+
+  .encounter-throw-sheet {
+    flex: 0 0 auto;
+    margin: 0 12px 12px;
+    padding: 14px 16px 16px;
+    border: 2px solid var(--color-text);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-text) 22%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .encounter-throw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .encounter-throw-label {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  .encounter-throw-pips {
+    display: flex;
+    gap: 8px;
+  }
+
+  .throw-pip {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+  }
+
+  .throw-pip[data-filled='true'] {
+    background-color: var(--color-accent);
+    animation: throw-pip-fill 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .encounter-throw-line {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  .ball-rock {
+    --sway: 7px;
+    --tilt: 4deg;
+    transform-origin: 50% 84%;
+    animation-name: ball-rock;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+
+  /* First sway is smaller so the ball eases out of its landing. */
+  .ball-rock--warm {
+    --sway: 4px;
+    --tilt: 2.4deg;
+  }
+
+  /* Odd shakes: mirrored sway so direction alternates L→R / R→L. */
   .ball-rock--rtl {
-    animation-direction: reverse;
+    animation-name: ball-rock-rtl;
   }
 
   .ball-sparkle {
     position: absolute;
-    width: 6px;
-    height: 6px;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
     background: var(--color-accent);
     clip-path: polygon(
       50% 0%,
@@ -198,7 +411,9 @@
       2% 35%,
       39% 35%
     );
-    animation: ball-sparkle-pop 400ms ease-out both;
+    opacity: 0;
+    animation: ball-sparkle-pop 560ms cubic-bezier(0.23, 1, 0.32, 1)
+      var(--spark-delay, 0ms) both;
   }
 
   .ball-sparkle--static {
@@ -207,20 +422,23 @@
   }
 
   .ball-sparkle[data-sparkle='0'] {
-    top: 2px;
-    left: 8px;
+    --spark-dx: -54px;
+    --spark-dy: -44px;
   }
   .ball-sparkle[data-sparkle='1'] {
-    top: 4px;
-    right: 6px;
+    --spark-dx: 52px;
+    --spark-dy: -50px;
+    --spark-delay: 30ms;
   }
   .ball-sparkle[data-sparkle='2'] {
-    bottom: 10px;
-    left: 4px;
+    --spark-dx: -44px;
+    --spark-dy: 40px;
+    --spark-delay: 20ms;
   }
   .ball-sparkle[data-sparkle='3'] {
-    bottom: 8px;
-    right: 8px;
+    --spark-dx: 48px;
+    --spark-dy: 36px;
+    --spark-delay: 60ms;
   }
 
   /* Stacked Red walk poses: hide all, reveal only the img whose data-dir /
@@ -273,31 +491,132 @@
 
 @keyframes ball-rock {
   0% {
-    transform: rotate(0deg);
+    transform: translateX(0) rotate(0);
   }
-  25% {
-    transform: rotate(-12deg);
+  32% {
+    transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--tilt) * -1));
   }
-  75% {
-    transform: rotate(12deg);
+  68% {
+    transform: translateX(var(--sway)) rotate(var(--tilt));
   }
   100% {
-    transform: rotate(0deg);
+    transform: translateX(0) rotate(0);
+  }
+}
+
+@keyframes ball-rock-rtl {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  32% {
+    transform: translateX(var(--sway)) rotate(var(--tilt));
+  }
+  68% {
+    transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--tilt) * -1));
+  }
+  100% {
+    transform: translateX(0) rotate(0);
   }
 }
 
 @keyframes ball-sparkle-pop {
   0% {
-    transform: scale(0);
     opacity: 0;
+    transform: translate(0, 0) scale(0.5) rotate(0);
   }
-  40% {
-    transform: scale(1.2);
+  30% {
     opacity: 1;
   }
   100% {
-    transform: scale(1);
+    opacity: 0;
+    transform: translate(var(--spark-dx, 0), var(--spark-dy, 0)) scale(1) rotate(90deg);
+  }
+}
+
+@keyframes throw-flash {
+  from {
     opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes throw-pool-bloom {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes throw-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes throw-catch {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.22);
+  }
+  52% {
+    transform: scale(0.95);
+  }
+  74% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes throw-burst {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes throw-puff {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes throw-pip-fill {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -315,7 +634,12 @@
     animation: none;
   }
 
-  .ball-rock {
+  .ball-rock,
+  .encounter-throw-ball,
+  .encounter-throw-ring,
+  .encounter-throw-puff,
+  .encounter-throw-flash,
+  .encounter-clearing-pool {
     animation: none !important;
   }
   .ball-sparkle {

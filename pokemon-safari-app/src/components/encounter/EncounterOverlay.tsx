@@ -88,6 +88,10 @@ export function EncounterOverlay() {
   const education = session?.education
   const showRecap = stage === 'recap' && education && pokemon
   const grade = session?.lastGrade
+  const maxThrows =
+    session?.education?.correct === true
+      ? captureThrowLimits.educationCorrect
+      : captureThrowLimits.educationIncorrect
 
   return (
     <div
@@ -134,11 +138,7 @@ export function EncounterOverlay() {
             pokemon={pokemon}
             captureBonus={session.captureBonus}
             attemptsUsed={session.attemptsUsed}
-            maxThrows={
-              session.education?.correct === true
-                ? captureThrowLimits.educationCorrect
-                : captureThrowLimits.educationIncorrect
-            }
+            maxThrows={maxThrows}
             sweetSpot={session.sweetSpot}
             rarity={session.rarity}
             shiny={session.shiny}
@@ -148,6 +148,9 @@ export function EncounterOverlay() {
             key={`${session.attemptsUsed}:${grade}`}
             grade={grade}
             caught={session.lastCaught === true}
+            pokemon={pokemon}
+            throwNumber={session.attemptsUsed}
+            maxThrows={maxThrows}
             educationCorrect={session.education?.correct === true}
             onComplete={onBallShakeComplete}
           />
