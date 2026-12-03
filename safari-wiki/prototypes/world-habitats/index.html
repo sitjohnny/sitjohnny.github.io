@@ -1,0 +1,3060 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Habitats and biomes — Trails prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f8f8e0;
+        --ink: #303028;
+        --green: #2f7a4b;
+        --gold: #e8b923;
+        --orange: #e08a3c;
+        --display: 'Pixelify Sans', 'Courier New', monospace;
+        --numeral: 'Silkscreen', 'Courier New', monospace;
+        --body: 'Fredoka', 'Trebuchet MS', sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100dvh;
+        background: #1d3527;
+        color: var(--ink);
+        font-family: var(--body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      button:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      .page {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px 28px;
+        background:
+          radial-gradient(90% 70% at 50% 0%, #35593d 0%, #1d3527 70%),
+          #1d3527;
+      }
+
+      .stage-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: min(640px, calc(100vw - 24px));
+      }
+
+      .proto-caption {
+        margin: 0;
+        color: #a9c2a4;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        line-height: 1.4;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      /* ---------- study chrome ---------- */
+
+      .study-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        max-width: 640px;
+        padding: 4px;
+        border: 1px solid rgba(207, 224, 198, 0.16);
+        border-radius: 999px;
+        background: rgba(10, 20, 13, 0.55);
+        color: #cfe0c6;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        line-height: 1;
+      }
+
+      .study-label {
+        padding: 0 5px 0 7px;
+        color: #83a07d;
+        font-size: 7.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .study-bar button {
+        height: 24px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #b9cdb2;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          background 140ms ease-out,
+          color 140ms ease-out;
+      }
+
+      .study-bar button:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .study-bar button[aria-pressed='true'] {
+        color: #1a3324;
+        background: #d8c887;
+      }
+
+      .study-divider {
+        width: 1px;
+        height: 14px;
+        margin: 0 4px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      /* ---------- phone ---------- */
+
+      .phone {
+        position: relative;
+        width: 390px;
+        max-width: calc(100vw - 24px);
+        height: min(720px, calc(100dvh - 150px));
+        min-height: 440px;
+        overflow: hidden;
+        border: 2px solid #102116;
+        border-radius: 28px;
+        background: #315b37;
+        box-shadow:
+          8px 8px 0 rgba(0, 0, 0, 0.22),
+          0 26px 54px rgba(0, 0, 0, 0.32);
+        isolation: isolate;
+      }
+
+      .world {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #9bbf95;
+        touch-action: none;
+      }
+
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .dpad {
+        --dpad-key: clamp(44px, 12vw, 48px);
+        position: absolute;
+        left: 14px;
+        bottom: 16px;
+        display: grid;
+        grid-template-columns: repeat(3, var(--dpad-key));
+        grid-template-rows: repeat(3, var(--dpad-key));
+        gap: 2px;
+      }
+
+      .dpad button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 2px solid #3a2a1a;
+        border-radius: 4px;
+        background: var(--orange);
+        box-shadow: 1px 2px 0 rgba(30, 20, 10, 0.35);
+        color: #3a2a1a;
+        font-family: var(--numeral);
+        font-size: 13px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .dpad button:active {
+        transform: translateY(1px);
+        background: #c9762e;
+      }
+
+      .dpad button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+
+      .dpad [data-dir='up'] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .dpad [data-dir='left'] {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .dpad [data-dir='right'] {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .dpad [data-dir='down'] {
+        grid-column: 2;
+        grid-row: 3;
+      }
+
+      .dpad-hub {
+        display: grid;
+        place-items: center;
+        grid-column: 2;
+        grid-row: 2;
+        border: 2px solid #3a2a1a;
+        border-radius: 4px;
+        background: #b56f2c;
+      }
+
+      .dpad-hub::after {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(58, 42, 26, 0.55);
+      }
+
+      .hint {
+        margin: 0;
+        color: #7f9a7c;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        letter-spacing: 0.03em;
+        text-align: center;
+      }
+
+      .encounter-sprite {
+        position: relative;
+        z-index: 1;
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .encounter-name {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 26px;
+        line-height: 1;
+      }
+
+
+      /* ---------- trail pass ---------- */
+
+      .biome-tag {
+        position: absolute;
+        right: 12px;
+        bottom: 16px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 126px;
+        height: 46px;
+        padding: 0 9px 0 8px;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: var(--paper);
+        box-shadow: 2px 2px 0 rgba(20, 20, 12, 0.28);
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          transform 140ms ease-out,
+          box-shadow 140ms ease-out;
+      }
+
+      .biome-tag::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        flex: none;
+        border: 1.5px solid var(--ink);
+        border-radius: 50%;
+        background: #1d3527;
+      }
+
+      .biome-tag:active {
+        transform: translateY(1px) scale(0.985);
+        box-shadow: 1px 1px 0 rgba(20, 20, 12, 0.28);
+      }
+
+      .biome-tag:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      .biome-tag-mark {
+        color: #3f7a34;
+        font-family: var(--numeral);
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .biome-tag-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .biome-tag-label {
+        color: #6f7a60;
+        font-family: var(--numeral);
+        font-size: 6.5px;
+        line-height: 1;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .biome-tag-name {
+        overflow: hidden;
+        font-family: var(--display);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.05;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .biome-tag-caret {
+        margin-left: auto;
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .trail-pass {
+        position: absolute;
+        inset: 0;
+        z-index: 25;
+        display: flex;
+        align-items: flex-end;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear 260ms;
+      }
+
+      .trail-pass[data-open='true'] {
+        visibility: visible;
+        pointer-events: auto;
+        transition: visibility 0s;
+      }
+
+      .trail-pass-scrim {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        background: rgba(12, 24, 16, 0.58);
+        opacity: 0;
+        cursor: pointer;
+        transition: opacity 180ms ease-out;
+      }
+
+      .trail-pass[data-open='true'] .trail-pass-scrim {
+        opacity: 1;
+      }
+
+      .trail-pass-sheet {
+        position: relative;
+        width: 100%;
+        max-height: 79%;
+        overflow-y: auto;
+        padding: 13px 12px max(14px, env(safe-area-inset-bottom));
+        border-top: 2px solid var(--ink);
+        border-radius: 10px 10px 0 0;
+        background: var(--paper);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.24);
+        transform: translateY(100%);
+        transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .trail-pass[data-open='true'] .trail-pass-sheet {
+        transform: translateY(0);
+      }
+
+      .trail-pass-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed rgba(48, 48, 40, 0.35);
+      }
+
+      .trail-pass-title {
+        margin: 3px 0 0;
+        font-family: var(--display);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .trail-pass-close {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        padding: 0;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--numeral);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .trail-pass-close:active {
+        transform: translateY(1px);
+      }
+
+      .trail-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-top: 9px;
+      }
+
+      .trail-card {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 68px;
+        padding: 6px;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: #fffdf0;
+        box-shadow: 2px 2px 0 rgba(20, 20, 12, 0.16);
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          transform 140ms ease-out,
+          border-color 140ms ease-out,
+          box-shadow 140ms ease-out;
+      }
+
+      .trail-card[aria-pressed='true'] {
+        border-color: #3f7a34;
+        background: #f3f0d5;
+        box-shadow:
+          0 0 0 2px #3f7a34 inset,
+          2px 2px 0 rgba(20, 20, 12, 0.16);
+      }
+
+      .trail-card:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .trail-card:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .trail-card:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      .trail-thumb {
+        width: 56px;
+        height: 56px;
+        flex: none;
+        border: 2px solid var(--ink);
+        background: #315b37;
+        image-rendering: pixelated;
+      }
+
+      .trail-card:disabled .trail-thumb {
+        filter: grayscale(0.4) brightness(0.78);
+      }
+
+      .trail-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .trail-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--display);
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .trail-note {
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 7.5px;
+        line-height: 1.45;
+        letter-spacing: 0.03em;
+      }
+
+      .trail-stamp,
+      .trail-lock {
+        display: inline-block;
+        padding: 2px 4px;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+        font-family: var(--numeral);
+        font-size: 6.5px;
+        line-height: 1;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transform: rotate(-4deg);
+      }
+
+      .trail-stamp {
+        display: none;
+        color: #3f7a34;
+      }
+
+      .trail-card[aria-pressed='true'] .trail-stamp {
+        display: inline-block;
+      }
+
+      .trail-lock {
+        color: #9a4a3a;
+        transform: rotate(3deg);
+      }
+
+      .trail-pass-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 7px;
+        border-top: 1px dashed rgba(48, 48, 40, 0.3);
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 7.5px;
+        line-height: 1.4;
+        letter-spacing: 0.04em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .trail-pass-sheet,
+        .trail-pass-scrim {
+          transition: none;
+        }
+      }
+
+      /* ---------- encounter flow ---------- */
+
+      .encounter-flow {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        overflow-y: auto;
+        padding: 14px;
+        background: rgba(12, 24, 16, 0.58);
+      }
+
+      .encounter-flow[hidden] {
+        display: none;
+      }
+
+      .encounter-sheet {
+        width: min(340px, 100%);
+        max-height: calc(100% - 4px);
+        overflow-y: auto;
+        border: 2px solid var(--ink);
+        border-radius: 5px;
+        background: var(--paper);
+        box-shadow:
+          4px 4px 0 rgba(20, 20, 12, 0.3),
+          0 16px 28px rgba(0, 0, 0, 0.25);
+        --stage-color: #7fbf56;
+      }
+
+      .encounter-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 12px 12px 10px;
+        overflow: hidden;
+        border-bottom: 2px solid var(--ink);
+        background: color-mix(in srgb, var(--stage-color) 22%, var(--paper));
+      }
+
+      .encounter-stage img {
+        width: 104px;
+        height: 104px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .encounter-name {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .type-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .type-badge {
+        padding: 2px 5px;
+        border: 1.5px solid rgba(48, 48, 40, 0.4);
+        border-radius: 999px;
+        background: var(--type-color, #a8a878);
+        color: #fff;
+        font-family: var(--numeral);
+        font-size: 7px;
+        line-height: 1.2;
+        letter-spacing: 0.05em;
+      }
+
+      .type-badge[data-type='Normal'],
+      .type-badge[data-type='Flying'],
+      .type-badge[data-type='Ground'],
+      .type-badge[data-type='Ice'] {
+        color: #2a2a20;
+      }
+
+      .encounter-stage[data-catching='true'] .encounter-sprite {
+        opacity: 0;
+        transform: scale(0.3);
+        transition:
+          opacity 140ms ease-out,
+          transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .encounter-stage::before {
+        content: '';
+        position: absolute;
+        top: 9px;
+        left: 50%;
+        z-index: 0;
+        width: 110px;
+        height: 110px;
+        border: 1.5px dashed rgba(48, 48, 40, 0.34);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-50%);
+        transition: opacity 180ms ease-out;
+      }
+
+      .encounter-stage[data-result='caught']::before {
+        opacity: 1;
+      }
+
+      .ball-play {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .ball-play[hidden] {
+        display: none;
+      }
+
+      .ball-slot {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 104px;
+        height: 104px;
+        transform: translateX(-50%);
+      }
+
+      .encounter-stage .ball-sprite {
+        position: relative;
+        z-index: 2;
+        width: 64px;
+        height: 64px;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 3px 0 rgba(20, 20, 12, 0.22));
+      }
+
+      .ball-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: #fffdf0;
+        opacity: 0;
+      }
+
+      .ball-ring {
+        position: absolute;
+        z-index: 1;
+        width: 78px;
+        height: 78px;
+        border: 3px solid var(--gold);
+        border-radius: 50%;
+        opacity: 0;
+      }
+
+      .ball-puff {
+        position: absolute;
+        z-index: 1;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(255, 253, 240, 0.95), rgba(255, 253, 240, 0) 72%);
+        opacity: 0;
+      }
+
+      .ball-sparkles {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+      }
+
+      .ball-sparkles i {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        background: var(--gold);
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        opacity: 0;
+      }
+
+      .ball-sparkles i[data-sparkle='0'] {
+        --dx: -52px;
+        --dy: -38px;
+      }
+
+      .ball-sparkles i[data-sparkle='1'] {
+        --dx: 50px;
+        --dy: -42px;
+        --delay: 30ms;
+      }
+
+      .ball-sparkles i[data-sparkle='2'] {
+        --dx: -42px;
+        --dy: 38px;
+        --delay: 20ms;
+      }
+
+      .ball-sparkles i[data-sparkle='3'] {
+        --dx: 46px;
+        --dy: 34px;
+        --delay: 55ms;
+      }
+
+      .ball-play.is-throwing .ball-slot {
+        animation: ball-toss-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      }
+
+      .ball-play.is-throwing .ball-flash {
+        animation: ball-absorb-flash 300ms 170ms ease-out both;
+      }
+
+      .ball-play.is-shaking .ball-sprite {
+        animation: ball-shake 520ms cubic-bezier(0.37, 0, 0.63, 1) both;
+        transform-origin: 50% 84%;
+      }
+
+      .ball-play.is-shaking-rtl .ball-sprite {
+        animation: ball-shake-rtl 520ms cubic-bezier(0.37, 0, 0.63, 1) both;
+        transform-origin: 50% 84%;
+      }
+
+      .ball-play.is-caught .ball-sprite {
+        animation: ball-settle 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      }
+
+      .ball-play.is-caught .ball-ring {
+        animation: ball-ring 520ms ease-out both;
+      }
+
+      .ball-play.is-caught .ball-sparkles i {
+        animation: ball-sparkle 520ms cubic-bezier(0.23, 1, 0.32, 1) var(--delay, 0ms) both;
+      }
+
+      .ball-play.is-open .ball-sprite {
+        animation: ball-open 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      }
+
+      .ball-play.is-open .ball-puff {
+        animation: ball-puff 380ms ease-out both;
+      }
+
+      .throw-pips {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+      }
+
+      .throw-pip {
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: transparent;
+      }
+
+      .throw-pip[data-filled='true'] {
+        background: var(--gold);
+      }
+
+      @keyframes ball-toss-in {
+        from {
+          opacity: 0;
+          transform: translateX(-50%) translateY(62px) scale(0.55) rotate(-24deg);
+        }
+        72% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(-7px) scale(1.04) rotate(3deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0) scale(1) rotate(0);
+        }
+      }
+
+      @keyframes ball-absorb-flash {
+        0% {
+          opacity: 0;
+        }
+        24% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes ball-shake {
+        0% {
+          transform: translateX(0) rotate(0);
+        }
+        32% {
+          transform: translateX(-7px) rotate(-4deg);
+        }
+        68% {
+          transform: translateX(7px) rotate(4deg);
+        }
+        100% {
+          transform: translateX(0) rotate(0);
+        }
+      }
+
+      @keyframes ball-shake-rtl {
+        0% {
+          transform: translateX(0) rotate(0);
+        }
+        32% {
+          transform: translateX(7px) rotate(4deg);
+        }
+        68% {
+          transform: translateX(-7px) rotate(-4deg);
+        }
+        100% {
+          transform: translateX(0) rotate(0);
+        }
+      }
+
+      @keyframes ball-settle {
+        0% {
+          transform: scale(1);
+        }
+        28% {
+          transform: scale(1.18);
+        }
+        55% {
+          transform: scale(0.96);
+        }
+        78% {
+          transform: scale(1.04);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes ball-open {
+        0% {
+          transform: scale(1);
+        }
+        35% {
+          transform: scale(1.12) rotate(-4deg);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes ball-ring {
+        0% {
+          opacity: 0.9;
+          transform: scale(0.72);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.45);
+        }
+      }
+
+      @keyframes ball-puff {
+        0% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        30% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.25);
+        }
+      }
+
+      @keyframes ball-sparkle {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0) scale(0.5) rotate(0);
+        }
+        25% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ball-play .ball-slot,
+        .ball-play .ball-sprite,
+        .ball-play .ball-flash,
+        .ball-play .ball-ring,
+        .ball-play .ball-puff,
+        .ball-play .ball-sparkles i {
+          animation-duration: 1ms !important;
+          animation-delay: 0ms !important;
+        }
+
+        .result-stamp {
+          animation: none;
+          opacity: 1;
+          transform: rotate(-3deg);
+        }
+
+        .encounter-stage[data-catching='true'] .encounter-sprite {
+          transition: none;
+        }
+      }
+
+      .encounter-body {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 12px;
+      }
+
+      .encounter-phase {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: encounter-phase-in 160ms ease-out;
+      }
+
+      .encounter-phase[hidden] {
+        display: none;
+      }
+
+      .encounter-question {
+        margin: 0;
+        text-align: center;
+        font-family: var(--numeral);
+        font-size: 21px;
+        line-height: 1.25;
+        letter-spacing: 0.04em;
+      }
+
+      .encounter-label {
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 7px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .encounter-answer {
+        width: 100%;
+        height: 42px;
+        padding: 0 10px;
+        border: 2px solid var(--ink);
+        border-radius: 3px;
+        background: #fffdf0;
+        color: var(--ink);
+        font-family: var(--body);
+        font-size: 18px;
+        text-align: center;
+      }
+
+      .encounter-answer:focus {
+        outline: 3px solid #3f7a34;
+        outline-offset: 1px;
+      }
+
+      .encounter-primary {
+        width: 100%;
+        min-height: 40px;
+        border: 2px solid #2a3a24;
+        border-radius: 4px;
+        background: #3f7a34;
+        box-shadow: 2px 2px 0 rgba(20, 20, 12, 0.22);
+        color: var(--paper);
+        font-family: var(--display);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 140ms ease-out,
+          background 140ms ease-out;
+      }
+
+      .encounter-primary:active:not(:disabled) {
+        transform: translateY(1px) scale(0.995);
+      }
+
+      .encounter-primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .encounter-feedback {
+        min-height: 15px;
+        margin: 0;
+        text-align: center;
+        color: #5f6b4a;
+        font-family: var(--body);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .encounter-feedback[data-kind='ok'] {
+        color: #2f7a4b;
+        font-weight: 600;
+      }
+
+      .encounter-feedback[data-kind='bad'] {
+        color: #9a4a3a;
+        font-weight: 600;
+      }
+
+      .throw-line {
+        margin: 0;
+        text-align: left;
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
+
+      .catch-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 8px;
+      }
+
+      .catch-boost {
+        margin: 0;
+        padding: 1px 4px;
+        border: 1px solid #b28a18;
+        background: #f4e3a8;
+        color: #5a460f;
+        font-family: var(--numeral);
+        font-size: 6.5px;
+        line-height: 1.4;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      .timing-track {
+        position: relative;
+        height: 24px;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 3px;
+        background: #2c3a28;
+      }
+
+      .timing-zone {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        box-shadow: inset 0 0 0 1px rgba(42, 58, 36, 0.34);
+      }
+
+      .timing-zone[data-grade='good'] {
+        background: #8ac86a;
+      }
+
+      .timing-zone[data-grade='great'] {
+        background: #4f8a4f;
+      }
+
+      .timing-zone[data-grade='perfect'] {
+        background: var(--gold);
+      }
+
+      .timing-marker {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2;
+        width: 6px;
+        background: var(--paper);
+        box-shadow: 0 0 0 1px var(--ink);
+        will-change: transform;
+      }
+
+      .timing-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 3px 5px;
+        color: #5f6b4a;
+        font-family: var(--numeral);
+        font-size: 6.5px;
+        line-height: 1.3;
+        letter-spacing: 0.02em;
+      }
+
+      .timing-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+      }
+
+      .timing-legend i {
+        width: 7px;
+        height: 7px;
+        border: 1px solid var(--ink);
+        border-radius: 1px;
+      }
+
+      .timing-legend i[data-grade='good'] {
+        background: #8ac86a;
+      }
+
+      .timing-legend i[data-grade='great'] {
+        background: #4f8a4f;
+      }
+
+      .timing-legend i[data-grade='perfect'] {
+        background: var(--gold);
+      }
+
+      .timing-legend b {
+        color: var(--ink);
+        font-weight: 400;
+      }
+
+      .toss-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .toss-grade {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 5px;
+        padding: 2px 5px;
+        border: 1.5px solid;
+        border-radius: 2px;
+        font-family: var(--numeral);
+        font-size: 8px;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transform: rotate(-1.5deg);
+      }
+
+      .toss-grade[hidden] {
+        display: none;
+      }
+
+      .toss-grade b {
+        font-weight: 400;
+        opacity: 0.8;
+      }
+
+      .toss-grade[data-grade='perfect'] {
+        border-color: #9b7616;
+        background: #f1d37a;
+        color: #4c3908;
+      }
+
+      .toss-grade[data-grade='great'] {
+        border-color: #4e7a3c;
+        background: #d9e8bf;
+        color: #2f4a27;
+      }
+
+      .toss-grade[data-grade='good'] {
+        border-color: #7d9a65;
+        background: #edf4df;
+        color: #3f5233;
+      }
+
+      .toss-grade[data-grade='miss'] {
+        border-color: #9a4a3a;
+        background: #f0dcd5;
+        color: #7a3026;
+      }
+
+      .encounter-result {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        text-align: left;
+      }
+
+      .result-kicker {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        color: #6f7a60;
+        font-family: var(--numeral);
+        font-size: 7px;
+        line-height: 1.2;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .result-kicker::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(48, 48, 40, 0.42) 0 3px,
+          transparent 3px 6px
+        );
+      }
+
+      .result-stamp {
+        display: inline-block;
+        align-self: flex-start;
+        margin: 1px 0 0;
+        padding: 3px 8px 4px;
+        border: 2px solid #8b3a2e;
+        border-radius: 3px;
+        background: rgba(255, 253, 240, 0.32);
+        box-shadow: inset 0 0 0 1px rgba(139, 58, 46, 0.28);
+        color: #8b3a2e;
+        font-family: var(--display);
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        transform: rotate(-3deg);
+        animation: result-stamp-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      }
+
+      .encounter-result[data-result='fled'] .result-stamp {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--ink);
+        font-size: 24px;
+        transform: none;
+        animation: none;
+      }
+
+      #result-copy {
+        margin: 0;
+        color: #4a4a3a;
+        font-family: var(--body);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .result-habitat {
+        margin: 2px 0 0;
+        padding-top: 5px;
+        border-top: 1px dashed rgba(48, 48, 40, 0.3);
+        color: #6f7a60;
+        font-family: var(--numeral);
+        font-size: 7px;
+        line-height: 1.4;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @keyframes encounter-phase-in {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes result-stamp-in {
+        from {
+          opacity: 0;
+          transform: rotate(-1deg) scale(1.16);
+        }
+        to {
+          opacity: 1;
+          transform: rotate(-3deg) scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .encounter-phase {
+          animation: none;
+        }
+      }
+
+
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="stage-wrap">
+        <p class="proto-caption">Procedural world study · trails</p>
+
+        <div class="study-bar" role="group" aria-label="World study controls">
+          <span class="study-label">Zoom</span>
+          <button type="button" data-zoom="1" aria-pressed="false">1×</button>
+          <button type="button" data-zoom="2" aria-pressed="true">2×</button>
+          <button type="button" data-zoom="3" aria-pressed="false">3×</button>
+          <span class="study-divider" aria-hidden="true"></span>
+          <button type="button" id="seed-btn">New seed</button>
+          <button type="button" id="labels-btn" aria-pressed="false">Boundaries</button>
+        </div>
+
+        <div class="phone">
+          <div class="world" id="world">
+            <canvas id="view"></canvas>
+
+            <div class="dpad" role="group" aria-label="Walk">
+              <button type="button" data-dir="up" aria-label="Walk up">&#9650;</button>
+              <button type="button" data-dir="left" aria-label="Walk left">&#9664;</button>
+              <span class="dpad-hub" aria-hidden="true"></span>
+              <button type="button" data-dir="right" aria-label="Walk right">&#9654;</button>
+              <button type="button" data-dir="down" aria-label="Walk down">&#9660;</button>
+            </div>
+
+            <button
+              class="biome-tag"
+              id="biome-tag"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="trail-pass"
+            >
+              <span class="biome-tag-mark" id="biome-tag-mark" aria-hidden="true">◆</span>
+              <span class="biome-tag-text">
+                <span class="biome-tag-label">Trail pass</span>
+                <strong class="biome-tag-name" id="biome-tag-name">Forest</strong>
+              </span>
+              <span class="biome-tag-caret" aria-hidden="true">›</span>
+            </button>
+
+            <div
+              class="trail-pass"
+              id="trail-pass"
+              data-open="false"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="trail-pass-title"
+              aria-hidden="true"
+            >
+              <button class="trail-pass-scrim" type="button" data-close-pass aria-label="Close trail pass"></button>
+              <section class="trail-pass-sheet">
+                <header class="trail-pass-head">
+                  <h2 class="trail-pass-title" id="trail-pass-title">Trail pass</h2>
+                  <button class="trail-pass-close" type="button" data-close-pass aria-label="Close trail pass">×</button>
+                </header>
+                <div class="trail-cards">
+                  <button class="trail-card" type="button" data-biome="forest" aria-pressed="true">
+                    <canvas class="trail-thumb" data-thumb="forest" width="96" height="96" aria-hidden="true"></canvas>
+                    <span class="trail-copy">
+                      <span class="trail-name">Forest <span class="trail-stamp">Here</span></span>
+                      <span class="trail-note">Wetland · Meadow · Woodland · Canopy</span>
+                    </span>
+                  </button>
+                  <button class="trail-card" type="button" data-biome="lake" aria-pressed="false">
+                    <canvas class="trail-thumb" data-thumb="lake" width="96" height="96" aria-hidden="true"></canvas>
+                    <span class="trail-copy">
+                      <span class="trail-name">Lake <span class="trail-stamp">Here</span></span>
+                      <span class="trail-note">Shallows · Sandbar · Reeds · Grove</span>
+                    </span>
+                  </button>
+                  <button
+                    class="trail-card"
+                    type="button"
+                    data-biome="mountain"
+                    disabled
+                    aria-describedby="mountain-lock"
+                  >
+                    <canvas class="trail-thumb" data-thumb="mountain" width="96" height="96" aria-hidden="true"></canvas>
+                    <span class="trail-copy">
+                      <span class="trail-name">Mountain <span class="trail-lock">Locked</span></span>
+                      <span class="trail-note" id="mountain-lock">Defeat the Lake Warden to open this trail.</span>
+                    </span>
+                  </button>
+                </div>
+                <footer class="trail-pass-foot">
+                  <span>2 of 3 open</span>
+                  <span>Badges open new ground</span>
+                </footer>
+              </section>
+            </div>
+
+            <div
+              class="encounter-flow"
+              id="encounter-flow"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="encounter-name"
+              hidden
+            >
+              <div class="encounter-sheet" id="encounter-sheet">
+                <div class="encounter-stage" id="encounter-stage">
+                  <img class="encounter-sprite" id="encounter-sprite" width="96" height="96" alt="" />
+                  <h2 class="encounter-name" id="encounter-name">Bulbasaur</h2>
+                  <div class="type-row" id="encounter-type-row"></div>
+                  <div class="ball-play" id="ball-play" hidden aria-hidden="true">
+                    <span class="ball-flash"></span>
+                    <span class="ball-slot">
+                      <span class="ball-ring"></span>
+                      <img class="ball-sprite" id="ball-sprite" src="assets/ball-closed.png" width="16" height="16" alt="" />
+                      <span class="ball-puff"></span>
+                      <span class="ball-sparkles">
+                        <i data-sparkle="0"></i>
+                        <i data-sparkle="1"></i>
+                        <i data-sparkle="2"></i>
+                        <i data-sparkle="3"></i>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <div class="encounter-body">
+                  <section class="encounter-phase" id="phase-solve">
+                    <p class="encounter-question" id="question-prompt">6 + 7 = ?</p>
+                    <label class="encounter-label" for="answer-input">Your answer</label>
+                    <input
+                      class="encounter-answer"
+                      id="answer-input"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      pattern="[0-9]*"
+                      aria-describedby="answer-feedback"
+                    />
+                    <p class="encounter-feedback" id="answer-feedback" aria-live="polite"></p>
+                    <button class="encounter-primary" id="answer-submit" type="button" disabled>Submit answer</button>
+                  </section>
+                  <section class="encounter-phase" id="phase-catch" hidden>
+                    <div class="catch-head">
+                      <p class="throw-line" id="throw-line">Throw 1 of 3</p>
+                      <p class="catch-boost" id="catch-boost">Math boost +15%</p>
+                    </div>
+                    <div class="timing-track" id="timing-track" aria-hidden="true">
+                      <div class="timing-zone" data-grade="good"></div>
+                      <div class="timing-zone" data-grade="great"></div>
+                      <div class="timing-zone" data-grade="perfect"></div>
+                      <div class="timing-marker" id="timing-marker"></div>
+                    </div>
+                    <div class="timing-legend" aria-label="Catch boost by timing band">
+                      <span><i data-grade="good"></i>Good <b data-zone-bonus="good">+5%</b></span>
+                      <span><i data-grade="great"></i>Great <b data-zone-bonus="great">+15%</b></span>
+                      <span><i data-grade="perfect"></i>Perfect <b data-zone-bonus="perfect">+25%</b></span>
+                    </div>
+                    <p class="encounter-feedback" id="catch-feedback" aria-live="polite">
+                      Tap Capture inside the bands. Gold gives the best boost.
+                    </p>
+                    <button class="encounter-primary" id="capture-btn" type="button">Capture</button>
+                  </section>
+                  <section class="encounter-phase encounter-toss" id="phase-toss" hidden>
+                    <div class="toss-head">
+                      <p class="throw-line" id="toss-line">Throw 1 of 3</p>
+                      <div class="throw-pips" id="throw-pips" aria-hidden="true">
+                        <span class="throw-pip"></span>
+                        <span class="throw-pip"></span>
+                        <span class="throw-pip"></span>
+                      </div>
+                    </div>
+                    <p class="toss-grade" id="toss-grade" hidden>
+                      <span id="toss-grade-name">Perfect</span>
+                      <b id="toss-grade-bonus">+25%</b>
+                    </p>
+                    <p class="encounter-feedback" id="toss-feedback" aria-live="polite">The ball is wobbling…</p>
+                  </section>
+                  <section class="encounter-phase encounter-result" id="phase-result" data-result="caught" hidden>
+                    <p class="result-kicker" id="result-kicker">Trail record</p>
+                    <h3 class="result-stamp" id="result-title">Gotcha!</h3>
+                    <p id="result-copy">Caterpie was caught.</p>
+                    <p class="result-habitat" id="result-habitat">Forest · Wetland</p>
+                    <button class="encounter-primary" id="result-continue" type="button">Keep exploring</button>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">WASD or the D-pad to walk · L toggles boundaries</p>
+      </div>
+    </div>
+
+
+    <script>
+      /* ------------------------------------------------------------------ *
+       *  Trails is the kept world treatment. The world uses the game's real
+       *  tiles (16 px), Red's real walk cycle, and the real Gen V Pokémon
+       *  sprites. No Pokémon stand in the world: the tile underfoot sets the
+       *  encounter chance and quietly biases the species type. The encounter
+       *  opens straight into the answer, catch, and result screens; the trail
+       *  pass in the phone handles biomes, including locked trailheads.
+       * ------------------------------------------------------------------ */
+
+      const $ = (sel, root = document) => root.querySelector(sel)
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
+
+      const TILE = 16
+      const MOVE_MS = 110
+      const POCKET_SEED_MASK = 0x5f3759df
+      const TRAIL_SEED_MASK = 0x9e3779b9
+      const WATER_SEED_MASK = 0x51ed270b
+
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
+
+      function hash(x, y, salt = 0) {
+        let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(salt | 0, 2246822519)
+        h = Math.imul(h ^ (h >>> 13), 1274126177)
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+      }
+
+      function fade(t) {
+        return t * t * (3 - 2 * t)
+      }
+
+      function noise2D(seed, sx, sy) {
+        const x0 = Math.floor(sx)
+        const y0 = Math.floor(sy)
+        const x1 = x0 + 1
+        const y1 = y0 + 1
+        const tx = fade(sx - x0)
+        const ty = fade(sy - y0)
+        const n00 = hash(x0, y0, seed)
+        const n10 = hash(x1, y0, seed)
+        const n01 = hash(x0, y1, seed)
+        const n11 = hash(x1, y1, seed)
+        const nx0 = n00 + (n10 - n00) * tx
+        const nx1 = n01 + (n11 - n01) * tx
+        return nx0 + (nx1 - nx0) * ty
+      }
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16)
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+      }
+
+      function mix(a, b, t) {
+        const A = hexToRgb(a)
+        const B = hexToRgb(b)
+        const out = A.map((v, i) => Math.round(v + (B[i] - v) * t))
+        return `#${out.map((v) => v.toString(16).padStart(2, '0')).join('')}`
+      }
+
+      function rampColor(t, stops) {
+        for (let i = 1; i < stops.length; i++) {
+          if (t <= stops[i][0]) {
+            const [t0, c0] = stops[i - 1]
+            const [t1, c1] = stops[i]
+            const k = (t - t0) / (t1 - t0 || 1)
+            return mix(c0, c1, k)
+          }
+        }
+        return stops[stops.length - 1][1]
+      }
+
+      /* ---------------------------- world data ---------------------------- */
+
+      const BIOMES = {
+        forest: {
+          label: 'Forest',
+          mark: '◆',
+          unlocked: true,
+          baseRamp: null,
+          grassRamp: [
+            [0, '#1d3a1a'],
+            [0.55, '#3f7a34'],
+            [1, '#7fbf56'],
+          ],
+          obstacleRamp: [
+            [0, '#122a12'],
+            [0.55, '#2f5a28'],
+            [1, '#6f9f4f'],
+          ],
+          pockets: [
+            {
+              name: 'Wetland',
+              types: 'Water / Grass',
+              encounter: 0.14,
+              ramp: [
+                [0, '#3f5f3f'],
+                [0.55, '#6f9a6a'],
+                [1, '#b8d0a0'],
+              ],
+              species: ['poliwag', 'oddish', 'caterpie'],
+              wet: 0.3,
+              flower: 0,
+              tuft: 0.18,
+            },
+            {
+              name: 'Meadow',
+              types: 'Bug / Grass / Fairy',
+              encounter: 0.09,
+              ramp: [
+                [0, '#3a5a2e'],
+                [0.55, '#6f9a52'],
+                [1, '#b8d68a'],
+              ],
+              species: ['caterpie', 'pidgey', 'butterfree', 'oddish'],
+              wet: 0,
+              flower: 0.22,
+              tuft: 0.3,
+            },
+            {
+              name: 'Woodland',
+              types: 'Bug / Grass / Poison',
+              encounter: 0.11,
+              ramp: [
+                [0, '#2e3820'],
+                [0.55, '#5a6a3a'],
+                [1, '#9aa86a'],
+              ],
+              species: ['bulbasaur', 'caterpie', 'oddish', 'rattata'],
+              wet: 0.04,
+              flower: 0.02,
+              tuft: 0.26,
+            },
+            {
+              name: 'Canopy',
+              types: 'Flying / Bug / Grass',
+              encounter: 0.13,
+              ramp: [
+                [0, '#16351f'],
+                [0.55, '#3f6b3f'],
+                [1, '#7fa86f'],
+              ],
+              species: ['pidgey', 'spearow', 'butterfree', 'caterpie'],
+              wet: 0,
+              flower: 0,
+              tuft: 0.36,
+            },
+          ],
+        },
+        lake: {
+          label: 'Lake',
+          mark: '≈',
+          unlocked: true,
+          baseRamp: [
+            [0, '#8a6f42'],
+            [0.55, '#c9b06e'],
+            [1, '#f0e2b0'],
+          ],
+          grassRamp: [
+            [0, '#1d4a3a'],
+            [0.55, '#3f7a5a'],
+            [1, '#7fbf8f'],
+          ],
+          obstacleRamp: [
+            [0, '#123a33'],
+            [0.55, '#2f5a4a'],
+            [1, '#6f9f7f'],
+          ],
+          pockets: [
+            {
+              name: 'Shallows',
+              types: 'Water',
+              encounter: 0.16,
+              ramp: [
+                [0, '#8a6f42'],
+                [0.55, '#c9b06e'],
+                [1, '#f0e2b0'],
+              ],
+              species: ['poliwag', 'oddish'],
+              wet: 0.55,
+              flower: 0,
+              tuft: 0.12,
+            },
+            {
+              name: 'Sandbar',
+              types: 'Ground / Water',
+              encounter: 0.07,
+              ramp: [
+                [0, '#9a7f52'],
+                [0.55, '#d8c082'],
+                [1, '#f8ecc4'],
+              ],
+              species: ['rattata', 'pidgey'],
+              wet: 0.14,
+              flower: 0.03,
+              tuft: 0.08,
+            },
+            {
+              name: 'Reeds',
+              types: 'Water / Bug',
+              encounter: 0.14,
+              ramp: [
+                [0, '#6a5a32'],
+                [0.55, '#a89a5a'],
+                [1, '#e0d49a'],
+              ],
+              species: ['poliwag', 'caterpie'],
+              wet: 0.3,
+              flower: 0.03,
+              tuft: 0.34,
+            },
+            {
+              name: 'Grove',
+              types: 'Grass / Flying',
+              encounter: 0.09,
+              ramp: [
+                [0, '#3a5a32'],
+                [0.55, '#6f8f4a'],
+                [1, '#b8cf7a'],
+              ],
+              species: ['oddish', 'pidgey'],
+              wet: 0.04,
+              flower: 0.06,
+              tuft: 0.3,
+            },
+          ],
+        },
+        mountain: {
+          label: 'Mountain',
+          mark: '▲',
+          unlocked: false,
+          lock: 'Defeat the Lake Warden to open this trail.',
+          baseRamp: [
+            [0, '#4a4a45'],
+            [0.55, '#8a8a80'],
+            [1, '#d0cec2'],
+          ],
+          grassRamp: [
+            [0, '#2a3a2a'],
+            [0.55, '#5a7a4a'],
+            [1, '#9fbf7a'],
+          ],
+          obstacleRamp: [
+            [0, '#2a2a28'],
+            [0.55, '#5a5a52'],
+            [1, '#9a9a8f'],
+          ],
+          pockets: [
+            {
+              name: 'Snowmelt',
+              types: 'Water / Ice',
+              encounter: 0.12,
+              ramp: [
+                [0, '#4a5a5a'],
+                [0.55, '#8aa8a8'],
+                [1, '#d8e8e8'],
+              ],
+              species: ['poliwag', 'rattata'],
+              wet: 0.14,
+              flower: 0,
+              tuft: 0.12,
+            },
+            {
+              name: 'Alpine',
+              types: 'Grass / Fairy',
+              encounter: 0.08,
+              ramp: [
+                [0, '#5a5a45'],
+                [0.55, '#8f9a6a'],
+                [1, '#d0d8a0'],
+              ],
+              species: ['oddish', 'pidgey'],
+              wet: 0.02,
+              flower: 0.08,
+              tuft: 0.26,
+            },
+            {
+              name: 'Pinewood',
+              types: 'Grass / Poison',
+              encounter: 0.1,
+              ramp: [
+                [0, '#3a3a32'],
+                [0.55, '#6a7052'],
+                [1, '#a8b080'],
+              ],
+              species: ['caterpie', 'bulbasaur'],
+              wet: 0.02,
+              flower: 0,
+              tuft: 0.3,
+            },
+            {
+              name: 'Summit',
+              types: 'Rock / Flying',
+              encounter: 0.06,
+              ramp: [
+                [0, '#6a6a62'],
+                [0.55, '#a8a8a0'],
+                [1, '#e8e8e0'],
+              ],
+              species: ['spearow', 'rattata'],
+              wet: 0,
+              flower: 0,
+              tuft: 0.08,
+            },
+          ],
+        },
+      }
+
+      const SEEDS = [1337, 2027, 4242, 8191, 12011, 16384]
+      const POKEMON_NAMES = [
+        'bulbasaur',
+        'butterfree',
+        'caterpie',
+        'oddish',
+        'pidgey',
+        'poliwag',
+        'rattata',
+        'spearow',
+      ]
+
+      const SPECIES = {
+        bulbasaur: { name: 'Bulbasaur', types: 'Grass / Poison' },
+        butterfree: { name: 'Butterfree', types: 'Bug / Flying' },
+        caterpie: { name: 'Caterpie', types: 'Bug' },
+        oddish: { name: 'Oddish', types: 'Grass / Poison' },
+        pidgey: { name: 'Pidgey', types: 'Normal / Flying' },
+        poliwag: { name: 'Poliwag', types: 'Water' },
+        rattata: { name: 'Rattata', types: 'Normal' },
+        spearow: { name: 'Spearow', types: 'Normal / Flying' },
+      }
+
+      const TYPE_COLORS = {
+        Bug: '#8a9a24',
+        Fairy: '#d87aa8',
+        Flying: '#7d92c8',
+        Grass: '#4f9a44',
+        Ground: '#c09a58',
+        Ice: '#6ac0c8',
+        Normal: '#a8a878',
+        Poison: '#8a5a9a',
+        Rock: '#a89a58',
+        Water: '#4a86c0',
+      }
+
+      const QUESTIONS = [
+        { prompt: '6 + 7 = ?', answer: 13 },
+        { prompt: '14 - 5 = ?', answer: 9 },
+        { prompt: '3 × 4 = ?', answer: 12 },
+        { prompt: '20 ÷ 4 = ?', answer: 5 },
+        { prompt: '8 + 9 = ?', answer: 17 },
+        { prompt: '16 ÷ 2 = ?', answer: 8 },
+      ]
+
+      // Rare-band geometry from main, so all three timing bands stay legible
+      // in the study. Bonuses are main's catch modifiers.
+      const TIMING = {
+        sweetSpot: 0.5,
+        mathBoost: 15,
+        zones: [
+          { grade: 'good', half: 0.26, bonus: 5 },
+          { grade: 'great', half: 0.15, bonus: 15 },
+          { grade: 'perfect', half: 0.04, bonus: 25 },
+        ],
+      }
+      const GRADE_COPY = {
+        perfect: 'Perfect',
+        great: 'Great',
+        good: 'Good',
+        miss: 'Miss',
+      }
+      // Main's rare-band base plus the math and timing modifiers. The study
+      // keeps the chance hidden; the bands and math chip explain the upside.
+      const CAPTURE = { base: 0.25, salt: 607 }
+
+      const RED_DIRS = ['down', 'up', 'left', 'right']
+
+      const state = {
+        biome: 'forest',
+        variant: 3,
+        zoom: 2,
+        seed: SEEDS[0],
+        seedIndex: 0,
+        labels: false,
+      }
+
+      const player = { tx: 0, ty: 1, facing: 'up' }
+      let moving = false
+      let moveStart = 0
+      let moveFrom = { x: 0, y: 1 }
+      let moveTo = { x: 0, y: 1 }
+      let cam = { x: 0, y: 0 }
+      let camReady = false
+      let lastTileKey = ''
+      let stepCount = 0
+      let encounterCooldown = 0
+      let encounter = null
+      let passOpen = false
+      let timing = { raf: 0, active: false, pos: 0.5, startedAt: 0 }
+
+      /* ------------------------------ assets ------------------------------- */
+
+      const IMG = {}
+      const RED = {}
+
+      function loadImage(src) {
+        return new Promise((resolve) => {
+          const img = new Image()
+          img.onload = () => resolve(img)
+          img.onerror = () => {
+            console.warn('Missing prototype asset:', src)
+            resolve(null)
+          }
+          img.src = src
+        })
+      }
+
+      function recolor(src, stops) {
+        const c = document.createElement('canvas')
+        c.width = 16
+        c.height = 16
+        const g = c.getContext('2d')
+        if (!src) return c
+        g.drawImage(src, 0, 0, 16, 16)
+        const image = g.getImageData(0, 0, 16, 16)
+        const data = image.data
+        let min = 1
+        let max = 0
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 0) continue
+          const l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
+          if (l < min) min = l
+          if (l > max) max = l
+        }
+        const span = max - min || 1
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 0) continue
+          const l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
+          const [r, gg, b] = hexToRgb(rampColor((l - min) / span, stops))
+          data[i] = r
+          data[i + 1] = gg
+          data[i + 2] = b
+        }
+        g.putImageData(image, 0, 0)
+        return c
+      }
+
+      function makeWaterTile() {
+        const c = recolor(IMG.ground, [
+          [0, '#2f5f7a'],
+          [0.55, '#4f8aa8'],
+          [1, '#9fc8d8'],
+        ])
+        const g = c.getContext('2d')
+        g.fillStyle = 'rgba(232, 248, 255, 0.55)'
+        g.fillRect(2, 5, 5, 1)
+        g.fillRect(9, 11, 4, 1)
+        return c
+      }
+
+      function makeSnowTile() {
+        const c = recolor(IMG.ground, [
+          [0, '#8aa8b8'],
+          [0.55, '#d0e4ec'],
+          [1, '#f8fcfc'],
+        ])
+        const g = c.getContext('2d')
+        g.fillStyle = 'rgba(255, 255, 255, 0.8)'
+        g.fillRect(4, 4, 2, 1)
+        g.fillRect(10, 10, 2, 1)
+        return c
+      }
+
+      function makeShoreTile(biomeId) {
+        const ramps = {
+          forest: [
+            [0, '#3f4f2a'],
+            [0.55, '#7a8a4a'],
+            [1, '#c0c08a'],
+          ],
+          lake: [
+            [0, '#b8a06a'],
+            [0.55, '#e0d0a0'],
+            [1, '#f8f0d0'],
+          ],
+          mountain: [
+            [0, '#7a7a72'],
+            [0.55, '#b8b8ae'],
+            [1, '#e8e8e0'],
+          ],
+        }
+        return recolor(IMG.ground, ramps[biomeId])
+      }
+
+      function makePathTile() {
+        const c = recolor(IMG.ground, [
+          [0, '#6b5230'],
+          [0.55, '#b09060'],
+          [1, '#e0c890'],
+        ])
+        const g = c.getContext('2d')
+        g.fillStyle = 'rgba(70, 50, 25, 0.35)'
+        g.fillRect(3, 7, 2, 1)
+        g.fillRect(10, 12, 2, 1)
+        return c
+      }
+
+      function makeFlowerTile() {
+        const c = document.createElement('canvas')
+        c.width = 16
+        c.height = 16
+        const g = c.getContext('2d')
+        const P = (color, x, y, w = 1, h = 1) => {
+          g.fillStyle = color
+          g.fillRect(x, y, w, h)
+        }
+        P('#2f5a2a', 4, 11, 1, 4)
+        P('#2f5a2a', 11, 12, 1, 3)
+        P('#3f7a34', 3, 13, 2, 1)
+        P('#3f7a34', 10, 14, 2, 1)
+        P('#d85a5a', 3, 8, 3, 2)
+        P('#f0d060', 4, 8, 1, 1)
+        P('#f0f0d8', 10, 9, 2, 2)
+        P('#f0d060', 10, 10, 1, 1)
+        P('#d85a5a', 8, 5, 2, 2)
+        return c
+      }
+
+      let WATER_TILE = null
+      let SNOW_TILE = null
+      let PATH_TILE = null
+      let FLOWER_TILE = null
+      const SHORE_TILES = {}
+
+      async function loadAssets() {
+        const names = [
+          'ground',
+          'grass',
+          'obstacle',
+          'ball-closed',
+          'ball-mid-open',
+          'ball-full-open',
+          ...POKEMON_NAMES,
+          ...RED_DIRS.flatMap((d) => [0, 1, 2].map((f) => `red-${d}-${f}`)),
+        ]
+        const loaded = await Promise.all(names.map((n) => loadImage(`assets/${n}.png`)))
+        names.forEach((n, i) => {
+          IMG[n] = loaded[i]
+        })
+        for (const dir of RED_DIRS) {
+          RED[dir] = [0, 1, 2].map((f) => IMG[`red-${dir}-${f}`])
+        }
+        WATER_TILE = makeWaterTile()
+        SNOW_TILE = makeSnowTile()
+        PATH_TILE = makePathTile()
+        FLOWER_TILE = makeFlowerTile()
+        for (const id of Object.keys(BIOMES)) SHORE_TILES[id] = makeShoreTile(id)
+      }
+
+      /* ------------------------- procedural queries ------------------------ */
+
+      function tileIdAt(seed, x, y) {
+        if (Math.abs(x) <= 5 && Math.abs(y) <= 5) {
+          const d = Math.hypot(x, y)
+          const edge = 3 + (noise2D(seed ^ 0x1234, x / 3, y / 3) - 0.5) * 1.6
+          if (d <= edge) return 'ground'
+        }
+        const n = noise2D(seed, x / 10, y / 10)
+        if (n < 0.18) return 'obstacle'
+        if (n < 0.4) return 'grass'
+        return 'ground'
+      }
+
+      function pocketIndex(seed, x, y, variant) {
+        const scale = variant === 3 ? 20 : 14
+        const jx = (noise2D((seed ^ 0x1b873593) | 0, x / 4.5, y / 4.5) - 0.5) * 0.55
+        const jy = (noise2D((seed ^ 0xcc9e2d51) | 0, x / 4.5 + 19.7, y / 4.5 - 11.3) - 0.5) * 0.55
+        const n = noise2D((seed ^ POCKET_SEED_MASK) | 0, x / scale + jx, y / scale + jy)
+        if (n < 0.22) return 0
+        if (n < 0.45) return 1
+        if (n < 0.72) return 2
+        return 3
+      }
+
+      function trailAt(seed, x, y) {
+        const wx = x + (noise2D((seed ^ 0x1b873593) | 0, x / 6.5, y / 6.5) - 0.5) * 4
+        const wy = y + (noise2D((seed ^ 0xcc9e2d51) | 0, x / 6.5 + 13.7, y / 6.5 - 8.3) - 0.5) * 4
+        const ax = ((wx % 15) + 15) % 15
+        const ay = ((wy % 17) + 17) % 17
+        return ax < 1.15 || ay < 1.15
+      }
+
+      function waterValue(seed, x, y) {
+        const jx = (noise2D((seed ^ 0x7f4a7c15) | 0, x / 4, y / 4) - 0.5) * 0.55
+        const jy = (noise2D((seed ^ 0x9e3779b9) | 0, x / 4 + 7.3, y / 4 - 3.1) - 0.5) * 0.55
+        return noise2D((seed ^ WATER_SEED_MASK) | 0, x / 6.5 + jx, y / 6.5 + jy)
+      }
+
+      function waterHere(seed, x, y, biomeId, variant) {
+        const pocketIdx = pocketIndex(seed, x, y, variant)
+        const pocket = BIOMES[biomeId].pockets[pocketIdx]
+        return pocket.wet > 0 && waterValue(seed, x, y) > 0.72 - pocket.wet * 0.09
+      }
+
+      function isEdge(seed, x, y) {
+        const p = pocketIndex(seed, x, y, 3)
+        return (
+          pocketIndex(seed, x + 1, y, 3) !== p ||
+          pocketIndex(seed, x - 1, y, 3) !== p ||
+          pocketIndex(seed, x, y + 1, 3) !== p ||
+          pocketIndex(seed, x, y - 1, 3) !== p
+        )
+      }
+
+      /* --------------------------- tile painting --------------------------- */
+
+      const tileCache = new Map()
+
+      function getGroundTile(biomeId) {
+        const key = `ground|${biomeId}`
+        if (tileCache.has(key)) return tileCache.get(key)
+        const biome = BIOMES[biomeId]
+        const tile = biome.baseRamp ? recolor(IMG.ground, biome.baseRamp) : IMG.ground
+        tileCache.set(key, tile)
+        return tile
+      }
+
+      function getGrassTile(biomeId) {
+        const key = `grass|${biomeId}`
+        if (tileCache.has(key)) return tileCache.get(key)
+        const tile = recolor(IMG.grass, BIOMES[biomeId].grassRamp)
+        tileCache.set(key, tile)
+        return tile
+      }
+
+      function getObstacleTile(biomeId) {
+        const key = `obstacle|${biomeId}`
+        if (tileCache.has(key)) return tileCache.get(key)
+        const tile = recolor(IMG.obstacle, BIOMES[biomeId].obstacleRamp)
+        tileCache.set(key, tile)
+        return tile
+      }
+
+      /* ----------------------------- rendering ----------------------------- */
+
+      const worldEl = $('#world')
+      const canvas = $('#view')
+      const ctx = canvas.getContext('2d')
+      const biomeTag = $('#biome-tag')
+      const biomeTagMark = $('#biome-tag-mark')
+      const biomeTagName = $('#biome-tag-name')
+      const trailPass = $('#trail-pass')
+      const encounterFlow = $('#encounter-flow')
+      const encounterSheet = $('#encounter-sheet')
+      const encounterStage = $('#encounter-stage')
+      const encounterSprite = $('#encounter-sprite')
+      const encounterName = $('#encounter-name')
+      const encounterTypeRow = $('#encounter-type-row')
+      const ballPlay = $('#ball-play')
+      const ballSprite = $('#ball-sprite')
+      const phaseSolve = $('#phase-solve')
+      const phaseCatch = $('#phase-catch')
+      const phaseToss = $('#phase-toss')
+      const phaseResult = $('#phase-result')
+      const questionPrompt = $('#question-prompt')
+      const answerInput = $('#answer-input')
+      const answerSubmit = $('#answer-submit')
+      const answerFeedback = $('#answer-feedback')
+      const throwLine = $('#throw-line')
+      const catchBoost = $('#catch-boost')
+      const timingTrack = $('#timing-track')
+      const timingMarker = $('#timing-marker')
+      const catchFeedback = $('#catch-feedback')
+      const captureBtn = $('#capture-btn')
+      const tossLine = $('#toss-line')
+      const tossFeedback = $('#toss-feedback')
+      const tossGrade = $('#toss-grade')
+      const tossGradeName = $('#toss-grade-name')
+      const tossGradeBonus = $('#toss-grade-bonus')
+      const tossPips = $$('#throw-pips .throw-pip')
+      const resultKicker = $('#result-kicker')
+      const resultTitle = $('#result-title')
+      const resultCopy = $('#result-copy')
+      const resultHabitat = $('#result-habitat')
+      const resultContinue = $('#result-continue')
+      const zoneBonuses = $$('[data-zone-bonus]')
+
+      let viewW = 390
+      let viewH = 700
+      let dpr = 1
+
+      function resize() {
+        const r = worldEl.getBoundingClientRect()
+        dpr = Math.min(window.devicePixelRatio || 1, 2)
+        viewW = Math.max(1, Math.round(r.width))
+        viewH = Math.max(1, Math.round(r.height))
+        canvas.width = Math.round(viewW * dpr)
+        canvas.height = Math.round(viewH * dpr)
+        if (!camReady) {
+          const t = cameraTarget(player.tx, player.ty)
+          cam = t
+          camReady = true
+        }
+        draw(performance.now(), player.tx, player.ty)
+      }
+
+      function cameraTarget(wx, wy) {
+        const ts = TILE * state.zoom
+        return { x: (wx + 0.5) * ts, y: (wy + 0.5) * ts - ts * 0.9 }
+      }
+
+      function draw(now, wx, wy) {
+        if (!IMG.ground) return
+        const ts = TILE * state.zoom
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.imageSmoothingEnabled = false
+        ctx.clearRect(0, 0, viewW, viewH)
+
+        const left = cam.x - viewW / 2
+        const top = cam.y - viewH / 2
+        const x0 = Math.floor(left / ts) - 1
+        const y0 = Math.floor(top / ts) - 1
+        const x1 = Math.ceil((left + viewW) / ts) + 1
+        const y1 = Math.ceil((top + viewH) / ts) + 1
+        const biome = BIOMES[state.biome]
+
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const sx = Math.round(x * ts - left)
+            const sy = Math.round(y * ts - top)
+            const kind = tileIdAt(state.seed, x, y)
+            const pocketIdx = pocketIndex(state.seed, x, y, state.variant)
+            const onTrail = kind !== 'obstacle' && trailAt(state.seed, x, y)
+
+            const base = onTrail ? PATH_TILE : getGroundTile(state.biome)
+            ctx.drawImage(base, sx, sy, ts, ts)
+
+            const wet = !onTrail && kind !== 'obstacle' && waterHere(state.seed, x, y, state.biome, state.variant)
+            const shore =
+              !wet &&
+              !onTrail &&
+              kind !== 'obstacle' &&
+              (waterHere(state.seed, x + 1, y, state.biome, state.variant) ||
+                waterHere(state.seed, x - 1, y, state.biome, state.variant) ||
+                waterHere(state.seed, x, y + 1, state.biome, state.variant) ||
+                waterHere(state.seed, x, y - 1, state.biome, state.variant))
+            const snow =
+              !wet &&
+              state.biome === 'mountain' &&
+              ((pocketIdx === 3 && hash(x, y, 311) < 0.4) ||
+                (pocketIdx === 1 && hash(x, y, 311) < 0.12))
+
+            if (wet) {
+              ctx.drawImage(WATER_TILE, sx, sy, ts, ts)
+              const rim = Math.max(1, Math.round(state.zoom))
+              ctx.fillStyle = 'rgba(18, 42, 62, 0.4)'
+              if (!waterHere(state.seed, x, y - 1, state.biome, state.variant)) ctx.fillRect(sx, sy, ts, rim)
+              if (!waterHere(state.seed, x, y + 1, state.biome, state.variant)) ctx.fillRect(sx, sy + ts - rim, ts, rim)
+              if (!waterHere(state.seed, x - 1, y, state.biome, state.variant)) ctx.fillRect(sx, sy, rim, ts)
+              if (!waterHere(state.seed, x + 1, y, state.biome, state.variant)) ctx.fillRect(sx + ts - rim, sy, rim, ts)
+            } else if (shore) ctx.drawImage(SHORE_TILES[state.biome], sx, sy, ts, ts)
+            else if (snow) ctx.drawImage(SNOW_TILE, sx, sy, ts, ts)
+
+            const grassHere =
+              !wet && kind === 'grass' && noise2D((state.seed ^ 0x68e31da4) | 0, x / 3.2, y / 3.2) > 0.33
+            if (grassHere) {
+              ctx.drawImage(getGrassTile(state.biome), sx, sy, ts, ts)
+            } else if (kind === 'obstacle') {
+              ctx.drawImage(getObstacleTile(state.biome), sx, sy, ts, ts)
+            }
+
+            if (state.labels) {
+              const p = pocketIndex(state.seed, x, y, state.variant)
+              const lx = Math.round(x * ts - left) + 0.5
+              const ly = Math.round(y * ts - top) + 0.5
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+              ctx.lineWidth = 1
+              if (pocketIndex(state.seed, x + 1, y, state.variant) !== p) {
+                ctx.beginPath()
+                ctx.moveTo(lx + ts, ly)
+                ctx.lineTo(lx + ts, ly + ts)
+                ctx.stroke()
+              }
+              if (pocketIndex(state.seed, x, y + 1, state.variant) !== p) {
+                ctx.beginPath()
+                ctx.moveTo(lx, ly + ts)
+                ctx.lineTo(lx + ts, ly + ts)
+                ctx.stroke()
+              }
+            }
+          }
+        }
+
+        const frame = moving ? [1, 0, 2, 0][Math.floor((now - moveStart) / 90) % 4] : 0
+        const redFrame = RED[player.facing]?.[frame] || RED.down?.[0]
+        const dx = wx * ts - left
+        const dy = (wy + 1) * ts - top - 20 * state.zoom
+
+        ctx.save()
+        ctx.globalAlpha = 0.28
+        ctx.fillStyle = '#20301f'
+        ctx.beginPath()
+        ctx.ellipse(dx + 8 * state.zoom, dy + 19 * state.zoom, 6 * state.zoom, 2.4 * state.zoom, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+
+        if (redFrame) ctx.drawImage(redFrame, dx, dy, 16 * state.zoom, 20 * state.zoom)
+
+        const tileKey = `${player.tx},${player.ty}`
+        if (tileKey !== lastTileKey) {
+          lastTileKey = tileKey
+          updateHabitat()
+        }
+      }
+
+      /* ------------------------------- HUD --------------------------------- */
+
+      function currentPocket() {
+        const idx = pocketIndex(state.seed, player.tx, player.ty, state.variant)
+        return {
+          idx,
+          pocket: BIOMES[state.biome].pockets[idx],
+          key: `${state.biome}:${idx}`,
+        }
+      }
+
+      function snowAt(x, y) {
+        if (state.biome !== 'mountain') return false
+        const idx = pocketIndex(state.seed, x, y, state.variant)
+        return (idx === 3 && hash(x, y, 311) < 0.4) || (idx === 1 && hash(x, y, 311) < 0.12)
+      }
+
+      function tileContext(x, y) {
+        const kind = tileIdAt(state.seed, x, y)
+        const trail = kind !== 'obstacle' && trailAt(state.seed, x, y)
+        const wet = !trail && kind !== 'obstacle' && waterHere(state.seed, x, y, state.biome, state.variant)
+        const snow = !wet && snowAt(x, y)
+        const denseGrass =
+          !wet && kind === 'grass' && noise2D((state.seed ^ 0x68e31da4) | 0, x / 3.2, y / 3.2) > 0.33
+        return { kind, trail, wet, snow, denseGrass }
+      }
+
+      function tileEncounterChance(x, y) {
+        const t = tileContext(x, y)
+        if (t.trail) return 0.018
+        if (t.wet) return 0.12
+        if (t.snow) return 0.08
+        if (t.kind === 'grass') return t.denseGrass ? 0.2 : 0.07
+        return 0.03
+      }
+
+      function tileTypeBias(x, y) {
+        const bias = new Set()
+        const t = tileContext(x, y)
+        if (t.trail) {
+          bias.add('Normal')
+          bias.add('Flying')
+        }
+        if (t.wet) bias.add('Water')
+        if (t.snow) {
+          bias.add('Water')
+          bias.add('Ice')
+        }
+        if (t.kind === 'grass') {
+          bias.add('Grass')
+          bias.add('Bug')
+        }
+        return bias
+      }
+
+      function pickBiasedSpecies(pocket) {
+        const bias = tileTypeBias(player.tx, player.ty)
+        const pocketTypes = new Set(pocket.types.split(' / '))
+        const entries = pocket.species.map((name) => {
+          const types = (SPECIES[name]?.types || pocket.types).split(' / ')
+          let weight = 1
+          for (const type of types) {
+            if (bias.has(type)) weight += 4
+            if (pocketTypes.has(type)) weight += 2
+          }
+          return { name, weight }
+        })
+        const total = entries.reduce((sum, entry) => sum + entry.weight, 0)
+        let roll = hash(stepCount, state.seed, 917) * total
+        for (const entry of entries) {
+          roll -= entry.weight
+          if (roll < 0) return entry.name
+        }
+        return entries[entries.length - 1].name
+      }
+
+      function updateHabitat() {
+        const biome = BIOMES[state.biome]
+        biomeTagMark.textContent = biome.mark
+        biomeTagName.textContent = biome.label
+      }
+
+      function drawBiomeThumb(id) {
+        const thumb = $(`[data-thumb="${id}"]`)
+        if (!thumb || !IMG.ground) return
+        const g = thumb.getContext('2d')
+        g.imageSmoothingEnabled = false
+        const ground = getGroundTile(id)
+        const grass = getGrassTile(id)
+        const obstacle = getObstacleTile(id)
+        const tiles = {
+          forest: [ground, grass, ground, grass, FLOWER_TILE, grass, obstacle, ground, obstacle],
+          lake: [ground, grass, WATER_TILE, grass, WATER_TILE, WATER_TILE, obstacle, ground, grass],
+          mountain: [SNOW_TILE, obstacle, SNOW_TILE, ground, grass, ground, obstacle, SNOW_TILE, obstacle],
+        }
+        tiles[id].forEach((tile, i) => {
+          if (tile) g.drawImage(tile, (i % 3) * 32, Math.floor(i / 3) * 32, 32, 32)
+        })
+      }
+
+      function drawBiomeThumbs() {
+        Object.keys(BIOMES).forEach(drawBiomeThumb)
+      }
+
+      function openTrailPass() {
+        if (encounter) return
+        passOpen = true
+        trailPass.dataset.open = 'true'
+        trailPass.setAttribute('aria-hidden', 'false')
+        biomeTag.setAttribute('aria-expanded', 'true')
+        const current = $$('[data-biome]').find(
+          (btn) => btn.dataset.biome === state.biome && !btn.disabled,
+        )
+        const target = current || trailPass.querySelector('.trail-pass-close')
+        target.focus()
+        requestAnimationFrame(() => {
+          if (passOpen) target.focus()
+        })
+      }
+
+      function closeTrailPass(restoreFocus = true) {
+        if (!passOpen) return
+        if (restoreFocus) biomeTag.focus()
+        passOpen = false
+        trailPass.dataset.open = 'false'
+        trailPass.setAttribute('aria-hidden', 'true')
+        biomeTag.setAttribute('aria-expanded', 'false')
+      }
+
+      function chooseBiome(id) {
+        const next = BIOMES[id]
+        if (!next || !next.unlocked) return
+        if (state.biome === id) {
+          closeTrailPass()
+          return
+        }
+        closeTrailPass()
+        state.biome = id
+        resetEncounters()
+        syncStudyBar()
+        draw(performance.now(), player.tx, player.ty)
+      }
+
+      function zoneFor(grade) {
+        return TIMING.zones.find((zone) => zone.grade === grade) || null
+      }
+
+      function gradeAt(pos) {
+        const distance = Math.abs(pos - TIMING.sweetSpot)
+        for (const grade of ['perfect', 'great', 'good']) {
+          const zone = zoneFor(grade)
+          if (zone && distance <= zone.half) return grade
+        }
+        return 'miss'
+      }
+
+      function applyTimingZones() {
+        $$('.timing-zone').forEach((el) => {
+          const zone = zoneFor(el.dataset.grade)
+          if (!zone) return
+          el.style.left = `${(TIMING.sweetSpot - zone.half) * 100}%`
+          el.style.width = `${zone.half * 200}%`
+        })
+        zoneBonuses.forEach((el) => {
+          const zone = zoneFor(el.dataset.zoneBonus)
+          if (zone) el.textContent = `+${zone.bonus}%`
+        })
+        catchBoost.textContent = `Math boost +${TIMING.mathBoost}%`
+      }
+
+      applyTimingZones()
+
+      function stopTiming() {
+        timing.active = false
+        if (timing.raf) cancelAnimationFrame(timing.raf)
+        timing.raf = 0
+      }
+
+      function startTiming() {
+        stopTiming()
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const period = reduceMotion ? 2400 : 1400
+        const started = performance.now()
+        timing = { active: true, raf: 0, pos: 0, startedAt: started }
+        const tick = (now) => {
+          if (!timing.active) return
+          const t = ((now - started) % period) / period
+          const pos = t < 0.5 ? t * 2 : 2 - t * 2
+          timing.pos = pos
+          const travel = Math.max(1, timingTrack.clientWidth - 6)
+          timingMarker.style.transform = `translateX(${pos * travel}px)`
+          timing.raf = requestAnimationFrame(tick)
+        }
+        timing.raf = requestAnimationFrame(tick)
+      }
+
+      function paintEncounter(name) {
+        const species = SPECIES[name] || { name, types: 'Normal' }
+        encounterName.textContent = species.name
+        encounterTypeRow.replaceChildren()
+        const types = species.types.split(' / ')
+        for (const type of types) {
+          const badge = document.createElement('span')
+          badge.className = 'type-badge'
+          badge.dataset.type = type
+          badge.textContent = type
+          badge.style.setProperty('--type-color', TYPE_COLORS[type] || '#a8a878')
+          encounterTypeRow.append(badge)
+        }
+        encounterSheet.style.setProperty('--stage-color', TYPE_COLORS[types[0]] || '#7fbf56')
+        const sprite = IMG[name]
+        if (sprite) {
+          encounterSprite.src = sprite.src
+          encounterSprite.alt = `${species.name} sprite`
+          encounterSprite.hidden = false
+        } else {
+          encounterSprite.removeAttribute('src')
+          encounterSprite.alt = ''
+          encounterSprite.hidden = true
+        }
+        return species
+      }
+
+      function setPhase(phase) {
+        phaseSolve.hidden = phase !== 'solve'
+        phaseCatch.hidden = phase !== 'catch'
+        phaseToss.hidden = phase !== 'toss'
+        phaseResult.hidden = phase !== 'result'
+        encounterStage.dataset.phase = phase
+        if (phase !== 'result') encounterStage.dataset.result = ''
+        if (encounter) encounter.phase = phase
+      }
+
+      function resetBallPlay() {
+        ballPlay.hidden = true
+        ballPlay.className = 'ball-play'
+        ballSprite.src = IMG['ball-closed']?.src || 'assets/ball-closed.png'
+        encounterStage.dataset.catching = 'false'
+        tossGrade.hidden = true
+        tossGrade.removeAttribute('data-grade')
+        tossPips.forEach((pip) => {
+          pip.dataset.filled = 'false'
+        })
+      }
+
+      function beginEncounter() {
+        if (encounter) return
+        const { pocket } = currentPocket()
+        const name = pickBiasedSpecies(pocket)
+        const species = paintEncounter(name)
+        const question = QUESTIONS[Math.floor(hash(stepCount, state.seed, 911) * QUESTIONS.length)]
+        encounter = {
+          name,
+          species,
+          pocket: pocket.name,
+          question,
+          phase: 'solve',
+          correct: false,
+          maxThrows: 0,
+          attempts: 0,
+        }
+        stopTiming()
+        resetBallPlay()
+        encounterStage.dataset.result = ''
+        phaseResult.dataset.result = 'caught'
+        if (passOpen) closeTrailPass(false)
+        questionPrompt.textContent = question.prompt
+        answerInput.value = ''
+        answerInput.disabled = false
+        answerSubmit.disabled = true
+        answerFeedback.textContent = ''
+        answerFeedback.removeAttribute('data-kind')
+        throwLine.textContent = ''
+        catchFeedback.textContent = 'Tap Capture inside the bands. Gold gives the best boost.'
+        catchFeedback.removeAttribute('data-kind')
+        captureBtn.disabled = false
+        timingMarker.style.transform = 'translateX(0px)'
+        encounterFlow.hidden = false
+        setPhase('solve')
+        answerInput.focus()
+      }
+
+      function submitAnswer() {
+        if (!encounter || encounter.phase !== 'solve') return
+        const value = answerInput.value.trim()
+        if (!value) return
+        const active = encounter
+        const ok = Number(value) === active.question.answer
+        active.correct = ok
+        answerFeedback.textContent = ok ? 'Nice! Three throws.' : 'Not quite. It slips away.'
+        answerFeedback.dataset.kind = ok ? 'ok' : 'bad'
+        answerInput.disabled = true
+        answerSubmit.disabled = true
+        setTimeout(
+          () => {
+            if (encounter !== active) return
+            if (!ok) {
+              showResult(false)
+              return
+            }
+            active.maxThrows = 3
+            active.attempts = 0
+            startCatch()
+          },
+          ok ? 600 : 900,
+        )
+      }
+
+      function updateThrowLine() {
+        if (!encounter) return
+        const n = Math.min(encounter.maxThrows, encounter.attempts + 1)
+        throwLine.textContent = `Throw ${n} of ${encounter.maxThrows}`
+      }
+
+      function startCatch() {
+        if (!encounter) return
+        resetBallPlay()
+        encounterStage.dataset.result = ''
+        setPhase('catch')
+        updateThrowLine()
+        catchFeedback.textContent = 'Tap Capture inside the bands. Gold gives the best boost.'
+        catchFeedback.removeAttribute('data-kind')
+        captureBtn.disabled = false
+        timingMarker.style.transform = 'translateX(0px)'
+        startTiming()
+        captureBtn.focus()
+      }
+
+      function capture() {
+        if (!encounter || encounter.phase !== 'catch' || captureBtn.disabled) return
+        stopTiming()
+        encounter.attempts += 1
+        const grade = gradeAt(timing.pos)
+        const zone = zoneFor(grade)
+        const chance = zone
+          ? CAPTURE.base + TIMING.mathBoost / 100 + zone.bonus / 100
+          : 0
+        const caught =
+          zone !== null && hash(stepCount + encounter.attempts, state.seed, CAPTURE.salt) < chance
+        const retry = !caught && encounter.attempts < encounter.maxThrows
+        startThrowAnimation(caught, retry, grade)
+      }
+
+      function startThrowAnimation(caught, retry, grade) {
+        if (!encounter) return
+        const active = encounter
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const shakeMs = reduceMotion ? 220 : 520
+        const gapMs = reduceMotion ? 120 : 240
+        const startDelay = reduceMotion ? 160 : 620
+        const shakeCount = caught ? 3 : 2
+        const zone = zoneFor(grade)
+
+        setPhase('toss')
+        tossLine.textContent = `Throw ${active.attempts} of ${active.maxThrows}`
+        tossGrade.hidden = false
+        tossGrade.dataset.grade = grade
+        tossGradeName.textContent = GRADE_COPY[grade] || 'Miss'
+        tossGradeBonus.textContent = zone ? `+${zone.bonus}%` : ''
+        tossFeedback.textContent = 'The ball is in the air…'
+        tossFeedback.removeAttribute('data-kind')
+        tossPips.forEach((pip) => {
+          pip.dataset.filled = 'false'
+        })
+        ballSprite.src = IMG['ball-closed']?.src || 'assets/ball-closed.png'
+        ballPlay.hidden = false
+        ballPlay.className = 'ball-play is-throwing'
+        encounterStage.dataset.catching = 'true'
+
+        let shakesDone = 0
+        let shakeDir = 'ltr'
+
+        const settleThrow = () => {
+          if (encounter !== active || active.phase !== 'toss') return
+          ballPlay.classList.remove('is-shaking', 'is-shaking-rtl')
+          if (caught) {
+            ballPlay.classList.add('is-caught')
+            tossFeedback.textContent = 'Locked in.'
+            tossFeedback.dataset.kind = 'ok'
+            setTimeout(
+              () => {
+                if (encounter !== active || active.phase !== 'toss') return
+                resetBallPlay()
+                showResult(true)
+              },
+              reduceMotion ? 380 : 720,
+            )
+            return
+          }
+
+          ballPlay.classList.add('is-open')
+          ballSprite.src = IMG['ball-mid-open']?.src || 'assets/ball-mid-open.png'
+          tossFeedback.textContent = retry ? 'It broke free. Try again.' : 'It broke free.'
+          tossFeedback.dataset.kind = 'bad'
+          setTimeout(() => {
+            if (encounter !== active || active.phase !== 'toss') return
+            ballSprite.src = IMG['ball-full-open']?.src || 'assets/ball-full-open.png'
+          }, 160)
+          setTimeout(
+            () => {
+              if (encounter !== active || active.phase !== 'toss') return
+              resetBallPlay()
+              if (retry) startCatch()
+              else showResult(false)
+            },
+            reduceMotion ? 500 : 840,
+          )
+        }
+
+        const nextShake = () => {
+          if (encounter !== active || active.phase !== 'toss') return
+          if (shakesDone >= shakeCount) {
+            settleThrow()
+            return
+          }
+          shakesDone += 1
+          tossPips[shakesDone - 1].dataset.filled = 'true'
+          if (shakesDone === 1) tossFeedback.textContent = 'The ball is wobbling…'
+          ballPlay.classList.remove('is-shaking', 'is-shaking-rtl')
+          void ballPlay.offsetWidth
+          ballPlay.classList.add(shakeDir === 'ltr' ? 'is-shaking' : 'is-shaking-rtl')
+          shakeDir = shakeDir === 'ltr' ? 'rtl' : 'ltr'
+          setTimeout(() => {
+            if (encounter !== active || active.phase !== 'toss') return
+            ballPlay.classList.remove('is-shaking', 'is-shaking-rtl')
+            setTimeout(nextShake, gapMs)
+          }, shakeMs)
+        }
+
+        setTimeout(nextShake, startDelay)
+      }
+
+      function showResult(caught) {
+        if (!encounter) return
+        stopTiming()
+        resetBallPlay()
+        encounterStage.dataset.result = caught ? 'caught' : 'fled'
+        phaseResult.dataset.result = caught ? 'caught' : 'fled'
+        resultKicker.textContent = caught ? 'Trail record' : 'Sighting over'
+        resultTitle.textContent = caught ? 'Gotcha!' : 'It got away.'
+        resultCopy.textContent = caught
+          ? `${encounter.species.name} was caught.`
+          : `${encounter.species.name} slipped back into the ${encounter.pocket.toLowerCase()}.`
+        resultHabitat.textContent = `${BIOMES[state.biome]?.label || state.biome} · ${encounter.pocket}`
+        resultContinue.textContent = caught ? 'Keep exploring' : 'Back to the trail'
+        setPhase('result')
+        resultContinue.focus()
+      }
+
+      function finishEncounter() {
+        if (!encounter) return
+        stopTiming()
+        resetBallPlay()
+        encounterFlow.hidden = true
+        encounter = null
+        encounterCooldown = 4
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      }
+
+      function resetEncounters() {
+        stopTiming()
+        resetBallPlay()
+        encounterFlow.hidden = true
+        encounter = null
+        stepCount = 0
+        encounterCooldown = 0
+      }
+
+      function afterStep() {
+        if (passOpen || encounter) return
+        stepCount += 1
+        if (encounterCooldown > 0) {
+          encounterCooldown -= 1
+          return
+        }
+        if (hash(stepCount, state.seed, 733) < tileEncounterChance(player.tx, player.ty)) {
+          beginEncounter()
+        }
+      }
+
+      function syncUrl() {
+        const url = new URL(location)
+        url.searchParams.delete('v')
+        url.searchParams.set('b', state.biome)
+        url.searchParams.set('z', String(state.zoom))
+        url.searchParams.set('seed', String(state.seed))
+        if (state.labels) url.searchParams.set('labels', '1')
+        else url.searchParams.delete('labels')
+        history.replaceState(null, '', url)
+      }
+
+      function syncStudyBar() {
+        $$('[data-biome]').forEach((btn) => {
+          const unlocked = BIOMES[btn.dataset.biome]?.unlocked === true
+          btn.disabled = !unlocked
+          btn.setAttribute('aria-pressed', String(unlocked && btn.dataset.biome === state.biome))
+        })
+        $$('[data-zoom]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(Number(btn.dataset.zoom) === state.zoom))
+        })
+        $('#labels-btn').setAttribute('aria-pressed', String(state.labels))
+        updateHabitat()
+        syncUrl()
+      }
+
+      /* ------------------------------ movement ----------------------------- */
+
+      function tryStep(dx, dy) {
+        if (moving || encounter || passOpen) return
+        const facing = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up'
+        player.facing = facing
+
+        const nx = player.tx + dx
+        const ny = player.ty + dy
+        if (tileIdAt(state.seed, nx, ny) === 'obstacle') return
+
+        moveFrom = { x: player.tx, y: player.ty }
+        moveTo = { x: nx, y: ny }
+        player.tx = nx
+        player.ty = ny
+        moveStart = performance.now()
+        moving = true
+        afterStep()
+      }
+
+      function resetPlayer() {
+        player.tx = 0
+        player.ty = 1
+        player.facing = 'up'
+        moving = false
+        moveFrom = { x: 0, y: 1 }
+        moveTo = { x: 0, y: 1 }
+        cam = cameraTarget(0, 1)
+        resetEncounters()
+        lastTileKey = ''
+        updateHabitat()
+      }
+
+      function stepFromDir(dir) {
+        if (dir === 'up') tryStep(0, -1)
+        else if (dir === 'down') tryStep(0, 1)
+        else if (dir === 'left') tryStep(-1, 0)
+        else if (dir === 'right') tryStep(1, 0)
+      }
+
+      /* ------------------------------ controls ----------------------------- */
+
+      $$('[data-dir]').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault()
+          stepFromDir(btn.dataset.dir)
+        })
+      })
+
+      $$('[data-biome]').forEach((btn) => {
+        btn.addEventListener('click', () => chooseBiome(btn.dataset.biome))
+      })
+
+      biomeTag.addEventListener('click', openTrailPass)
+      $$('[data-close-pass]').forEach((el) => el.addEventListener('click', () => closeTrailPass()))
+
+      answerInput.addEventListener('input', () => {
+        const clean = answerInput.value.replace(/[^0-9]/g, '')
+        if (clean !== answerInput.value) answerInput.value = clean
+        answerSubmit.disabled = clean.length === 0 || answerInput.disabled
+        answerFeedback.textContent = ''
+        answerFeedback.removeAttribute('data-kind')
+      })
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          submitAnswer()
+        }
+      })
+
+      answerSubmit.addEventListener('click', submitAnswer)
+      captureBtn.addEventListener('click', capture)
+      resultContinue.addEventListener('click', finishEncounter)
+
+      $$('[data-zoom]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.zoom = Number(btn.dataset.zoom)
+          syncStudyBar()
+        })
+      })
+
+      $('#seed-btn').addEventListener('click', () => {
+        state.seedIndex = (state.seedIndex + 1) % SEEDS.length
+        state.seed = SEEDS[state.seedIndex]
+        resetPlayer()
+        syncStudyBar()
+      })
+
+      $('#labels-btn').addEventListener('click', () => {
+        state.labels = !state.labels
+        syncStudyBar()
+      })
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (passOpen) {
+            closeTrailPass()
+            return
+          }
+          if (encounter) {
+            finishEncounter()
+            return
+          }
+        }
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return
+        if (e.metaKey || e.ctrlKey || e.altKey) return
+        if (passOpen || encounter) return
+
+        const key = e.key.toLowerCase()
+        if (key === 'w') stepFromDir('up')
+        else if (key === 's') stepFromDir('down')
+        else if (key === 'a') stepFromDir('left')
+        else if (key === 'd') stepFromDir('right')
+        else if (key === 'l') {
+          state.labels = !state.labels
+          syncStudyBar()
+        }
+      })
+
+      /* -------------------------------- loop ------------------------------- */
+
+      function frame(now) {
+        let wx = player.tx
+        let wy = player.ty
+
+        if (moving) {
+          const k = Math.min(1, (now - moveStart) / MOVE_MS)
+          const eased = k * k * (3 - 2 * k)
+          wx = moveFrom.x + (moveTo.x - moveFrom.x) * eased
+          wy = moveFrom.y + (moveTo.y - moveFrom.y) * eased
+          if (k >= 1) moving = false
+        }
+
+        const target = cameraTarget(wx, wy)
+        cam.x += (target.x - cam.x) * 0.3
+        cam.y += (target.y - cam.y) * 0.3
+
+        draw(now, wx, wy)
+        requestAnimationFrame(frame)
+      }
+
+      /* -------------------------------- boot ------------------------------- */
+
+      function readUrl() {
+        const params = new URLSearchParams(location.search)
+        const biome = params.get('b')
+        if (biome && BIOMES[biome]?.unlocked) state.biome = biome
+        const zoom = Number(params.get('z'))
+        if ([1, 2, 3].includes(zoom)) state.zoom = zoom
+        const seed = Number(params.get('seed'))
+        if (SEEDS.includes(seed)) {
+          state.seed = seed
+          state.seedIndex = SEEDS.indexOf(seed)
+        }
+        state.labels = params.get('labels') === '1'
+      }
+
+      async function boot() {
+        await loadAssets()
+        readUrl()
+        new ResizeObserver(resize).observe(worldEl)
+        resize()
+        syncStudyBar()
+        drawBiomeThumbs()
+        requestAnimationFrame(frame)
+      }
+
+      boot()
+    </script>
+  </body>
+</html>

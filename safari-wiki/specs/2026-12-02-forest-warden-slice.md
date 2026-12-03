@@ -1,17 +1,21 @@
 # Forest Warden vertical slice — implementation spec
 
-**Status:** draft for approval
+**Status:** approved for implementation (2026-12-02)
 **Date:** 2026-12-02
 **Decisions:** ADR 0001–0005; [design direction](../pages/design-direction.md)
 **Source root:** `pokemon-safari-app/`
+
+> **Approved amendments (2026-12-02):** Fern's team fights in sequence (Bulbasaur 1 heart → Ivysaur 2 → Venusaur 3); the player has 3 shared hearts and no round limit. The Chosen Team can use any caught Pokémon, unique, max 3. The prototype's intro trail pass, Reset trail, and single `cleared` localStorage flag are demo-only; production keeps the Dex badge row and derives Lake from `wardens.defeatedIds`. The authored question bank is 120 total: 30 per subject per band (30 Sprout + 30 Explorer for Science and World), 60 per band. The execution breakdown is the 12-ticket sequence in §11.
+>
+> **Trail Button decision (2026-12-02):** The Forest discovery treatment is the compact top-right Trail Button. It shows ten sightings as a progress button; tapping toggles a non-modal Warden panel. At 10 it turns gold, gains a `!`, and plays a one-shot bloom plus a decaying bell-like sign swing. The panel and Fern appear only when the ready button is tapped; tapping again dismisses both. The Trail Sign treatment is dropped.
 
 ## 1. Goal
 
 Ship the smallest playable slice that proves the progression spine:
 
 - Wild encounters fail forward and can ask Math, Science, or World questions.
-- Caught Pokémon form a Fixed Team of three on the Pokédex page.
-- The Forest Warden appears at 10 catches, guards a trailhead, and duels in three rounds.
+- Caught Pokémon form a Chosen Team of three on the Pokédex page.
+- The Forest Warden appears at 10 catches, guards a trailhead, and duels with a three-Pokémon team fought in sequence.
 - Three Field Quests steer play and reward a guaranteed rare encounter.
 - Forest pockets are visually readable and bias Pokémon types.
 - No Lake or Mountain world, no balls, berries, currency, or daily rewards.
@@ -33,7 +37,7 @@ Ship the smallest playable slice that proves the progression spine:
 | 120 authored Science/World questions + schema | Reading/vocabulary subject |
 | Multiple-choice question UI | Balls, berries, currency, shop, daily rewards |
 | Fail-forward wild encounters | Macro terrain (paths, ponds, cliffs) |
-| Fixed Team sheet on the Dex page | Audio, accounts, cloud save |
+| Chosen Team sheet on the Dex page | Audio, accounts, cloud save |
 | Forest Warden, type chart, duel overlay | Procedural Wardens, seasonal events |
 | Three Field Quests + story quest | Full 151/Mega team building or stats |
 | Decor prop layer, type affinity, landmark | New collision or walkable terrain |
@@ -43,10 +47,10 @@ Ship the smallest playable slice that proves the progression spine:
 ### 3.1 First session
 
 1. Boot fills the PokéAPI cache and lands in the Forest.
-2. A ranger post and sign stand at `(14, -6)`, in a carved clearing. The trail is closed; no Warden.
-3. The player catches Pokémon. At 10 catches, the story quest advances and Warden Fern appears at the post.
-4. The player opens **Dex → Team**, picks three caught Pokémon, and returns.
-5. Adjacent to the Warden, a **Talk** prompt appears. It opens the duel intro.
+2. A ranger post and a small world sign mark the Forest trailhead at `(14, -6)`, in a carved clearing. The trail is closed; no Warden is visible. The top-right Trail Button shows the Dex catch count as ten pips.
+3. The player catches Pokémon. At 10 catches the button turns gold, gains `!`, and plays its ready cue; the story quest advances. Fern stays hidden until the player opens the button.
+4. Tapping the Trail Button opens the Warden panel and reveals Fern at the trailhead. Tapping it again dismisses both and leaves the player on the current screen.
+5. **Talk** in the panel opens the duel's pre-duel card, adapted from the Forest Duel prototype: Fern's portrait, quote, three rules, her lead/mid/ace role cards, and the player's type-badge cards. **Edit team** opens the caught builder; Challenge is disabled until exactly three are chosen.
 6. Win: Green Trail Badge, a guaranteed rare encounter, and the Lake unlock derived from the Warden's defeat. Lose: free retry.
 
 ### 3.2 Wild encounter after this slice
@@ -62,11 +66,12 @@ Ship the smallest playable slice that proves the progression spine:
 
 `intro → choose → question → feedback → attack → choose … → result`
 
-- Three rounds. Both sides start with three hearts.
-- Each round: choose any Fixed Team member (repeat allowed), answer one Education Question.
-- Correct: damage the Warden using the type chart.
-- Wrong: lose one heart, no damage.
-- After three rounds: zero hearts loses; otherwise more hearts wins; a tie goes to one sudden-death question (correct wins, wrong loses).
+- Fern's team fights in sequence: Bulbasaur (1 heart) → Ivysaur (2) → Venusaur (3).
+- The player has three shared hearts; there is no round limit.
+- Each question: choose any Chosen Team member (repeat allowed), answer one Education Question.
+- Correct: damage the active Warden using the type chart; a knockout sends out the next Warden.
+- Wrong: lose one shared player heart, no damage.
+- Win when all three Warden Pokémon are down; lose at 0 player hearts. There is no heart comparison, tie, or sudden death.
 - Win: badge, `lurePending`, Lake unlock derived from the defeat, no duplicate rewards on rematch.
 - Lose: return to the intro; no save change.
 
@@ -233,7 +238,7 @@ export type EducationQuestion =
 
 `src/data/questions/science.ts`, `world.ts`, `index.ts`:
 
-- 20 questions per subject per band, 120 total.
+- 30 questions per subject per band, 120 total.
 - Ids: `sci-sprout-001`, `sci-explorer-001`, `world-sprout-001`, `world-explorer-001`, etc.
 - Exactly three options; exactly one correct; explanation one sentence.
 - Topics: science — living things, earth/space, matter/energy, health; world — geography, maps, community, cultures.
@@ -318,9 +323,7 @@ export function damageFor(multiplier: number): 0 | 1 | 2
 
 ```ts
 export const duelConfig = {
-  wardenHearts: 3,
   playerHearts: 3,
-  rounds: 3,
   feedbackHoldMs: 1600,
   incorrectFeedbackHoldMs: 2000,
   attackHoldMs: 700,
@@ -334,12 +337,19 @@ export const duelConfig = {
 `src/data/wardens.ts` (new):
 
 ```ts
+export type WardenTeamMember = {
+  speciesId: number
+  hearts: 1 | 2 | 3
+}
+
+// `team` is ordered lead → ace and must contain exactly three members.
+
 export type WardenDef = {
   id: 'forest-warden'
   biome: 'forest'
   name: string
   title: string
-  speciesId: number
+  team: readonly WardenTeamMember[]
   tile: Vec2
   catchThreshold: number
   badgeName: string
@@ -355,7 +365,11 @@ export const WARDENS: readonly WardenDef[] = [
     biome: 'forest',
     name: 'Warden Fern',
     title: 'Keeper of the Green Trail',
-    speciesId: 3, // Venusaur
+    team: [
+      { speciesId: 1, hearts: 1 }, // Bulbasaur
+      { speciesId: 2, hearts: 2 }, // Ivysaur
+      { speciesId: 3, hearts: 3 }, // Venusaur
+    ],
     tile: FOREST_WARDEN_TILE,
     catchThreshold: 10,
     badgeName: 'Green Trail Badge',
@@ -381,19 +395,15 @@ export const FOREST_WARDEN_CLEARING_RADIUS = 3
 
 `generateChunk.tileIdAt` checks the Warden clearing before noise and returns `ground`. Test the clearing and the spawn carve.
 
-World marker:
+Trail Button and panel:
 
-- `src/components/map/WardenMarker.tsx`: the ranger-post prop plus a 16×20 Warden sprite anchored at the Warden tile, with a pulsing `!` when eligible. The sprite is hidden before the threshold. Decorative, `aria-hidden`.
-- A separate **Talk** `PixelButton` renders in `GameScreen` when the player is within Chebyshev distance 1 and the Warden is eligible.
-- Before 10 catches, the post and sign are visible; the Warden sprite and marker are hidden.
-
-Interaction:
-
-- `src/hooks/useWardenInteraction.ts`:
-  - Reads player tile, team, dex catch count, Warden eligibility.
-  - Listens for `Space`, `Enter`, `KeyE`; ignores repeats, encounters, duels, and focused inputs.
-  - Returns `{ near, eligible, canTalk, openDuel }`.
-- `GameScreen` renders the Talk button and `DuelOverlay`.
+- `src/components/map/TrailButton.tsx` (new): a fixed top-right HUD button with a ten-pip progress bar and count. It reads the real Dex catch count, not a separate saved counter. It is visible throughout the Forest and has a 44px+ target.
+- Tapping toggles a non-modal Warden panel. Below 10, the panel shows sightings. At 10, the button gets a gold ready state, `!`, and a one-shot bloom plus a decaying bell-like sign swing; the panel does not open automatically and Fern remains hidden.
+- Tapping the ready button opens the panel and reveals Fern at the trailhead; tapping again closes the panel and hides Fern, leaving movement running. The panel is not modal and does not pause the DPad.
+- The panel hosts the Talk button; there is no proximity check and no bottom-center Talk prompt.
+- `src/components/map/WardenMarker.tsx` renders the ranger-post prop and the Warden sprite. The sprite is hidden unless the Trail Button panel is open and the Warden is eligible; the pulsing `!` lives on the button, not the world marker. Decorative, `aria-hidden`.
+- `src/hooks/useWardenInteraction.ts`: reads Dex catch count, Chosen Team, and Warden eligibility; returns `{ progress, ready, panelOpen, togglePanel, openDuel }`. No player-tile or proximity state.
+- `GameScreen` renders `TrailButton`, `WardenMarker`, and `DuelOverlay`.
 
 ### 4.6 Duel store and flow
 
@@ -408,14 +418,13 @@ type DuelStage =
   | 'feedback'
   | 'attack'
   | 'result'
-  | 'suddenDeath'
   | 'error'
 
 type DuelState = {
   stage: DuelStage
   wardenId: string | null
   team: number[]
-  round: number // 1..3
+  wardenIndex: number
   wardenHearts: number
   playerHearts: number
   memberIndex: number | null
@@ -423,7 +432,6 @@ type DuelState = {
   feedback: { ok: boolean; message: string } | null
   attack: { multiplier: number; tier: EffectivenessTier; damage: 0 | 1 | 2 } | null
   result: 'win' | 'lose' | null
-  suddenDeath: boolean
   start: (wardenId: string) => void
   close: () => void
 }
@@ -431,20 +439,19 @@ type DuelState = {
 
 `src/hooks/useDuelFlow.ts` (new) owns the impure orchestration:
 
-- `start(wardenId)`: load the Warden and its Pokémon; set `intro` even when the team is short. `begin` requires three caught members.
-- `begin()`: set `choose`, `round = 1`, hearts from `duelConfig`.
+- `start(wardenId)`: load the Warden and its three-Pokémon team; set `intro` even when the player's team is short. `begin` requires three chosen members.
+- `begin()`: set `choose`, `wardenIndex = 0`, `wardenHearts` to the lead's hearts, and `playerHearts` from `duelConfig`.
 - `chooseMember(index)`: set member, request a question, set `question`.
 - `submitAnswer(raw)`:
   - Validate; set feedback.
-  - Correct: `effectiveness(primaryType, wardenTypes)`, `damageFor`, reduce Warden hearts, set `attack`.
+  - Correct: `effectiveness(primaryType, activeWardenTypes)`, `damageFor`, reduce the active Warden's hearts, set `attack`.
   - Wrong: reduce player hearts, set `attack: null`.
   - Hold feedback for the configured time, then advance.
 - `advance()`:
-  - If Warden hearts 0 → win.
-  - If player hearts 0 → lose.
-  - If round < 3 → round + 1, choose.
-  - Compare hearts; tie → `suddenDeath`; else result.
-- `submitSuddenDeath(raw)`: correct → win, wrong → lose.
+  - If the active Warden's hearts are 0 and more Warden Pokémon remain → advance `wardenIndex`, load the next Warden's hearts, and choose.
+  - If all three Warden Pokémon are down → win.
+  - If player hearts are 0 → lose.
+  - Otherwise → choose the next member and question.
 - Win: `progressStore.recordWardenWin`, result.
 - Lose: result; `Try Again` returns to intro.
 - Error: missing cache data → `error` with a Try Again / Leave card.
@@ -637,16 +644,17 @@ export function speciesWeightForPocket(
 | `src/components/dex/DexHeader.tsx` | Team button, badge row |
 | `src/screens/DexScreen.tsx` | Team sheet state |
 | `src/components/questions/QuestionBody.tsx` | Shared prompt/input/choice/feedback body |
-| `src/components/duel/*` | Intro, round, result, overlay |
+| `src/components/duel/*` | Intro, turn, result, overlay |
 | `src/components/quests/QuestSheet.tsx` | New |
 | `src/components/map/WardenMarker.tsx` | New, includes the Warden sprite |
+| `src/components/map/TrailButton.tsx` | New top-right progress control and Warden panel |
 | `src/assets/warden/warden-fern.png` | New 16×20 Warden sprite |
 | `src/components/map/TerrainCanvas.tsx` | Decor images |
-| `src/screens/GameScreen.tsx` | Quest button, Talk, DuelOverlay |
+| `src/screens/GameScreen.tsx` | Trail Button, Quest button, Warden panel, DuelOverlay |
 | `src/screens/SettingsScreen.tsx` | Subjects, question level, credits |
 | `src/hooks/useEncounterFlow.ts` | Fail-forward, type affinity, lure |
 | `src/hooks/useDuelFlow.ts` | New |
-| `src/hooks/useWardenInteraction.ts` | New |
+| `src/hooks/useWardenInteraction.ts` | New; Trail Button and panel state |
 | `src/hooks/useExploreLoop.ts` | Pause on duel, pocket progress |
 | `src/hooks/usePlayerInput.ts` | Block movement during duel |
 
@@ -656,20 +664,22 @@ export function speciesWeightForPocket(
 
 | From | Event | Guard | To |
 | --- | --- | --- | --- |
-| idle | start | team length 3 | intro |
-| intro | begin | Warden + cache ready | choose |
+| idle | start | — | intro |
+| intro | begin | three chosen + Warden/cache ready | choose |
 | intro | close | — | idle |
-| choose | chooseMember | round ≤ 3 | question |
+| choose | chooseMember | player hearts > 0 | question |
 | question | submit | valid answer | feedback |
 | feedback | hold complete | correct | attack |
-| feedback | hold complete | wrong | choose or result |
-| attack | hold complete | round < 3 | choose |
-| attack | hold complete | round = 3 | result |
+| feedback | hold complete | wrong, player hearts > 0 | choose |
+| feedback | hold complete | wrong, player hearts 0 | result (lose) |
+| attack | hold complete | active Warden still up | choose |
+| attack | hold complete | active Warden down, more Warden remain | choose (next Warden) |
+| attack | hold complete | all Warden down | result (win) |
 | result | close | — | idle |
 | result | retry | loss | intro |
 | any | error | missing cache | error |
 
-Win when Warden hearts reach 0; lose when player hearts reach 0; otherwise compare hearts after round 3; tie → `suddenDeath`; correct sudden-death answer wins, wrong loses.
+Win when all three Warden Pokémon are down; lose when the player's three shared hearts reach 0. There is no round counter, heart comparison, tie, or sudden death.
 
 ### 6.2 Quest lifecycle
 
@@ -710,9 +720,10 @@ Copy lives in `src/data/educationConfig.ts` and `src/data/credits.ts`.
 
 ### 7.3 Game HUD
 
-- A small **Quests** button at the top-right; opens `QuestSheet`.
-- A **Talk** button bottom-center when adjacent to an eligible Warden.
-- DPad hides while the quest sheet, team sheet, or duel is open.
+- The **Trail Button** at the top-right; shows ten pips/count; toggles the non-modal Warden panel.
+- A small **Quests** button at the top-left; opens `QuestSheet` (the top-right belongs to the Trail Button).
+- The **Talk** button lives in the Warden panel; no bottom-center proximity prompt.
+- DPad hides while the quest sheet, team sheet, or duel is open. It stays available while the Trail panel is open; movement does not pause for that panel.
 - Movement pauses while any modal is open.
 
 ### 7.4 Quest sheet
@@ -724,8 +735,10 @@ Copy lives in `src/data/educationConfig.ts` and `src/data/credits.ts`.
 
 ### 7.5 Duel overlay
 
-- **Intro**: Warden name/title, Venusaur artwork + type badges, three team slots + type badges, Challenge/Leave. If the team is short, Challenge is disabled with a "Build a team" hint.
-- **Round**: Warden hearts left, player hearts right, round `n/3`; three member buttons; question card; feedback; attack result.
+- **Intro**: a full paper pre-duel card adapted from the Forest Duel prototype: Fern's portrait, name/title, quote, a three-cell rules strip (3 Warden Pokémon / 3 your hearts / 2× super effective), her three role-and-heart cards (lead/mid/ace), the player's three Chosen Team cards with type badges and matchups, and Challenge/Leave. **Edit team** opens the caught roster builder; tapping a chosen card removes it, tapping an unselected one adds it, and Challenge is disabled until exactly three are chosen. The pre-duel is a scrollable full card over a dimmed live game, not a bottom sheet.
+- Pre-duel team cards keep a 56 px sprite, a 12 px name, and 9 px type badges at phone width; the builder's caught grid keeps a 42 px sprite with 12 px names and 8.5 px types. No 30 px thumbnails.
+- **Turn**: the active Warden's hearts and the player's three shared hearts, the Warden team position (lead/mid/ace), three member buttons, question card, feedback, attack result. A knockout updates the active Warden and its hearts; it does not reset the player's hearts.
+- The duel uses the approved Arcade presentation: a full-screen biome arena, corner hearts, a paper question box, and the team rail.
 - **Question**: extract the presentational body of `EducationQuestion` into `src/components/questions/QuestionBody.tsx` (prompt, numeric input or three choice buttons, feedback). `EducationQuestion` and the duel question card both use it; validation stays in `answerValidator`. The correct answer reveals the explanation on the recap/result.
 - **Result**: win/lose copy, badge on win, lure note, Continue/Try Again.
 - `role="dialog"`, `aria-modal`, focus on open, restore focus on close; hearts have accessible labels; feedback is `aria-live="polite"`.
@@ -780,30 +793,34 @@ Unit:
 
 - Save V2 → V3 preserves dex/explore; invalid team is filtered; invalid quests regenerate; settings default.
 - Type chart: known super/resist/immune matchups; dual types multiply; missing = neutral.
-- Duel: tier/damage mapping; three-round resolution; tie → sudden death; win/lose rewards.
+- Duel: tier/damage mapping; sequential Warden team; shared player hearts; all-Warden-down win; 0-heart loss; no tie or sudden death; win/lose rewards.
 - Encounter: type affinity weights; habitat + type; non-empty pool; forced rare; fallback.
 - Decor: deterministic; no obstacle decor; pocket mapping; landmark tile.
 - Chunk: Warden clearing is ground; spawn carve unchanged.
-- Question bank: 20 per subject per band; unique ids; three options; valid correct index; explanation non-empty.
+- Question bank: 30 per subject per band; unique ids; three options; valid correct index; explanation non-empty.
 - Generator: Math-only; Science-only; disabled subjects never selected; empty bank falls back to Math; immediate repeat excluded.
 - Validator: bank correct/wrong/invalid.
 - Quests: board respects settings; no duplicates; claim replaces; lure set.
 - Progress store: team validation; catch/answer/pocket progress; idempotent Warden win.
 - Encounter flow: wrong answer reaches timing with one throw; correct has three; lure forces rare; recap shows explanation.
-- Duel flow: win/lose/tie/sudden death.
+- Duel flow: sequential knockouts, win, loss, retry, no tie path.
+- Trail Button: real Dex count; ten-pip progress; tap toggles; below 10 no Fern; at 10 ready animation and Fern hidden; opening shows Fern/panel; closing dismisses; no proximity; reduced motion.
+- Pre-duel: full card with portrait, rules, Fern roles/hearts, player type badges and matchups; Edit team opens the builder, add/remove updates the three, and Challenge disables below three. Team cards keep a 56 px sprite and 12 px name at 390px; builder caught cards keep 42 px.
 
 Components:
 
 - `TeamSheet`: select three, remove, duplicate prevention, fewer-than-three copy.
 - `EducationQuestion`: choice buttons submit the right index; math input unchanged.
-- `DuelOverlay`: intro, hearts, feedback, result, reduced motion.
+- `DuelOverlay`: intro, hearts, feedback, result, reduced motion; team cards readable at 390px.
+- `TrailButton`: progress, ready state, panel toggle, dismiss, Fern visibility, reduced motion.
 - `QuestSheet`: progress, claim, story step.
 - `DexScreen`: team button, badge row.
 - `SettingsScreen`: subject toggles, Math locked, question level, credits.
 
 Manual:
 
-- Cold Boot → catch 10 → Warden appears → team → win → badge + rare encounter.
+- Cold Boot → catch 10 → Trail Button rings → open → Fern/panel → Talk → pre-duel → Edit team if needed → Challenge → win → badge + rare encounter.
+- Tap the ready Trail Button, dismiss it, and reopen it; movement continues while the panel is open.
 - Lose a duel → retry, no save change.
 - Wrong wild answer → one throw → recap.
 - Toggle Science/World → encounter questions change.
@@ -812,24 +829,31 @@ Manual:
 
 ## 11. Implementation order
 
-1. **Save v3 + progress store** — types, migration, sanitization, flush. Acceptance: V2 fixture migrates; V3 round-trips.
-2. **Question bank + settings + fail-forward** — schema, 120 questions, selector, settings UI, encounter changes. Acceptance: toggles change questions; wrong answer still throws.
-3. **Type chart + duel rules** — chart, helpers, duel config, unit tests. Acceptance: known matchups and damage tiers.
-4. **Team sheet + Dex header** — team selection, persistence, badge row shell. Acceptance: three caught members persist across reload.
-5. **Warden world + duel** — data, clearing, marker, interaction, duel store/flow/UI, rewards. Acceptance: full win/lose path from the world.
-6. **Quests** — templates, board, progress hooks, QuestSheet, story card, lure. Acceptance: claim replaces; lure forces rare.
-7. **World visuals + type affinity** — decor config, decorAt, canvas pass, assets, affinity weighting, credits. Acceptance: props match pockets; pools stay non-empty.
-8. **Verification** — full test suite, lint, build, manual pass. Acceptance: definition of done.
+The 12 tickets are the execution contract. Start tickets 01, 02, 05, and 11 in parallel; their blockers are empty. Every other ticket starts only after its listed blockers are complete.
 
-Phases 1–6 are the core slice; phase 7 can follow immediately after. Do not start Lake or Mountain work until this slice is playable.
+1. **Fail Forward in wild Encounters** — no blockers. Remove the wrong-answer flee; one throw; recap explanation. Acceptance: a wrong answer still throws and then recaps.
+2. **Chosen Team on the Dex** — no blockers. Save v3, V2 migration, any-three builder, reload persistence. Acceptance: three caught members persist across reload.
+3. **Science questions and opt-in subjects** — blocked by 01, 02. 30+30 Science, three-choice UI, Science toggle, Question Level. Acceptance: toggles change questions.
+4. **World questions** — blocked by 03. 30+30 World, World toggle, shared question body. Acceptance: World questions appear only when enabled.
+5. **Duel rules and type chart** — no blockers. 18-type chart, tiers, Fern's sequential 1/2/3 team, shared hearts. Acceptance: known matchups and damage tiers.
+6. **Trail Button and Fern arrives** — blocked by 02. Top-right progress button, non-modal panel, 10-catch ready bloom and bell swing, Fern hidden until tapped, dismiss, Talk. Acceptance: the button reads the Dex count; Fern appears only when the ready button opens the panel.
+7. **Duel Fern** — blocked by 02, 03, 04, 05, 06. Pre-duel card adapted from the Forest Duel layout with readable team cards and a caught-team builder, full fight, type damage, clear result; no persistence. Acceptance: a full duel can be won or lost from the world.
+8. **Badge, Lake, and retry** — blocked by 02, 07. Save the win, result/Dex badge, derived Lake, pending Lure, free retry. Acceptance: win persists; loss changes nothing.
+9. **Field Quest board and claims** — blocked by 02, 03, 04, 05, 07. Three field quests, progress, sheet, claim/replace, stamps. Acceptance: claim replaces; progress survives reload.
+10. **Story Quest and Lure** — blocked by 08, 09. Story card; Lure set by claims/win; next Encounter rare. Acceptance: story steps derive correctly; Lure forces a rare encounter.
+11. **Forest pockets and Pocket Type Affinity** — no blockers. Pocket decor, 3× type weight, non-empty pools, credits. Acceptance: props match pockets; pools stay non-empty.
+12. **Ship the Forest Warden slice** — blocked by 01–11. End-to-end verification, tests, lint, build. Acceptance: definition of done.
+
+Do not start Lake or Mountain work until this slice is playable. The ticket set lives in `.scratch/forest-warden-slice/issues/` for this working session; the GitHub mirror, when created, is the durable tracker.
 
 ## 12. Risks and open items
 
 - **Asset licenses** — every chosen asset needs a recorded term; ripped tilesets are the fallback, not the default.
 - **Question quality** — 120 authored questions need human review for accuracy, reading level, and distractor quality.
-- **Balance** — `incorrectMultiplier: 0.25`, type weight `3×`, and three hearts are first-pass values; playtest with a child and adjust.
+- **Balance** — `incorrectMultiplier: 0.25`, type weight `3×`, three shared hearts, and Fern's 1/2/3 hearts are first-pass values; playtest with a child and adjust.
 - **Save migration** — test against a real V2 fixture; never drop dex/explore.
 - **Warden reachability** — the clearing carve must make the post reachable from spawn; add a test and a manual walk.
-- **Scope** — the slice is large; ship phases 1–6 before visual polish if needed.
+- **Trail Button discoverability** — the compact control must be obvious; the ready bloom and bell swing are the main cue. Test with a child at phone width.
+- **Scope** — the slice is large; ship tickets 01–08 before visual polish if needed.
 - **Performance** — decor is one extra image draw per tile; keep the canvas pass allocation-free.
-- **Approval** — this spec is not implemented until the owner approves the content and balance assumptions.
+- **Approval** — approved 2026-12-02. The 12 tickets are the execution contract; do not silently reorder blockers or reintroduce the abandoned round/tie rules.

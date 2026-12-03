@@ -44,17 +44,25 @@ _Avoid_: punish, flee-on-wrong
 A stationary Safari character who guards a trailhead and challenges the player to a Warden Duel.
 _Avoid_: boss, trainer, gym leader
 
+**Trail Button**:
+The compact top-right Safari control that shows a biome's Warden sightings and reveals the Warden when opened.
+_Avoid_: trail sign, HUD marker
+
 **Warden Duel**:
-A three-round set-piece battle in which Education Questions determine the player's attacks.
+A set-piece battle in which the player's Chosen Team answers Education Questions to knock out a Warden Team in order.
 _Avoid_: battle mode, combat system
+
+**Warden Team**:
+The three Pokémon a Warden sends out in order during a Warden Duel.
+_Avoid_: roster, party
 
 **Warden Badge**:
 A mark awarded for defeating a Warden.
 _Avoid_: medal, trophy
 
-**Fixed Team**:
-A saved lineup of three caught Pokémon chosen on the Pokédex page for Warden Duels.
-_Avoid_: party, loadout, roster
+**Chosen Team**:
+The three caught Pokémon a player selects for a Warden Duel from their full caught pool.
+_Avoid_: party, loadout, roster, preset
 
 **Field Quest**:
 A persistent goal that steers exploration or study across sessions.

@@ -16,6 +16,7 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 ## Specs
 
 - [Forest Warden vertical slice](specs/2026-12-02-forest-warden-slice.md) — implementation-ready plan for the first slice.
+- [Trails prototype mobile HUD](specs/2026-12-02-trails-prototype-mobile-hud.md) — study-only acceptance plan for the phone D-pad, one-label HUD, and slimmer trail pass.
 
 ## Decisions
 
@@ -28,7 +29,7 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 
 ## Prototypes
 
-- [Prototypes](prototypes/README.md) — throwaway studies, served locally; currently Forest Duel (Warden Duel round).
+- [Prototypes](prototypes/README.md) — throwaway studies, served locally; currently Forest Duel (Fern Warden Duel with team builder), Forest Trailhead (Trail Button is the kept Warden discovery treatment; older variants remain for comparison), Forest Field Quests (three quest-board treatments, on hold), and Habitats and Biomes (the Trails direction: paths through pocket habitats, with tile-biased encounters, a wrong-answer flee, a three-band Poké Ball catch, a stamped trail record, and a lock-aware trail pass).
 
 ## Sources
 
