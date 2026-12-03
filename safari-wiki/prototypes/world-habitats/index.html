@@ -1939,7 +1939,9 @@
       }
       // Main's rare-band base plus the math and timing modifiers. The study
       // keeps the chance hidden; the bands and math chip explain the upside.
-      const CAPTURE = { base: 0.25, salt: 607 }
+      // Fail forward (ADR 0002): a wrong answer keeps one throw, no math boost,
+      // and main's education.incorrectMultiplier on the chance.
+      const CAPTURE = { base: 0.25, salt: 607, incorrectMultiplier: 0.25 }
 
       const RED_DIRS = ['down', 'up', 'left', 'right']
 
@@ -2670,18 +2672,16 @@
         const active = encounter
         const ok = Number(value) === active.question.answer
         active.correct = ok
-        answerFeedback.textContent = ok ? 'Nice! Three throws.' : 'Not quite. It slips away.'
+        answerFeedback.textContent = ok
+          ? 'Nice! Three throws.'
+          : 'Not quite. One throw — make it count!'
         answerFeedback.dataset.kind = ok ? 'ok' : 'bad'
         answerInput.disabled = true
         answerSubmit.disabled = true
         setTimeout(
           () => {
             if (encounter !== active) return
-            if (!ok) {
-              showResult(false)
-              return
-            }
-            active.maxThrows = 3
+            active.maxThrows = ok ? 3 : 1
             active.attempts = 0
             startCatch()
           },
@@ -2701,7 +2701,12 @@
         encounterStage.dataset.result = ''
         setPhase('catch')
         updateThrowLine()
-        catchFeedback.textContent = 'Tap Capture inside the bands. Gold gives the best boost.'
+        catchBoost.textContent = encounter.correct
+          ? `Math boost +${TIMING.mathBoost}%`
+          : 'No math boost'
+        catchFeedback.textContent = encounter.correct
+          ? 'Tap Capture inside the bands. Gold gives the best boost.'
+          : 'One throw only — make it count!'
         catchFeedback.removeAttribute('data-kind')
         captureBtn.disabled = false
         timingMarker.style.transform = 'translateX(0px)'
@@ -2715,9 +2720,11 @@
         encounter.attempts += 1
         const grade = gradeAt(timing.pos)
         const zone = zoneFor(grade)
-        const chance = zone
-          ? CAPTURE.base + TIMING.mathBoost / 100 + zone.bonus / 100
-          : 0
+        const mathBoost = encounter.correct ? TIMING.mathBoost : 0
+        const rawChance = zone ? CAPTURE.base + mathBoost / 100 + zone.bonus / 100 : 0
+        const chance = encounter.correct
+          ? rawChance
+          : rawChance * CAPTURE.incorrectMultiplier
         const caught =
           zone !== null && hash(stepCount + encounter.attempts, state.seed, CAPTURE.salt) < chance
         const retry = !caught && encounter.attempts < encounter.maxThrows

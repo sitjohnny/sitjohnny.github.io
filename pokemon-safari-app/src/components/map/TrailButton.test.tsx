@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TrailButton } from '@/components/map/TrailButton'
+import { FOREST_WARDEN } from '@/data/wardens'
 import type { WardenInteraction } from '@/hooks/useWardenInteraction'
 
 function makeInteraction(
@@ -9,6 +10,7 @@ function makeInteraction(
 ): WardenInteraction {
   return {
     progress: 4,
+    threshold: 10,
     ready: false,
     eligible: false,
     panelOpen: false,
@@ -17,6 +19,26 @@ function makeInteraction(
     openDuel: vi.fn(),
     team: [],
     defeated: false,
+    warden: FOREST_WARDEN,
+    biome: 'forest',
+    trails: [
+      { biome: 'forest', name: 'Forest', unlocked: true, current: true, lockReason: null },
+      {
+        biome: 'lake',
+        name: 'Lake',
+        unlocked: false,
+        current: false,
+        lockReason: 'Defeat Warden Fern to open this trail.',
+      },
+      {
+        biome: 'mountain',
+        name: 'Mountain',
+        unlocked: false,
+        current: false,
+        lockReason: 'Defeat Warden Brook to open this trail.',
+      },
+    ],
+    travelTo: vi.fn(),
     ...overrides,
   }
 }

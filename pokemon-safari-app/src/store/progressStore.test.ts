@@ -122,12 +122,12 @@ describe('Chosen Team', () => {
 })
 
 describe('Warden rewards', () => {
-  it('records Fern, sets the Lure, and marks the Warden set complete', () => {
+  it('records Fern, sets the Lure, and leaves the Warden set incomplete', () => {
     useProgressStore.getState().recordWardenWin('forest-warden')
 
     expect(useProgressStore.getState().wardens).toEqual({
       defeatedIds: ['forest-warden'],
-      master: true,
+      master: false,
     })
     expect(useProgressStore.getState().quests.lurePending).toBe(true)
   })
@@ -166,7 +166,7 @@ describe('Warden rewards', () => {
     resetProgressStoreForTests()
     expect(useProgressStore.getState().wardens).toEqual({
       defeatedIds: ['forest-warden'],
-      master: true,
+      master: false,
     })
     expect(useProgressStore.getState().quests.lurePending).toBe(true)
   })

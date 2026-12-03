@@ -109,7 +109,6 @@ describe('DATA-03 config surface', () => {
     expect(educationCaptureBonus.incorrectMultiplier).toBe(0.25)
     expect(captureThrowLimits).toEqual({
       educationCorrect: 3,
-      educationIncorrect: 1,
     })
     for (const key of [
       'appearFlash',

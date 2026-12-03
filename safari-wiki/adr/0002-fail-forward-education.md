@@ -13,3 +13,7 @@ Today a wrong answer ends the encounter before a throw, which makes the learning
 
 - The encounter flow needs a wrong-answer path that continues to the timing throw.
 - Feedback and recap copy must frame mistakes as recoverable.
+
+## Amendment (2026-12-03)
+
+The owner changed the wrong-answer rule: a missed question now ends the encounter before any throw, and the recap still shows the correct answer. The "costs power, not the encounter" half still holds for Warden Duels (one heart) and for never softlocking the encounter. The one-throw continuation in this ADR is superseded.

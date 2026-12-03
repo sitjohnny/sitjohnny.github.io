@@ -5,6 +5,7 @@
  * or edu-stats keys, and never a blanket wipe of all origin storage.
  */
 
+import { BIOME_IDS } from '@/data/biomes'
 import { MEGA_CATALOG_BY_ID } from '@/data/megaCatalog'
 import { QUEST_TEMPLATES } from '@/data/questTemplates'
 import { WARDENS } from '@/data/wardens'
@@ -13,7 +14,7 @@ import { createQuestBoardFromSeed } from '@/game/quests'
 import { SAVE_KEY } from '@/services/pokeapi/keys'
 import { NATIONAL_DEX_COUNT } from '@/services/pokeapi/keys'
 import type { QuestionBand } from '@/game/education/questionTypes'
-import type { Direction } from '@/types/map'
+import type { BiomeId, Direction } from '@/types/map'
 import type {
   DexData,
   DexEntry,
@@ -33,10 +34,11 @@ export const SAVE_SCHEMA_VERSION = 3
 export const DEFAULT_QUEST_BOARD_SEED = 0x51ce5eed
 
 const FACINGS: ReadonlySet<Direction> = new Set(['up', 'down', 'left', 'right'])
+const BIOMES: ReadonlySet<BiomeId> = new Set(BIOME_IDS)
 const QUEST_BANDS: ReadonlySet<QuestionBand> = new Set(['sprout', 'explorer'])
 
 export function defaultExploreSave(): ExploreSave {
-  return { x: WORLD_SPAWN.x, y: WORLD_SPAWN.y, facing: 'down' }
+  return { x: WORLD_SPAWN.x, y: WORLD_SPAWN.y, facing: 'down', biome: 'forest' }
 }
 
 export function defaultTeamSave(): TeamSave {
@@ -150,7 +152,11 @@ function sanitizeExplore(raw: unknown): ExploreSave {
   if (typeof obj.facing !== 'string' || !FACINGS.has(obj.facing as Direction)) {
     return defaultExploreSave()
   }
-  return { x: obj.x, y: obj.y, facing: obj.facing as Direction }
+  const biome =
+    typeof obj.biome === 'string' && BIOMES.has(obj.biome as BiomeId)
+      ? (obj.biome as BiomeId)
+      : 'forest'
+  return { x: obj.x, y: obj.y, facing: obj.facing as Direction, biome }
 }
 
 function isExploreRawValid(raw: unknown): boolean {

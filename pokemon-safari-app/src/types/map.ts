@@ -2,7 +2,7 @@
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type TileId = 'ground' | 'grass' | 'obstacle'
-export type BiomeId = 'forest'
+export type BiomeId = 'forest' | 'lake' | 'mountain'
 export type Vec2 = { x: number; y: number }
 
 /** Finite authored map — retained for legacy fixtures until explore fully migrates. */

@@ -376,7 +376,7 @@ describe('useEncounterFlow', () => {
     expect(state.session?.captureBonus).toBe(educationCaptureBonus.correct)
   })
 
-  it('fail forward: a wrong answer reaches Timing with one throw and no bonus', async () => {
+  it('a wrong answer ends the encounter with no catch phase and no bonus', async () => {
     await openPokemonAppear(sequenceRng(0, 0, 0))
     vi.useFakeTimers()
     act(() => {
@@ -405,16 +405,10 @@ describe('useEncounterFlow', () => {
       )
     })
     state = useEncounterStore.getState()
-    expect(state.stage).toBe('timing')
-    expect(state.session?.lastGrade).toBeNull()
+    // No timing bar and no throw: the encounter is already over.
+    expect(state.stage).toBe('flee')
     expect(state.session?.attemptsUsed).toBe(0)
 
-    // One failed throw on a wrong answer ends the encounter.
-    act(() => {
-      state.registerThrow({ grade: 'miss', caught: false, chance: 0.1 })
-      onShakeComplete()
-    })
-    expect(useEncounterStore.getState().stage).toBe('flee')
     act(() => {
       continueFromFlee()
     })
@@ -649,14 +643,6 @@ describe('useEncounterFlow', () => {
     act(() => {
       vi.advanceTimersByTime(encounterTimingMs.incorrectFeedbackHold)
     })
-    expect(useEncounterStore.getState().stage).toBe('timing')
-
-    act(() => {
-      useEncounterStore
-        .getState()
-        .registerThrow({ grade: 'miss', caught: false, chance: 0.1 })
-      onShakeComplete()
-    })
     expect(useEncounterStore.getState().stage).toBe('flee')
 
     act(() => {
@@ -740,16 +726,8 @@ describe('useEncounterFlow', () => {
       act(() => {
         vi.advanceTimersByTime(encounterTimingMs.incorrectFeedbackHold)
       })
-      expect(useEncounterStore.getState().stage).toBe('timing')
-      expect(useEncounterStore.getState().session?.attemptsUsed).toBe(0)
-
-      act(() => {
-        useEncounterStore
-          .getState()
-          .registerThrow({ grade: 'miss', caught: false, chance: 0.1 })
-        onShakeComplete()
-      })
       expect(useEncounterStore.getState().stage).toBe('flee')
+      expect(useEncounterStore.getState().session?.attemptsUsed).toBe(0)
 
       act(() => {
         continueFromFlee()
@@ -757,7 +735,7 @@ describe('useEncounterFlow', () => {
       expect(useEncounterStore.getState().stage).toBe('recap')
     })
 
-    it('wrong education gets exactly one throw before the final break-free', async () => {
+    it('wrong education ends the encounter before any throw', async () => {
       await openPokemonAppear(sequenceRng(0, 0, 0))
       vi.useFakeTimers()
       act(() => {
@@ -770,15 +748,8 @@ describe('useEncounterFlow', () => {
         vi.advanceTimersByTime(encounterTimingMs.incorrectFeedbackHold)
       })
 
-      expect(useEncounterStore.getState().stage).toBe('timing')
-      act(() => {
-        useEncounterStore
-          .getState()
-          .registerThrow({ grade: 'miss', caught: false, chance: 0.1 })
-        onShakeComplete()
-      })
       expect(useEncounterStore.getState().stage).toBe('flee')
-      expect(useEncounterStore.getState().session?.attemptsUsed).toBe(1)
+      expect(useEncounterStore.getState().session?.attemptsUsed).toBe(0)
       expect(useEncounterStore.getState().stage).not.toBe('failBeat')
     })
 

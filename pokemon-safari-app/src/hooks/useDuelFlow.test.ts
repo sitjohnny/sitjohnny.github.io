@@ -286,7 +286,7 @@ describe('useDuelFlow rewards and exit paths', () => {
     expect(useDuelStore.getState()).toMatchObject({ stage: 'result', result: 'win' })
     expect(useProgressStore.getState().wardens).toEqual({
       defeatedIds: ['forest-warden'],
-      master: true,
+      master: false,
     })
     expect(useProgressStore.getState().quests.lurePending).toBe(true)
   })

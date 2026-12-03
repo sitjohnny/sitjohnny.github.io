@@ -70,7 +70,8 @@ Great (+15%), and Perfect (+25%) catch bands, with the +15% math boost shown.
 The band and math boosts feed main's rare catch chance; the study keeps those
 odds hidden. A throw uses a slow, alternating Poké Ball sway before the result;
 a catch lands on a stamped trail record rather than another line under the
-encounter name. A wrong answer ends the sighting before any throw. The bottom
+encounter name. A wrong answer forfeits the math boost and leaves one throw,
+per ADR 0002; a miss ends the sighting. The bottom
 Trail pass tag is the only location label; the seed stays in the URL and the
 New seed control.
 

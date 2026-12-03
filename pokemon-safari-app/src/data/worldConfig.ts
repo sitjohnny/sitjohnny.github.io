@@ -13,6 +13,9 @@ export const SPAWN_CARVE_RADIUS = 2
 export const WORLD_SPAWN: Vec2 = { x: 0, y: 0 }
 /** Evict chunks farther than this Chebyshev distance from the player chunk. */
 export const CHUNK_EVICT_DISTANCE = 3
-/** Forest trailhead clearing, reachable from spawn without a proximity gate. */
-export const FOREST_WARDEN_TILE: Vec2 = { x: 14, y: -6 }
-export const FOREST_WARDEN_CLEARING_RADIUS = 3
+/** Trailhead clearing shared by every biome, reachable without a proximity gate. */
+export const WARDEN_TILE: Vec2 = { x: 14, y: -6 }
+export const WARDEN_CLEARING_RADIUS = 3
+
+export const FOREST_WARDEN_TILE: Vec2 = WARDEN_TILE
+export const FOREST_WARDEN_CLEARING_RADIUS = WARDEN_CLEARING_RADIUS

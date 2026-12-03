@@ -15,6 +15,8 @@ type DexHeaderProps = {
   onOpenTeam?: () => void
   /** Green Trail Badge is derived from the Warden defeat record. */
   badgeEarned?: boolean
+  /** Lake and Mountain badges earned from their Wardens. */
+  trailBadges?: string[]
 }
 
 const STATUS_OPTIONS: { value: DexStatusFilter; label: string }[] = [
@@ -115,6 +117,7 @@ export function DexHeader({
   teamCount = 0,
   onOpenTeam,
   badgeEarned = false,
+  trailBadges = [],
 }: DexHeaderProps) {
   const completePct = denominator > 0 ? Math.round((caught / denominator) * 100) : 0
 
@@ -249,6 +252,25 @@ export function DexHeader({
             </button>
           </div>
         </div>
+
+        {trailBadges.map((badge) => (
+          <div
+            key={badge}
+            role="status"
+            aria-label={`${badge} earned`}
+            className="flex items-center gap-2 rounded-[4px] border-2 border-text bg-surface px-2.5 py-2 shadow-[2px_2px_0_#1a3324]"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-text bg-secondary font-[family-name:var(--font-label)] text-[13px] leading-none text-text"
+            >
+              ★
+            </span>
+            <span className="font-[family-name:var(--font-label)] text-[13px] font-medium leading-[1.3] text-text">
+              {badge}
+            </span>
+          </div>
+        ))}
 
         {caught === 0 ? (
           <p className="font-[family-name:var(--font-label)] text-[13px] leading-[1.4] text-muted">

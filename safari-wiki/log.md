@@ -276,3 +276,35 @@ Append-only history. Newest entries at the bottom.
 - Inside a versioned study, the HTML, JS, CSS, and referenced assets are committed. Loose screenshots and spare sprites stay local; an image is force-added only once the study or a doc references it, the one `-f` the policy now allows.
 - Updated the new Versioning section in `prototypes/README.md` and the Prototypes entry in `index.md`, which now labels both local-only studies as absent from a clone. This supersedes the previous entry's "the study is gitignored": Habitats and Biomes is tracked.
 - Verified: `git check-ignore` ignores Forest Trailhead, Forest Field Quests, and loose images inside the two versioned studies, while `README.md`, both study pages, and the cited shots remain commit-able; no tracked file is ignored; 69 tracked prototype files are unchanged; doc links resolve; working tree shows only the three edited files.
+
+## [2026-12-03] refinement | Wrong answers keep one throw in the Trails study
+
+- The Habitats and Biomes study ended the sighting the moment an answer was wrong: `submitAnswer` jumped to `showResult(false)` with `maxThrows: 0` and the copy "Not quite. It slips away." A wrong answer therefore got no throw at all, contradicting ADR 0002 and the app, where a wrong answer forgoes the bonus and keeps one throw (`captureThrowLimits.educationIncorrect: 1`).
+- The study now enters the catch screen with one throw on a wrong answer, shows **No math boost** and **One throw only — make it count!**, drops the `+15%` math boost from the chance, and applies main's `education.incorrectMultiplier` (0.25) instead. A miss still ends the sighting with **It got away.**
+- Updated the three places that described a wrong-answer flee: `pages/world-visuals.md`, `prototypes/README.md`, and the Prototypes entry in `index.md`.
+- The study script still parses (`node --check`); the wrong-answer round was not played through in a browser.
+
+## [2026-12-03] refinement | Forest Duel matches the prototype HUD
+
+- The duel intro showed a 16×20 green Fern walker scaled up, rotated-square hearts, and a 320×180 arena PNG under a flat green wash. It now uses the prototype's 59×77 trainer portrait, the prototype's 7×6 pixel heart (Warden red, player gold, paper when empty), and the prototype's 390×500 forest-arena.svg with its vignette.
+- The intro card scrolls its body and pins Challenge and Leave in a footer, so Leave no longer falls below the fold on a phone.
+- Asset records updated: the portrait is a Pokémon Showdown trainer sprite (fan art, non-commercial), now listed as shipped in ASSET-SOURCES.md, ATTRIBUTION.md, and credits.ts; the arena moves from PNG to SVG in all three. The 16×20 map sprite stays original art.
+- Not changed: Lake and Mountain. BiomeId is forest-only and the slice spec puts Lake, Mountain, biome UI, and post-win travel in Phase 7, so a win still cannot open a second biome.
+
+## [2026-12-03] change | Lake and Mountain trails, no catch phase on a miss, and duel art parity
+
+- `BiomeId` is now `forest | lake | mountain`. `src/data/biomes.ts` owns each trail's seed, palette wash, props, signature encounter types, Warden, and gate. `explore.biome` is saved; older saves load into the Forest.
+- The Trail Button panel carries the trail pass: Forest / Lake / Mountain rows with a **Here** stamp, a **Travel** action for opened trails, and the gate reason on a closed one. Forest is always open, Warden Fern opens Lake, and Warden Brook opens Mountain.
+- Lake and Mountain have their own Wardens, teams, badges, portraits, arena palette, and badge tint. Fern's intro, team, and copy are unchanged.
+- A wrong encounter answer now ends the encounter with no timing bar and no throw; the recap still shows the correct answer. This supersedes the one-throw half of ADR 0002 (amended today).
+- The world marker now uses the Warden portrait (`warden-fern-portrait.png`), the same trainer the duel and Trail panel show.
+- Removed the baked grey shadow from `ball-closed.png`; the throw sprite is the ball only.
+- Verified: `tsc --noEmit`, `npm run build`, `eslint .`, and 650 tests pass. At 390×844 the duel intro keeps Leave inside the viewport with no card scroll, the trail pass opens and gates travel correctly, Lake and Mountain render their own palettes and props, the marker `<img>` src equals the panel portrait, and the throw sprite shows no bottom shadow. The wrong-answer skip and the duel win/loss paths were covered by tests, not clicked through in the browser.
+
+## [2026-12-03] change | One portrait set, biome art, and a real duel field
+
+- Brook and Rook are rebuilt as 59×77 full-body pixel sprites generated on a chroma-key background, keyed, despilled, cropped, and reduced to 24 colours. Fern, Brook, and Rook now share one framing and pixel density, and all three use the same transparent treatment in the intro, Trail panel, and map marker.
+- The biome wash is gone. Lake and Mountain now ship their own recoloured 16×16 tile sets, made from the Forest art with the World Habitats study ramps: sand ground, water shallows, and dark reed-green obstacles for Lake; rock ground, snow, and dark slate obstacles for Mountain. New script-drawn `pine` and `snow-rock` props give Mountain its own silhouettes.
+- The duel field is rebuilt from the Forest Duel study: both fighters stand on the arena facing each other, the Warden's trainer stands on a ledge, each side has its own dark plate with that side's hearts and type badges, and a VS marker sits between them. Lake and Mountain get their own generated 720×1280 arena backgrounds; Forest keeps the prototype SVG. Intro portraits are unframed now, so the full sprite reads.
+- Fixed the trail counter to clamp at the threshold (Lake showed 22/20) and scaled the pips proportionally for 20- and 30-catch trails.
+- Verified: typecheck, lint, build, and the full test suite. Visually checked at phone width: Lake and Mountain worlds, the Lake duel field with Brook and Psyduck vs Squirtle, the Mountain field with Rook and Geodude, the Forest field with Fern and Bulbasaur, and the three portraits side by side.

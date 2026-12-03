@@ -4,6 +4,7 @@
  */
 
 import { grassOutcomeWeights } from '@/data/rates'
+import { BIOMES } from '@/data/biomes'
 import { biomeEncounterTables } from '@/data/encounterTables'
 import {
   pocketHabitats,
@@ -26,6 +27,8 @@ export function speciesWeightForPocket(
   habitat: string | null,
   pocket: PocketId,
   types: readonly string[] = [],
+  signatureTypes: readonly string[] = [],
+  signatureWeight = 1,
 ): number {
   const preferred = pocketHabitats[pocket]
   let weight: number
@@ -42,6 +45,9 @@ export function speciesWeightForPocket(
   if (types.some((type) => pocketTypes[pocket].includes(type))) {
     weight *= pocketTypeWeights.match
   }
+  if (types.some((type) => signatureTypes.includes(type))) {
+    weight *= signatureWeight
+  }
   return weight
 }
 
@@ -51,12 +57,20 @@ export function pickSpeciesWeighted(
   pocket: PocketId,
   habitatOf: HabitatLookup,
   typesOf: (speciesId: number) => readonly string[] = () => [],
+  signatureTypes: readonly string[] = [],
+  signatureWeight = 1,
 ): number {
   if (pool.length === 0) throw new Error('Empty encounter pool')
   try {
     const entries = pool.map((id) => ({
       id: String(id),
-      weight: speciesWeightForPocket(habitatOf(id), pocket, typesOf(id)),
+      weight: speciesWeightForPocket(
+        habitatOf(id),
+        pocket,
+        typesOf(id),
+        signatureTypes,
+        signatureWeight,
+      ),
     }))
     const picked = weightedPick(rng, entries)
     return Number(picked)
@@ -152,12 +166,15 @@ export function resolveCandidate(
   if (options.habitatOf) {
     try {
       const pocket = pocketAt(options.worldSeed ?? WORLD_SEED, event.x, event.y)
+      const biome = BIOMES[event.biome]
       speciesId = pickSpeciesWeighted(
         rng,
         pool,
         pocket,
         options.habitatOf,
         options.typesOf,
+        biome.signatureTypes,
+        biome.signatureWeight,
       )
     } catch {
       speciesId = pickSpecies(rng, event.biome, rarity)

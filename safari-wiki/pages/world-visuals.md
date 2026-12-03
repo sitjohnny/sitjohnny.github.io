@@ -1,13 +1,13 @@
 ---
 status: draft
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # World visuals
 
 ## Today
 
-One Forest biome rendered from three 16×16 tiles: ground, grass, obstacle. Terrain is pure noise; the habitat pockets that bias encounters are invisible. The result is an endless green field where every direction looks the same.
+Three biomes, each rendered from the same three 16×16 tiles (ground, grass, obstacle) recoloured with its own ramp: Forest green, Lake sand and water, Mountain rock and snow. The trailhead and props carry the rest of the read: reeds, lilies, and cattails at the lake; pines, moss rock, and snow-capped rock on the mountain. Terrain is still pure noise; the habitat pockets that bias encounters are invisible.
 
 ## Goal
 
@@ -26,8 +26,9 @@ next, bare ground is low, and trail is lowest. The same tile quietly biases the
 species type: grass favors Grass and Bug, water favors Water, snow favors
 Water and Ice, and trail favors Normal and Flying. The player never sees odds,
 step counts, or a habitat readout. A sighting opens straight into the answer
-screen. A wrong answer ends the sighting with **It got away.** before any
-throw. A correct answer grants three throws through nested Good (+5%), Great
+screen. A wrong answer forfeits the math boost and leaves one throw, per
+ADR 0002; a miss ends the sighting with **It got away.** A correct answer
+grants three throws through nested Good (+5%), Great
 (+15%), and Perfect (+25%) catch bands, with the +15% math boost shown. Each
 throw resolves through a slow, alternating Poké Ball sway. A band hit rolls
 against main's rare catch chance plus the math and band boosts; a miss always

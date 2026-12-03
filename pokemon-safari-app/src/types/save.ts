@@ -1,7 +1,7 @@
 /** Versioned save envelope — dex, explore, Chosen Team, Wardens, quests, settings. */
 
 import type { QuestionBand } from '@/game/education/questionTypes'
-import type { Direction } from '@/types/map'
+import type { BiomeId, Direction } from '@/types/map'
 
 export type DexEntry = {
   seen: boolean
@@ -17,6 +17,8 @@ export type ExploreSave = {
   x: number
   y: number
   facing: Direction
+  /** Current trail; older saves without the field load into the Forest. */
+  biome?: BiomeId
 }
 
 export type TeamSave = {

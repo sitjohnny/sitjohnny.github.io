@@ -16,7 +16,7 @@ if (NATIONAL_RARE_IDS.some((id) => legendarySet.has(id))) {
   throw new Error('national rare overlaps legendary')
 }
 
-function forestCommonIds(): number[] {
+function commonSpeciesIds(): number[] {
   const out: number[] = []
   for (let id = 1; id <= NATIONAL_DEX_COUNT; id++) {
     if (legendarySet.has(id) || rareNationalSet.has(id)) continue
@@ -25,8 +25,15 @@ function forestCommonIds(): number[] {
   return out
 }
 
+const COMMON_IDS = commonSpeciesIds()
+const RARE_IDS: readonly number[] = [
+  ...NATIONAL_RARE_IDS,
+  ...MEGA_CATALOG.map((entry) => entry.id),
+]
+
 /**
- * Forest pools for MAP-03. Lake and Mountain pools are Phase 7 and are added here, not in code.
+ * Every biome draws from the same national roster; biome identity comes from
+ * `BIOMES[biome].signatureTypes`, which weights native species in the resolver.
  * National ids are 1..649, with Megas and Primals appended at synthetic ids 650+.
  */
 export const biomeEncounterTables: Record<
@@ -34,8 +41,18 @@ export const biomeEncounterTables: Record<
   Record<RarityBand, readonly number[]>
 > = {
   forest: {
-    common: forestCommonIds(),
-    rare: [...NATIONAL_RARE_IDS, ...MEGA_CATALOG.map((e) => e.id)] as const,
+    common: COMMON_IDS,
+    rare: RARE_IDS,
+    legendary: LEGENDARY_IDS,
+  },
+  lake: {
+    common: COMMON_IDS,
+    rare: RARE_IDS,
+    legendary: LEGENDARY_IDS,
+  },
+  mountain: {
+    common: COMMON_IDS,
+    rare: RARE_IDS,
     legendary: LEGENDARY_IDS,
   },
 }

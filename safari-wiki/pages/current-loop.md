@@ -1,6 +1,6 @@
 ---
 status: settled
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Current loop
@@ -13,15 +13,15 @@ Explore an infinite procedural Forest on a tile grid. Every grass step rolls an 
 
 ## Encounter stages
 
-`appear → question → feedback → timing → shake → (result | failBeat → timing) → (result | flee) → recap?`
+`appear → question → feedback → (timing → shake → (result | failBeat → timing) → result) | flee → recap`
 
 - **Appear**: artwork, rarity, shiny roll.
 - **Question**: one adaptive Education Question.
-- **Feedback**: correct/incorrect copy. Correct grants +15% catch chance and three throws; incorrect currently flees after the hold.
+- **Feedback**: correct/incorrect copy. Correct grants +15% catch chance and three throws; incorrect ends the encounter with no catch phase (2026-12-03).
 - **Timing**: a moving marker over a sweet spot; the grade modifies catch chance.
 - **Shake**: three shake beats; caught or break-free.
 - **Catch chance**: rarity base + education bonus + timing grade + ball/berry modifiers, clamped to 0–1. The player never sees the full percentage.
-- **Result / flee / recap**: a catch records the dex entry; a wrong answer routes to recap.
+- **Result / flee / recap**: a catch records the dex entry; a wrong answer flees straight to the recap with the correct answer.
 
 ## Education
 
@@ -40,15 +40,16 @@ Explore an infinite procedural Forest on a tile grid. Every grass step rolls an 
 
 ## World
 
-- One biome: Forest.
+- Three biomes: Forest, Lake, and Mountain, each its own seeded infinite world with its own recoloured tile set (Forest green, Lake sand/water, Mountain rock/snow), props, and signature encounter types.
 - Habitat pockets bias species weights within a rarity band; every pool stays non-empty.
-- No inventory, currency, team, trainer, or battle.
+- The Trail Button panel carries the trail pass: Forest is always open, the Forest Warden opens Lake, the Lake Warden opens Mountain.
+- Warden duels gate the trails; no inventory, currency, or shop.
 
 ## Dormant progression
 
 Data files exist without consumers:
 
-- `src/data/unlocks.ts` — Lake at 10 catches, Mountain at 30.
+- `src/data/unlocks.ts` — Lake at 10 catches, Mountain at 30 (Warden defeats are the real gate).
 - `src/data/dailyRewards.ts` — ball/berry amounts.
 - `src/data/captureModifiers.ts` — great ball and berry modifiers; the flow hardcodes a poke ball and no berry.
 

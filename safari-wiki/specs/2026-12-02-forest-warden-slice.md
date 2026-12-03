@@ -7,6 +7,8 @@
 
 > **Approved amendments (2026-12-02):** Fern's team fights in sequence (Bulbasaur 1 heart → Ivysaur 2 → Venusaur 3); the player has 3 shared hearts and no round limit. The Chosen Team can use any caught Pokémon, unique, max 3. The prototype's intro trail pass, Reset trail, and single `cleared` localStorage flag are demo-only; production keeps the Dex badge row and derives Lake from `wardens.defeatedIds`. The authored question bank is 120 total: 30 per subject per band (30 Sprout + 30 Explorer for Science and World), 60 per band. The execution breakdown is the 12-ticket sequence in §11.
 >
+> **Biome amendment (2026-12-03):** The owner asked for the Lake and Mountain biomes to ship now, ahead of Phase 7. `BiomeId` is `forest | lake | mountain`; each trail owns its world seed, its own recoloured terrain tiles, props, encounter signature types, Warden, and trail pass entry. The Forest Warden opens Lake and the Lake Warden opens Mountain. A wrong encounter answer now ends the encounter with no catch phase, which supersedes the "one throw" rule in §3.2 and §6.3.
+>
 > **Trail Button decision (2026-12-02):** The Forest discovery treatment is the compact top-right Trail Button. It shows ten sightings as a progress button; tapping toggles a non-modal Warden panel. At 10 it turns gold, gains a `!`, and plays a one-shot bloom plus a decaying bell-like sign swing. The panel and Fern appear only when the ready button is tapped; tapping again dismisses both. The Trail Sign treatment is dropped.
 
 ## 1. Goal
@@ -58,9 +60,8 @@ Ship the smallest playable slice that proves the progression spine:
 `appear → question → feedback → timing → shake → result | failBeat → timing → result | flee → recap?`
 
 - **Correct**: `+15%` catch bonus, three throws.
-- **Wrong**: no bonus, one throw, catch chance multiplied by `captureModifiers.education.incorrectMultiplier` (proposed `0.25`). The encounter continues; it does not flee before the throw.
-- A failed final throw routes to flee, then the recap with the correct answer and explanation.
-- A catch on the single wrong-answer throw routes to result, then the recap because the education answer was wrong.
+- **Wrong**: the encounter ends. No timing bar, no throw. It routes to flee, then the recap with the correct answer and explanation.
+- A failed final throw after a correct answer routes to flee, then the result.
 
 ### 3.3 Warden duel
 
@@ -691,11 +692,10 @@ Win when all three Warden Pokémon are down; lose when the player's three shared
 
 ### 6.3 Encounter fail-forward
 
-`question → feedback → timing (1 throw, no bonus) → shake → result or flee → recap`.
+`question → feedback → flee → recap` (wrong) or `question → feedback → timing (3 throws) → shake → result or failBeat → timing` (correct).
 
-- Delete the `doFleeAfterWrong` branch.
-- Keep `captureThrowLimits.educationIncorrect = 1`.
-- Timing copy shows `One throw only — make it count!` when `maxThrows === 1`.
+- A wrong answer never reaches timing; `captureThrowLimits` holds only the three correct-answer throws.
+- The recap still shows the correct answer and explanation.
 
 ## 7. UI
 

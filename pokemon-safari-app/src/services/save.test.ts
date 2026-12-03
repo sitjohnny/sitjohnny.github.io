@@ -43,7 +43,7 @@ const SAMPLE_DEX: DexData = {
   },
 }
 
-const SAMPLE_EXPLORE: ExploreSave = { x: 3, y: -2, facing: 'left' }
+const SAMPLE_EXPLORE: ExploreSave = { x: 3, y: -2, facing: 'left', biome: 'forest' }
 
 function sampleSave(): LoadedSave {
   return {
@@ -216,8 +216,8 @@ describe('save service v3', () => {
     )
     const result = loadSaveWithMeta()
     expect(result.data.wardens).toEqual({
-      defeatedIds: ['forest-warden'],
-      master: true,
+      defeatedIds: ['forest-warden', 'lake-warden'],
+      master: false,
     })
     expect(result.recovered).toBe(true)
   })
@@ -393,6 +393,7 @@ describe('save service v3', () => {
       x: WORLD_SPAWN.x,
       y: WORLD_SPAWN.y,
       facing: 'down',
+      biome: 'forest',
     })
   })
 })

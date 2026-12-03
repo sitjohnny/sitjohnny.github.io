@@ -544,29 +544,22 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     await user.type(screen.getByLabelText('Your answer'), String(expected + 1))
     await user.click(screen.getByRole('button', { name: 'Submit Answer' }))
 
-    // Fail forward: the wrong answer still reaches the one-throw timing bar.
-    const capture = await screen.findByRole(
-      'button',
-      { name: 'Capture' },
-      {
-        timeout:
-          Math.max(
-            encounterTimingMs.feedbackHold,
-            encounterTimingMs.incorrectFeedbackHold,
-          ) + 1000,
-      },
-    )
-    expect(screen.getByText('One throw only — make it count!')).toBeInTheDocument()
-    expect(screen.queryByText(/Math boost:/)).toBeNull()
-    await user.click(capture)
-
+    // A wrong answer skips the catch phase and ends the encounter.
     expect(
       await screen.findByRole(
         'heading',
         { name: 'It got away!' },
-        { timeout: 10_000 },
+        {
+          timeout:
+            Math.max(
+              encounterTimingMs.feedbackHold,
+              encounterTimingMs.incorrectFeedbackHold,
+            ) + 1000,
+        },
       ),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Capture' })).toBeNull()
+    expect(screen.queryByText(/Math boost:/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
     // The recap continues the result sheet: same heading, the fact stamped beneath.
@@ -700,30 +693,23 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
       await user.type(screen.getByLabelText('Your answer'), String(expected + 1))
       await user.click(screen.getByRole('button', { name: 'Submit Answer' }))
 
-      const capture = await screen.findByRole(
-        'button',
-        { name: 'Capture' },
-        {
-          timeout:
-            Math.max(
-              encounterTimingMs.feedbackHold,
-              encounterTimingMs.incorrectFeedbackHold,
-              encounterTimingMs.reducedFeedbackHold,
-              encounterTimingMs.reducedIncorrectFeedbackHold,
-            ) + 1000,
-        },
-      )
-      expect(screen.getByText('One throw only — make it count!')).toBeInTheDocument()
-      expect(screen.queryByText(/Math boost:/)).toBeNull()
-      await user.click(capture)
-
       expect(
         await screen.findByRole(
           'heading',
           { name: 'It got away!' },
-          { timeout: 10_000 },
+          {
+            timeout:
+              Math.max(
+                encounterTimingMs.feedbackHold,
+                encounterTimingMs.incorrectFeedbackHold,
+                encounterTimingMs.reducedFeedbackHold,
+                encounterTimingMs.reducedIncorrectFeedbackHold,
+              ) + 1000,
+          },
         ),
       ).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Capture' })).toBeNull()
+      expect(screen.queryByText(/Math boost:/)).toBeNull()
       await user.click(screen.getByRole('button', { name: 'Continue' }))
 
       expect(

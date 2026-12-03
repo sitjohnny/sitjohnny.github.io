@@ -12,6 +12,8 @@ export type DecorId =
   | 'mushroom-brown'
   | 'fern'
   | 'moss-rock'
+  | 'snow-rock'
+  | 'pine'
   | 'sign'
   | 'ranger-post'
 

@@ -19,10 +19,9 @@ export const educationCaptureBonus = {
   incorrectMultiplier: 0.25,
 } as const
 
-/** Max capture throws this encounter — wrong education answers get one shot. */
+/** Max capture throws after a correct answer; a wrong answer ends the encounter. */
 export const captureThrowLimits = {
   educationCorrect: 3,
-  educationIncorrect: 1,
 } as const
 
 /** 04-UI-SPEC Motion + Discretionary Defaults D7/D8 encounter overlay timings (ms). */

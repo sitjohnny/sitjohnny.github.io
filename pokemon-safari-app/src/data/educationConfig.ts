@@ -110,10 +110,7 @@ export const masteryThreshold = {
  */
 export const feedbackCopy = {
   correct: ['That’s right!', 'You got it right!', 'Correct — great job!'],
-  incorrect: [
-    'Not quite — you still get one throw!',
-    'Close! One throw left — make it count!',
-  ],
+  incorrect: ['Not quite — it slipped away!', 'So close! It got away this time.'],
   correctSuffix: '+{boost}% catch boost',
 } as const
 
@@ -131,9 +128,6 @@ export const subjectCopy = {
   },
   creditsHeading: 'Credits',
 } as const
-
-/** Timing copy when a wrong answer leaves exactly one throw. */
-export const oneThrowCopy = 'One throw only — make it count!' as const
 
 export const recapCopy = {
   closing: 'You’ll see this one again soon.',

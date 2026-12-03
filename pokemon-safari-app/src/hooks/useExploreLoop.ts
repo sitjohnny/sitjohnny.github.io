@@ -17,7 +17,6 @@ import { useEncounterStore } from '@/store/encounterStore'
 import { useDuelStore } from '@/store/duelStore'
 import { useExploreStore } from '@/store/exploreStore'
 import { useProgressStore } from '@/store/progressStore'
-import { WORLD_SEED } from '@/data/worldConfig'
 import { pocketAt } from '@/game/world/pocket'
 import type { Direction, PlayerState, Vec2 } from '@/types/map'
 
@@ -216,7 +215,7 @@ export function useExploreLoop({
           if (moved) {
             const landed = world.tileAt(result.next.x, result.next.y)
             if (landed === 'grass') {
-              const pocket = pocketAt(WORLD_SEED, result.next.x, result.next.y)
+              const pocket = pocketAt(world.seed, result.next.x, result.next.y)
               const progressKey = `${result.next.x},${result.next.y}:${pocket}`
               if (progressKey !== lastProgressTile) {
                 lastProgressTile = progressKey

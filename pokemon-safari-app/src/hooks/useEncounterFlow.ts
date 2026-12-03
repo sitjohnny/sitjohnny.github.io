@@ -194,9 +194,24 @@ function doSubmitAnswer(rng: Rng, raw: string): void {
       : encounterTimingMs.incorrectFeedbackHold
   feedbackTimerRef.current = setTimeout(() => {
     feedbackTimerRef.current = null
-    if (useEncounterStore.getState().stage !== 'feedback') return
-    // Fail forward: both outcomes reach Timing; the throw limit is one on a miss.
-    useEncounterStore.getState().startTiming()
+    const current = useEncounterStore.getState()
+    if (current.stage !== 'feedback') return
+    if (!result.ok) {
+      // A missed question ends the encounter: no timing bar and no throw.
+      const session = current.session
+      if (session) {
+        track('flee', {
+          species_id: session.speciesId,
+          rarity: session.rarity,
+          shiny: session.shiny,
+          attempts_used: session.attemptsUsed,
+          reason: 'wrong_answer',
+        })
+      }
+      current.toFlee()
+      return
+    }
+    current.startTiming()
   }, hold)
 }
 
@@ -293,10 +308,8 @@ export function onShakeComplete(): void {
     useEncounterStore.getState().toResult()
     return
   }
-  const maxThrows =
-    session.education?.correct === true
-      ? captureThrowLimits.educationCorrect
-      : captureThrowLimits.educationIncorrect
+  // Wrong answers never reach a throw, so every shake belongs to a correct one.
+  const maxThrows = captureThrowLimits.educationCorrect
   // Clamp so NaN/out-of-range never skips flee (threat T-05-04).
   const attemptsUsed = Math.min(maxThrows, Math.max(0, session.attemptsUsed | 0))
   if (attemptsUsed >= maxThrows) {
