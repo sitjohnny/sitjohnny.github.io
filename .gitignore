@@ -11,20 +11,10 @@ node_modules/
 .claude/
 .scratch/
 
-# Design studies: throwaway, so they stay on the machine that made them. A
-# study is versioned only when a tracked wiki page, spec, or ADR cites it as a
-# reference source; that folder gets a ! line below. Do not use `git add -f`
-# for a new study — add the folder here instead. See
-# safari-wiki/prototypes/README.md.
-safari-wiki/prototypes/*
-!safari-wiki/prototypes/README.md
-!safari-wiki/prototypes/forest-duel/
-!safari-wiki/prototypes/world-habitats/
-
-# Loose images inside a versioned study are scratch: screenshot sweeps and
-# spare sprites. Commit one with `git add -f` only once a study or doc
-# references it.
-safari-wiki/prototypes/*/*.png
-safari-wiki/prototypes/*/assets/*.png
+# Design studies: throwaway, so they stay on the machine that made them and out
+# of the repo. Serve them locally with a static file server; the pages, specs,
+# and ADRs describe what a study settled. Do not use `git add -f` for a study.
+# See safari-wiki/prototypes/README.md on this machine.
+safari-wiki/prototypes/
 
 .tmp-shots

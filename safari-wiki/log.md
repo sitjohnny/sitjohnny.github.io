@@ -405,3 +405,8 @@ Append-only history. Newest entries at the bottom.
 
 - The reed clump read as an odd green tuft on both trails, so it is out of the Forest's wetland pool and out of the Lake's fixed prop set and shore set. The Lake shore now grows only pale flowers, which still soften the water's tile-step edge.
 - The Mountain pines were the same summer-green sprite as a Forest tree. `pine.png` is the same FireRed/LeafGreen pine recoloured through a snow ramp (white and ice highlights, cold greens, trunk untouched), so the trail reads as snow-covered rather than green with grey rocks around it.
+
+## [2026-12-03] decision | The prototypes folder leaves the repo
+
+- Nothing under `safari-wiki/prototypes/` is tracked any more. `.gitignore` ignores the whole folder instead of naming the studies a page cites, and the 69 committed files are removed from the index while staying on this machine.
+- The studies are still the evidence behind the specs — `2026-12-02-trails-prototype-mobile-hud.md` cites the Habitats and Biomes code and screenshots — so those links now resolve only where the folder exists. The index entry and the folder's README keep the convention: a study is throwaway, and whatever settles is written up in `pages/`, `specs/`, or `adr/`.
