@@ -31,7 +31,6 @@ import { useDexStore } from '@/store/dexStore'
 import { useEncounterStore } from '@/store/encounterStore'
 import { useExploreStore } from '@/store/exploreStore'
 import { useProgressStore } from '@/store/progressStore'
-import type { EducationQuestion } from '@/game/education/questionTypes'
 import type { EncounterEducationOutcome } from '@/types/encounter'
 import { getDefaultRng, type Rng } from '@/utils/rng'
 
@@ -87,13 +86,6 @@ function buildFeedbackMessage(ok: boolean, rng: Rng): string {
   return line
 }
 
-/** Bank subjects join the recency window; math and spelling do not. */
-function rememberBankQuestion(question: EducationQuestion): void {
-  if (question.category === 'science' || question.category === 'world') {
-    rememberBankFactKey(question.factKey)
-  }
-}
-
 function doAdvanceFromAppear(rng: Rng): void {
   const state = useEncounterStore.getState()
   if (state.stage !== 'appear') return
@@ -115,7 +107,7 @@ function doAdvanceFromAppear(rng: Rng): void {
       recentBankFactKeys: loadRecentBankFactKeys(),
     },
   )
-  rememberBankQuestion(question)
+  rememberBankFactKey(question.factKey)
   useEncounterStore.getState().askQuestion(question)
 }
 
@@ -151,7 +143,7 @@ function doReplaceSpellingWithMath(rng: Rng): void {
           },
         )
       : question
-  rememberBankQuestion(next)
+  rememberBankFactKey(next.factKey)
   useEncounterStore.getState().askQuestion(next)
 }
 

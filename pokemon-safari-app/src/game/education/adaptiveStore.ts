@@ -143,9 +143,13 @@ export function persistAdaptiveStats(stats: AdaptiveStats): 'ok' | 'quota' {
 
 /**
  * Moves a bank question to the front of the recency window, evicting the
- * oldest key once the window is full. Facts are preserved untouched.
+ * oldest key once the window is full. Facts are preserved untouched. Keys from
+ * the other subjects (math, spelling) are ignored, matching the read path.
  */
 export function rememberBankFactKey(factKey: string): 'ok' | 'quota' {
+  if (!factKey.startsWith('bank:')) {
+    return 'ok'
+  }
   const envelope = readEnvelope()
   const previous = envelope?.recentBankKeys ?? []
   const next = [...previous.filter((key) => key !== factKey), factKey].slice(

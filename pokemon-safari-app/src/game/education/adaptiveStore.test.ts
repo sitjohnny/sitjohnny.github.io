@@ -136,6 +136,9 @@ describe('adaptiveStore (DATA-04, D-16)', () => {
     const moved = loadRecentBankFactKeys()
     expect(moved[moved.length - 1]).toBe('bank:q-10')
     expect(moved.filter((key) => key === 'bank:q-10')).toHaveLength(1)
+
+    rememberBankFactKey('7x8')
+    expect(loadRecentBankFactKeys()).not.toContain('7x8')
     assertNeighborKeysUntouched()
   })
 

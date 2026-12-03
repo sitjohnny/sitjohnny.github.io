@@ -56,9 +56,9 @@ function factKeyOf(question: BankQuestion): string {
  * the recent window so a session rarely meets the same prompt twice.
  *
  * The pools narrow in order: the band with the immediate repeat and the recent
- * window excluded, the band with only the immediate repeat excluded, the same
- * two across the subject's bands, then the untouched band. A window that covers
- * a whole band therefore still returns a question. Throws on an empty bank.
+ * window excluded, the band with only the immediate repeat excluded, then the
+ * same two across the subject's bands. A window that covers a whole band
+ * therefore still returns a band question. Throws on an empty bank.
  */
 export function selectBankQuestion(
   rng: Rng,
@@ -76,16 +76,16 @@ export function selectBankQuestion(
   const primary = inBand.length > 0 ? inBand : subjectQuestions
   const recent = new Set(recentFactKeys)
   const notImmediate = (question: BankQuestion) => factKeyOf(question) !== excludeFactKey
-  const notRecent = (question: BankQuestion) => !recent.has(factKeyOf(question))
+  const fresh = (question: BankQuestion) =>
+    notImmediate(question) && !recent.has(factKeyOf(question))
 
   const pools: readonly (readonly BankQuestion[])[] = [
-    primary.filter((question) => notImmediate(question) && notRecent(question)),
+    primary.filter(fresh),
     primary.filter(notImmediate),
-    subjectQuestions.filter((question) => notImmediate(question) && notRecent(question)),
+    subjectQuestions.filter(fresh),
     subjectQuestions.filter(notImmediate),
-    primary,
-    subjectQuestions,
   ]
-  const pool = pools.find((candidate) => candidate.length > 0) ?? subjectQuestions
+  // `primary` is never empty, so one of the four pools always has a question.
+  const pool = pools.find((candidate) => candidate.length > 0) ?? primary
   return toEducationQuestion(pickUniform(rng, pool))
 }
