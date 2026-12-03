@@ -15,6 +15,9 @@ type DexHeaderTestProps = {
   onStatusChange: (status: DexStatusFilter) => void
   onModeChange: (mode: DexModeFilter) => void
   onOpenTypePicker: () => void
+  teamCount?: number
+  onOpenTeam?: () => void
+  badgeEarned?: boolean
 }
 
 const TestDexHeader = DexHeader as unknown as ComponentType<DexHeaderTestProps>
@@ -24,7 +27,9 @@ afterEach(() => {
 })
 
 function renderHeader(
-  overrides: Partial<Pick<DexHeaderTestProps, 'seen' | 'caught' | 'denominator' | 'filter'>> = {},
+  overrides: Partial<
+    Pick<DexHeaderTestProps, 'seen' | 'caught' | 'denominator' | 'filter'>
+  > = {},
 ) {
   const onModeChange = vi.fn()
   const filter: DexFilterState = overrides.filter ?? {
@@ -79,6 +84,51 @@ describe('DexHeader mode filters', () => {
     await user.click(within(group).getByRole('button', { name: 'Mega' }))
 
     expect(onModeChange).toHaveBeenCalledWith('mega')
+  })
+})
+
+describe('DexHeader team and badge', () => {
+  it('renders the Chosen Team count and opens the team sheet', async () => {
+    const user = userEvent.setup()
+    const onOpenTeam = vi.fn()
+    render(
+      <TestDexHeader
+        seen={0}
+        caught={0}
+        denominator={TOTAL_ROSTER_COUNT}
+        filter={{ status: 'all', type: null, mode: 'all' }}
+        onStatusChange={() => {}}
+        onModeChange={() => {}}
+        onOpenTypePicker={() => {}}
+        teamCount={2}
+        onOpenTeam={onOpenTeam}
+      />,
+    )
+
+    const button = screen.getByRole('button', { name: 'Team 2/3' })
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    await user.click(button)
+    expect(onOpenTeam).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides the Green Trail Badge until the Warden is defeated', () => {
+    const props = {
+      seen: 0,
+      caught: 0,
+      denominator: TOTAL_ROSTER_COUNT,
+      filter: { status: 'all' as const, type: null, mode: 'all' as const },
+      onStatusChange: () => {},
+      onModeChange: () => {},
+      onOpenTypePicker: () => {},
+    }
+    const { rerender } = render(<TestDexHeader {...props} badgeEarned={false} />)
+    expect(screen.queryByText('Green Trail Badge')).not.toBeInTheDocument()
+
+    rerender(<TestDexHeader {...props} badgeEarned />)
+    expect(screen.getByText('Green Trail Badge')).toBeInTheDocument()
+    expect(
+      screen.getByRole('status', { name: 'Green Trail Badge earned' }),
+    ).toBeInTheDocument()
   })
 })
 

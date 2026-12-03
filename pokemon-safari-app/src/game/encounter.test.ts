@@ -155,6 +155,53 @@ describe('habitat weights', () => {
       expect(pool).toContain(id)
     }
   })
+
+  it('layers 3× type affinity on the 5× habitat weight', () => {
+    expect(speciesWeightForPocket('waters-edge', 'wetland')).toBe(5)
+    expect(speciesWeightForPocket('forest', 'wetland')).toBe(1)
+    expect(speciesWeightForPocket('forest', 'wetland', ['water'])).toBe(3)
+    expect(speciesWeightForPocket('waters-edge', 'wetland', ['water'])).toBe(15)
+    expect(speciesWeightForPocket(null, 'meadow', ['bug'])).toBe(6)
+    expect(speciesWeightForPocket(null, 'meadow', ['fire'])).toBe(2)
+  })
+
+  it('pickSpeciesWeighted uses typesOf to skew matching types', () => {
+    const waterId = 60
+    const forestId = 1
+    const pool = [forestId, waterId]
+    const habitatOf = () => 'forest'
+    const typesOf = (id: number) => (id === waterId ? ['water'] : ['normal'])
+    let waterPicks = 0
+    for (let seed = 0; seed < 500; seed++) {
+      const id = pickSpeciesWeighted(
+        createRng(seed),
+        pool,
+        'wetland',
+        habitatOf,
+        typesOf,
+      )
+      if (id === waterId) waterPicks++
+    }
+    expect(waterPicks).toBeGreaterThan(500 * 0.6)
+  })
+
+  it('falls back to an equal-weight pick when lookup data throws', () => {
+    const pool = [3, 7, 11]
+    const habitatOf = () => {
+      throw new Error('broken lookup')
+    }
+    for (let seed = 0; seed < 100; seed++) {
+      expect(pool).toContain(
+        pickSpeciesWeighted(createRng(seed), pool, 'wetland', habitatOf),
+      )
+    }
+  })
+
+  it('keeps every rarity pool non-empty', () => {
+    for (const rarity of ['common', 'rare', 'legendary'] as const) {
+      expect(biomeEncounterTables.forest[rarity].length).toBeGreaterThan(0)
+    }
+  })
 })
 
 function findCoordsForPocket(

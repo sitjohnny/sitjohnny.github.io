@@ -5,7 +5,7 @@ type PokemonSpriteProps = {
   pokemon: PokemonDto
   shiny?: boolean
   variant?: 'pixel' | 'artwork'
-  size?: 64 | 96 | 128
+  size?: 42 | 56 | 64 | 96 | 128
   alt: string
   /** Uncaught dex tiles pass true → `.sprite-silhouette` on the img (D-02 / D-07). */
   silhouette?: boolean

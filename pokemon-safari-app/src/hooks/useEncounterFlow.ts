@@ -28,6 +28,7 @@ import { getPokemon } from '@/services/pokeapi/cache'
 import { useDexStore } from '@/store/dexStore'
 import { useEncounterStore } from '@/store/encounterStore'
 import { useExploreStore } from '@/store/exploreStore'
+import { useProgressStore } from '@/store/progressStore'
 import type { EncounterEducationOutcome } from '@/types/encounter'
 import { getDefaultRng, type Rng } from '@/utils/rng'
 
@@ -90,12 +91,18 @@ function doAdvanceFromAppear(rng: Rng): void {
   if (!session) return
   // Spelling quizzes are disabled product-wide (image bank inconsistency).
   const mathSettings = loadMathEducationSettings()
+  const settings = useProgressStore.getState().settings
   const question = nextEducationQuestion(
     rng,
     loadAdaptiveStats(),
     session.rarity,
     state.lastFactKey,
-    { spellingEnabled: false, mathSettings },
+    {
+      spellingEnabled: false,
+      mathSettings,
+      subjects: settings.subjects,
+      questionLevel: settings.questionLevel,
+    },
   )
   useEncounterStore.getState().askQuestion(question)
 }
@@ -107,6 +114,7 @@ function doReplaceSpellingWithMath(rng: Rng): void {
   if (state.feedback !== null) return
   const session = state.session
   if (!session) return
+  const settings = useProgressStore.getState().settings
   const question = mathEducationProvider.nextQuestion(
     rng,
     loadAdaptiveStats(),
@@ -114,7 +122,23 @@ function doReplaceSpellingWithMath(rng: Rng): void {
     state.lastFactKey,
     loadMathEducationSettings(),
   )
-  useEncounterStore.getState().askQuestion(question)
+  // A spelling fallback still honours the player's subject mix when available.
+  const next =
+    settings.subjects.science || settings.subjects.world
+      ? nextEducationQuestion(
+          rng,
+          loadAdaptiveStats(),
+          session.rarity,
+          state.lastFactKey,
+          {
+            spellingEnabled: false,
+            mathSettings: loadMathEducationSettings(),
+            subjects: settings.subjects,
+            questionLevel: settings.questionLevel,
+          },
+        )
+      : question
+  useEncounterStore.getState().askQuestion(next)
 }
 
 function doSubmitAnswer(rng: Rng, raw: string): void {
@@ -129,6 +153,10 @@ function doSubmitAnswer(rng: Rng, raw: string): void {
 
   const captureBonus = captureBonusFor(result)
   const message = buildFeedbackMessage(result.ok, rng)
+  const subject =
+    question.category === 'science' || question.category === 'world'
+      ? question.category
+      : 'math'
   track('question_answered', {
     subject: question.category,
     level: mathLevelOfFactKey(question.factKey),
@@ -147,10 +175,14 @@ function doSubmitAnswer(rng: Rng, raw: string): void {
           pexelsUrl: question.pexelsUrl,
         }
       : {}),
+    ...(question.category === 'science' || question.category === 'world'
+      ? { explanation: question.explanation }
+      : {}),
   }
 
   useEncounterStore.getState().applyAnswer({ outcome, captureBonus, message })
   persistAdaptiveStats(recordAttempt(loadAdaptiveStats(), question.factKey, result.ok))
+  useProgressStore.getState().progressAnswer(subject, result.ok)
 
   clearFeedbackTimer()
   const hold = result.ok
@@ -163,32 +195,14 @@ function doSubmitAnswer(rng: Rng, raw: string): void {
   feedbackTimerRef.current = setTimeout(() => {
     feedbackTimerRef.current = null
     if (useEncounterStore.getState().stage !== 'feedback') return
-    if (result.ok) {
-      useEncounterStore.getState().startTiming()
-      return
-    }
-    doFleeAfterWrong()
+    // Fail forward: both outcomes reach Timing; the throw limit is one on a miss.
+    useEncounterStore.getState().startTiming()
   }, hold)
 }
 
 function clampPosition(position: number): number {
   if (!Number.isFinite(position)) return 0
   return Math.min(1, Math.max(0, position))
-}
-
-/** Wrong education skips timing and catch theater — go straight to flee. */
-function doFleeAfterWrong(): void {
-  const state = useEncounterStore.getState()
-  if (state.stage !== 'feedback') return
-  const session = state.session
-  if (!session || session.education?.correct !== false) return
-  track('flee', {
-    species_id: session.speciesId,
-    rarity: session.rarity,
-    shiny: session.shiny,
-    reason: 'incorrect_answer',
-  })
-  useEncounterStore.getState().toFlee()
 }
 
 function doCapture(rng: Rng, position: number): void {
@@ -201,7 +215,9 @@ function doCapture(rng: Rng, position: number): void {
   const chance = computeCatchChance({
     rarity: session.rarity,
     educationBonus: session.captureBonus,
-    educationCorrect: session.education?.correct === true,
+    // No question at all is not a wrong answer; keep the fallback unpenalised.
+    educationCorrect:
+      session.education === null || session.education.correct === true,
     grade,
     ball: 'poke',
     berry: false,
@@ -273,6 +289,7 @@ export function onShakeComplete(): void {
       speciesId: session.speciesId,
       shiny: session.shiny === true,
     })
+    useProgressStore.getState().progressCatch(session.speciesId)
     useEncounterStore.getState().toResult()
     return
   }
@@ -351,14 +368,23 @@ export function useEncounterFlow(options: EncounterFlowOptions = {}): EncounterF
     }
 
     const suppressPokemon = useExploreStore.getState().pokemonImmunitySteps > 0
+    const lurePending = useProgressStore.getState().quests.lurePending
     const resolution = resolveCandidate(rng, candidate, {
       suppressPokemon,
+      forcedRarity: lurePending && !suppressPokemon ? 'rare' : undefined,
       worldSeed: WORLD_SEED,
       habitatOf: (id) => {
         try {
           return getPokemon(id).habitat
         } catch {
           return null
+        }
+      },
+      typesOf: (id) => {
+        try {
+          return getPokemon(id).types
+        } catch {
+          return []
         }
       },
     })
@@ -377,6 +403,9 @@ export function useEncounterFlow(options: EncounterFlowOptions = {}): EncounterF
         captureBonus: 0,
         shiny,
       })
+      if (lurePending && !suppressPokemon) {
+        useProgressStore.getState().consumeLure()
+      }
       track('encounter_started', {
         species_id: resolution.speciesId,
         rarity: resolution.rarity,

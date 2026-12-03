@@ -1,4 +1,6 @@
 import {
+  FOREST_WARDEN_CLEARING_RADIUS,
+  FOREST_WARDEN_TILE,
   GRASS_THRESHOLD,
   NOISE_SCALE,
   OBSTACLE_THRESHOLD,
@@ -12,6 +14,14 @@ export function tileIdAt(seed: number, x: number, y: number): TileId {
   const carveX = Math.abs(x - WORLD_SPAWN.x)
   const carveY = Math.abs(y - WORLD_SPAWN.y)
   if (Math.max(carveX, carveY) <= SPAWN_CARVE_RADIUS) {
+    return 'ground'
+  }
+
+  const clearingX = Math.abs(x - FOREST_WARDEN_TILE.x)
+  const clearingY = Math.abs(y - FOREST_WARDEN_TILE.y)
+  if (
+    Math.max(clearingX, clearingY) <= FOREST_WARDEN_CLEARING_RADIUS
+  ) {
     return 'ground'
   }
 

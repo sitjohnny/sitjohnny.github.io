@@ -90,7 +90,7 @@ describe('useExploreStore persistence', () => {
         pendingEncounters?: unknown
       }
     }
-    expect(envelope.version).toBe(2)
+    expect(envelope.version).toBe(3)
     expect(envelope.data.explore).toEqual({ x: 2, y: -1, facing: 'right' })
     expect(envelope.data).not.toHaveProperty('pendingEncounters')
   })

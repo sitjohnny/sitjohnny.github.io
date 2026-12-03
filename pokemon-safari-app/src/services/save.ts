@@ -5,23 +5,81 @@
  * or edu-stats keys, and never a blanket wipe of all origin storage.
  */
 
+import { MEGA_CATALOG_BY_ID } from '@/data/megaCatalog'
+import { QUEST_TEMPLATES } from '@/data/questTemplates'
+import { WARDENS } from '@/data/wardens'
 import { WORLD_SPAWN } from '@/data/worldConfig'
+import { createQuestBoardFromSeed } from '@/game/quests'
 import { SAVE_KEY } from '@/services/pokeapi/keys'
+import { NATIONAL_DEX_COUNT } from '@/services/pokeapi/keys'
+import type { QuestionBand } from '@/game/education/questionTypes'
 import type { Direction } from '@/types/map'
 import type {
   DexData,
   DexEntry,
+  EducationSettingsSave,
   ExploreSave,
   LoadedSave,
-  SaveEnvelopeV2,
+  QuestProgress,
+  QuestsSave,
+  SaveEnvelopeV3,
+  TeamSave,
+  WardensSave,
 } from '@/types/save'
 
-export const SAVE_SCHEMA_VERSION = 2
+export const SAVE_SCHEMA_VERSION = 3
+
+/** Stable default board seed keeps a new save reproducible and testable. */
+export const DEFAULT_QUEST_BOARD_SEED = 0x51ce5eed
 
 const FACINGS: ReadonlySet<Direction> = new Set(['up', 'down', 'left', 'right'])
+const QUEST_BANDS: ReadonlySet<QuestionBand> = new Set(['sprout', 'explorer'])
 
 export function defaultExploreSave(): ExploreSave {
   return { x: WORLD_SPAWN.x, y: WORLD_SPAWN.y, facing: 'down' }
+}
+
+export function defaultTeamSave(): TeamSave {
+  return { speciesIds: [] }
+}
+
+export function defaultWardensSave(): WardensSave {
+  return { defeatedIds: [], master: false }
+}
+
+export function defaultEducationSettings(): EducationSettingsSave {
+  return {
+    subjects: { science: false, world: false },
+    questionLevel: 'sprout',
+  }
+}
+
+export function defaultQuestsSave(
+  settings: EducationSettingsSave = defaultEducationSettings(),
+): QuestsSave {
+  return {
+    active: createQuestBoardFromSeed(
+      DEFAULT_QUEST_BOARD_SEED,
+      [],
+      settings,
+    ),
+    completedTemplateIds: [],
+    stamps: [],
+    lurePending: false,
+    boardSeed: DEFAULT_QUEST_BOARD_SEED,
+  }
+}
+
+export function defaultLoadedSave(): LoadedSave {
+  const settings = defaultEducationSettings()
+  return {
+    dex: {},
+    explore: defaultExploreSave(),
+    team: defaultTeamSave(),
+    wardens: defaultWardensSave(),
+    quests: defaultQuestsSave(settings),
+    settings,
+  }
 }
 
 function isQuotaError(e: unknown): boolean {
@@ -109,8 +167,164 @@ function isExploreRawValid(raw: unknown): boolean {
   return true
 }
 
+function isRosterSpecies(id: number): boolean {
+  if (!Number.isInteger(id) || id < 1) return false
+  return id <= NATIONAL_DEX_COUNT || MEGA_CATALOG_BY_ID.has(id)
+}
+
+type SanitizedTeam = { value: TeamSave; recovered: boolean }
+
+function sanitizeTeam(raw: unknown, dex: DexData): SanitizedTeam {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { value: defaultTeamSave(), recovered: raw !== undefined }
+  }
+  const speciesIds = (raw as Record<string, unknown>).speciesIds
+  if (!Array.isArray(speciesIds)) {
+    return { value: defaultTeamSave(), recovered: true }
+  }
+  const out: number[] = []
+  for (const id of speciesIds) {
+    if (typeof id !== 'number' || !isRosterSpecies(id)) continue
+    if (dex[String(id)]?.firstCapturedAt == null) continue
+    if (out.includes(id)) continue
+    if (out.length >= 3) continue
+    out.push(id)
+  }
+  return {
+    value: { speciesIds: out },
+    recovered: out.length !== speciesIds.length,
+  }
+}
+
+function sanitizeWardens(raw: unknown): { value: WardensSave; recovered: boolean } {
+  const known = new Set(WARDENS.map((warden) => warden.id as string))
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { value: defaultWardensSave(), recovered: raw !== undefined }
+  }
+  const obj = raw as Record<string, unknown>
+  if (!Array.isArray(obj.defeatedIds)) {
+    return { value: defaultWardensSave(), recovered: true }
+  }
+  const defeatedIds: string[] = []
+  for (const id of obj.defeatedIds) {
+    if (typeof id !== 'string' || !known.has(id) || defeatedIds.includes(id)) continue
+    defeatedIds.push(id)
+  }
+  const master = WARDENS.every((warden) => defeatedIds.includes(warden.id))
+  return {
+    value: { defeatedIds, master },
+    recovered:
+      defeatedIds.length !== obj.defeatedIds.length ||
+      typeof obj.master !== 'boolean' ||
+      master !== obj.master,
+  }
+}
+
+function sanitizeSettings(raw: unknown): {
+  value: EducationSettingsSave
+  recovered: boolean
+} {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { value: defaultEducationSettings(), recovered: raw !== undefined }
+  }
+  const obj = raw as Record<string, unknown>
+  const subjectsRaw =
+    typeof obj.subjects === 'object' && obj.subjects !== null && !Array.isArray(obj.subjects)
+      ? (obj.subjects as Record<string, unknown>)
+      : null
+  const science = subjectsRaw?.science === true
+  const world = subjectsRaw?.world === true
+  const questionLevel =
+    typeof obj.questionLevel === 'string' && QUEST_BANDS.has(obj.questionLevel as QuestionBand)
+      ? (obj.questionLevel as QuestionBand)
+      : 'sprout'
+  return {
+    value: { subjects: { science, world }, questionLevel },
+    recovered:
+      subjectsRaw === null ||
+      typeof subjectsRaw.science !== 'boolean' ||
+      typeof subjectsRaw.world !== 'boolean' ||
+      questionLevel !== obj.questionLevel,
+  }
+}
+
+function sanitizeQuest(raw: unknown): QuestProgress | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
+  const obj = raw as Record<string, unknown>
+  if (typeof obj.templateId !== 'string') return null
+  const template = QUEST_TEMPLATES.find((entry) => entry.id === obj.templateId)
+  if (!template || template.kind !== obj.kind) return null
+  if (!isFiniteNonNegative(obj.target) || obj.target < 1) return null
+  if (!isFiniteNonNegative(obj.progress)) return null
+  if (typeof obj.claimed !== 'boolean' || obj.claimed) return null
+  return {
+    templateId: template.id,
+    kind: template.kind,
+    target: template.target,
+    progress: Math.min(template.target, Math.floor(obj.progress)),
+    claimed: false,
+  }
+}
+
+function sanitizeQuests(
+  raw: unknown,
+  settings: EducationSettingsSave,
+): { value: QuestsSave; recovered: boolean } {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { value: defaultQuestsSave(settings), recovered: raw !== undefined }
+  }
+  const obj = raw as Record<string, unknown>
+  const boardSeed =
+    typeof obj.boardSeed === 'number' &&
+    Number.isFinite(obj.boardSeed) &&
+    Number.isInteger(obj.boardSeed)
+      ? obj.boardSeed
+      : DEFAULT_QUEST_BOARD_SEED
+  const completedTemplateIds = Array.isArray(obj.completedTemplateIds)
+    ? Array.from(
+        new Set(
+          obj.completedTemplateIds.filter(
+            (id): id is string =>
+              typeof id === 'string' &&
+              QUEST_TEMPLATES.some((template) => template.id === id),
+          ),
+        ),
+      )
+    : []
+  const stamps = Array.isArray(obj.stamps)
+    ? Array.from(new Set(obj.stamps.filter((stamp): stamp is string => typeof stamp === 'string')))
+    : []
+  const lurePending = obj.lurePending === true
+  const activeRaw = Array.isArray(obj.active) ? obj.active : []
+  const active = activeRaw
+    .map(sanitizeQuest)
+    .filter((quest): quest is QuestProgress => quest !== null)
+  const unique = new Set(active.map((quest) => quest.templateId))
+  const validActive =
+    active.length === 3 && unique.size === 3 ? active : null
+  return {
+    value: {
+      active:
+        validActive ??
+        createQuestBoardFromSeed(boardSeed, completedTemplateIds, settings),
+      completedTemplateIds,
+      stamps,
+      lurePending,
+      boardSeed,
+    },
+    recovered:
+      validActive === null ||
+      !Array.isArray(obj.active) ||
+      active.length !== activeRaw.length ||
+      completedTemplateIds.length !== (obj.completedTemplateIds as unknown[])?.length ||
+      stamps.length !== (obj.stamps as unknown[])?.length ||
+      typeof obj.lurePending !== 'boolean' ||
+      boardSeed !== obj.boardSeed,
+  }
+}
+
 function emptyLoaded(): LoadedSave {
-  return { dex: {}, explore: defaultExploreSave() }
+  return defaultLoadedSave()
 }
 
 export type LoadSaveResult = {
@@ -140,8 +354,9 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
     const { value: dex, recovered: dexRecovered } = dexResult
 
     if (obj.version === 1) {
+      const base = emptyLoaded()
       return {
-        data: { dex, explore: defaultExploreSave() },
+        data: { ...base, dex },
         recovered: dexRecovered,
       }
     }
@@ -149,8 +364,33 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
       const explore = sanitizeExplore(data.explore)
       const exploreRecovered = !isExploreRawValid(data.explore)
       return {
-        data: { dex, explore },
+        data: { ...emptyLoaded(), dex, explore },
         recovered: dexRecovered || exploreRecovered,
+      }
+    }
+    if (obj.version === 3) {
+      const explore = sanitizeExplore(data.explore)
+      const exploreRecovered = !isExploreRawValid(data.explore)
+      const settingsResult = sanitizeSettings(data.settings)
+      const teamResult = sanitizeTeam(data.team, dex)
+      const wardensResult = sanitizeWardens(data.wardens)
+      const questsResult = sanitizeQuests(data.quests, settingsResult.value)
+      return {
+        data: {
+          dex,
+          explore,
+          team: teamResult.value,
+          wardens: wardensResult.value,
+          quests: questsResult.value,
+          settings: settingsResult.value,
+        },
+        recovered:
+          dexRecovered ||
+          exploreRecovered ||
+          teamResult.recovered ||
+          wardensResult.recovered ||
+          questsResult.recovered ||
+          settingsResult.recovered,
       }
     }
     return { data: emptyLoaded(), recovered: true }
@@ -159,27 +399,39 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
   }
 }
 
-/** Returns empty dex + default explore on missing/corrupt/unknown version, plus recovery meta. */
+/** Returns defaults on missing/corrupt/unknown version, plus recovery meta. */
 export function loadSaveWithMeta(): LoadSaveResult {
   return parseToLoadedWithMeta(localStorage.getItem(SAVE_KEY))
 }
 
-/** Returns empty dex + default explore on missing/corrupt/unknown version. */
+/** Returns defaults on missing/corrupt/unknown version. */
 export function loadSave(): LoadedSave {
   return loadSaveWithMeta().data
 }
 
-export function persistSave(data: {
-  dex: DexData
-  explore: ExploreSave
-}): 'ok' | 'quota' {
-  const envelope: SaveEnvelopeV2 = {
-    version: 2,
+type SaveInput = Omit<LoadedSave, 'team' | 'wardens' | 'quests' | 'settings'> &
+  Partial<Pick<LoadedSave, 'team' | 'wardens' | 'quests' | 'settings'>>
+
+function sanitizePersistInput(data: SaveInput): LoadedSave {
+  const dexResult = sanitizeDex(data.dex)
+  const dex = dexResult?.value ?? {}
+  const settings = sanitizeSettings(data.settings).value
+  return {
+    dex,
+    explore: sanitizeExplore(data.explore),
+    team: sanitizeTeam(data.team, dex).value,
+    wardens: sanitizeWardens(data.wardens).value,
+    quests: sanitizeQuests(data.quests, settings).value,
+    settings,
+  }
+}
+
+export function persistSave(data: SaveInput): 'ok' | 'quota' {
+  const sanitized = sanitizePersistInput(data)
+  const envelope: SaveEnvelopeV3 = {
+    version: SAVE_SCHEMA_VERSION,
     savedAt: new Date().toISOString(),
-    data: {
-      dex: data.dex,
-      explore: sanitizeExplore(data.explore),
-    },
+    data: sanitized,
   }
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(envelope))

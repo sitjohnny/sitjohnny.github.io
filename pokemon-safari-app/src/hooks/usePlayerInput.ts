@@ -34,8 +34,10 @@ export type PlayerInput = {
   clear: () => void
 }
 
-export function usePlayerInput(): PlayerInput {
+export function usePlayerInput(blocked = false): PlayerInput {
   const heldRef = useRef<Direction[]>([])
+  const blockedRef = useRef(blocked)
+  blockedRef.current = blocked
 
   const press = useCallback((dir: Direction) => {
     heldRef.current = [...heldRef.current.filter((held) => held !== dir), dir]
@@ -58,7 +60,7 @@ export function usePlayerInput(): PlayerInput {
       if (!dir) {
         return
       }
-      if (isEncounterActive()) {
+      if (blockedRef.current || isEncounterActive()) {
         clear()
         return
       }

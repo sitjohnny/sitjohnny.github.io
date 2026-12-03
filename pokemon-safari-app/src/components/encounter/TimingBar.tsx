@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
 import { EncounterCard } from '@/components/encounter/EncounterCard'
-import { captureCopy } from '@/data/educationConfig'
+import { captureCopy, oneThrowCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
 import { timingBar } from '@/data/timingBar'
 import { pingPong } from '@/game/timing'
@@ -124,9 +124,16 @@ export function TimingBar({
       <p className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-muted">
         {throwLabel}
       </p>
-      <p className="boost-chip" data-active={hasBoost ? 'true' : 'false'}>
-        {boostLabel}
-      </p>
+      {maxThrows === 1 ? (
+        <p className="font-[family-name:var(--font-label)] text-[14px] font-semibold leading-[1.4] text-text">
+          {oneThrowCopy}
+        </p>
+      ) : null}
+      {hasBoost ? (
+        <p className="boost-chip" data-active="true">
+          {boostLabel}
+        </p>
+      ) : null}
       <div
         ref={trackRef}
         className="timing-track w-full"

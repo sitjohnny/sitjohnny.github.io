@@ -136,12 +136,15 @@ function parseMathPrompt(text: string): ParsedMathPrompt {
   throw new Error(`parseMathPrompt: unexpected prompt ${text}`)
 }
 
-async function walkIntoPokemonEncounter(user: ReturnType<typeof userEvent.setup>) {
+async function walkIntoPokemonEncounter(
+  user: ReturnType<typeof userEvent.setup>,
+  catchRoll = 0,
+) {
   const step = findStepOnto('grass')
   const key = arrowFor(step.dir)
   useExploreStore.setState({ tile: { ...step.from }, facing: step.dir, moving: false })
   // outcome, species, pool roll (>=0.6 → single-digit), fact pick, feedback, catch roll
-  setDefaultRngForTests(encounterRng(0, 0, 0.6, 0.3, 0.3, 0))
+  setDefaultRngForTests(encounterRng(0, 0, 0.6, 0.3, 0.3, catchRoll))
 
   fireEvent.keyDown(window, { code: key })
   await flushFrames(8)
@@ -536,26 +539,32 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
   it('keeps the It got away! heading on the recap after a wrong answer, then returns to the map', async () => {
     const user = userEvent.setup()
     renderExplore()
-    const { expected, recapLine } = await walkIntoPokemonEncounter(user)
+    const { expected, recapLine } = await walkIntoPokemonEncounter(user, 1)
 
     await user.type(screen.getByLabelText('Your answer'), String(expected + 1))
     await user.click(screen.getByRole('button', { name: 'Submit Answer' }))
 
-    // Wrong education skips capture bar, Miss flash, and shake — flees immediately.
-    expect(screen.queryByRole('button', { name: 'Capture' })).toBeNull()
+    // Fail forward: the wrong answer still reaches the one-throw timing bar.
+    const capture = await screen.findByRole(
+      'button',
+      { name: 'Capture' },
+      {
+        timeout:
+          Math.max(
+            encounterTimingMs.feedbackHold,
+            encounterTimingMs.incorrectFeedbackHold,
+          ) + 1000,
+      },
+    )
+    expect(screen.getByText('One throw only — make it count!')).toBeInTheDocument()
     expect(screen.queryByText(/Math boost:/)).toBeNull()
+    await user.click(capture)
 
     expect(
       await screen.findByRole(
         'heading',
         { name: 'It got away!' },
-        {
-          timeout:
-            Math.max(
-              encounterTimingMs.feedbackHold,
-              encounterTimingMs.incorrectFeedbackHold,
-            ) + 8000,
-        },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -686,27 +695,33 @@ describe('GameScreen explore surface (MAP-01 / MAP-02 / MAP-04)', () => {
     try {
       const user = userEvent.setup()
       renderExplore()
-      const { expected, recapLine } = await walkIntoPokemonEncounter(user)
+      const { expected, recapLine } = await walkIntoPokemonEncounter(user, 1)
 
       await user.type(screen.getByLabelText('Your answer'), String(expected + 1))
       await user.click(screen.getByRole('button', { name: 'Submit Answer' }))
 
-      expect(screen.queryByRole('button', { name: 'Capture' })).toBeNull()
+      const capture = await screen.findByRole(
+        'button',
+        { name: 'Capture' },
+        {
+          timeout:
+            Math.max(
+              encounterTimingMs.feedbackHold,
+              encounterTimingMs.incorrectFeedbackHold,
+              encounterTimingMs.reducedFeedbackHold,
+              encounterTimingMs.reducedIncorrectFeedbackHold,
+            ) + 1000,
+        },
+      )
+      expect(screen.getByText('One throw only — make it count!')).toBeInTheDocument()
       expect(screen.queryByText(/Math boost:/)).toBeNull()
+      await user.click(capture)
 
       expect(
         await screen.findByRole(
           'heading',
           { name: 'It got away!' },
-          {
-            timeout:
-              Math.max(
-                encounterTimingMs.feedbackHold,
-                encounterTimingMs.incorrectFeedbackHold,
-                encounterTimingMs.reducedFeedbackHold,
-                encounterTimingMs.reducedIncorrectFeedbackHold,
-              ) + 8000,
-          },
+          { timeout: 10_000 },
         ),
       ).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Continue' }))

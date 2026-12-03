@@ -1,9 +1,13 @@
 import { TILE_PX } from '@/data/exploreConfig'
+import type { DecorId } from '@/data/decorConfig'
 import type { Camera, Size } from '@/game/camera'
 import type { TileId } from '@/types/map'
+import { decorAt } from './decor'
 import type { WorldProvider } from '@/game/world/worldProvider'
 
-export type TileImages = Partial<Record<TileId, CanvasImageSource | null>>
+export type TileImages = Partial<
+  Record<TileId | DecorId, CanvasImageSource | null>
+>
 
 const FALLBACK: Record<TileId, string> = {
   ground: '#6b8f4e',
@@ -13,7 +17,8 @@ const FALLBACK: Record<TileId, string> = {
 
 /**
  * Paint every tile whose pixel rect intersects the camera viewport.
- * Camera is the world-pixel centre of the view.
+ * Camera is the world-pixel centre of the view. Decor is one optional draw
+ * after the base tile; a missing decor image renders nothing.
  */
 export function drawTerrain(
   ctx: CanvasRenderingContext2D,
@@ -51,6 +56,12 @@ export function drawTerrain(
       } else {
         ctx.fillStyle = FALLBACK[tile]
         ctx.fillRect(screenX, screenY, TILE_PX, TILE_PX)
+      }
+
+      const decor = decorAt(world.seed, tx, ty)
+      const decorImg = decor ? images[decor] : null
+      if (decorImg) {
+        ctx.drawImage(decorImg, screenX, screenY, TILE_PX, TILE_PX)
       }
     }
   }

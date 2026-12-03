@@ -2,7 +2,8 @@ import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mathSettingsCopy } from '@/data/educationConfig'
+import { ASSET_CREDITS } from '@/data/credits'
+import { mathSettingsCopy, subjectCopy } from '@/data/educationConfig'
 import { privacyCopy } from '@/data/privacyCopy'
 import {
   defaultMathEducationSettings,
@@ -13,6 +14,10 @@ import { CACHE_KEY, EDU_STATS_KEY, SAVE_KEY } from '@/services/pokeapi/keys'
 import { persistSave } from '@/services/save'
 import { useDexStore } from '@/store/dexStore'
 import { useExploreStore } from '@/store/exploreStore'
+import {
+  resetProgressStoreForTests,
+  useProgressStore,
+} from '@/store/progressStore'
 import { eraseProgress, SettingsScreen } from './SettingsScreen'
 
 const SEEDED_CACHE = JSON.stringify({
@@ -51,6 +56,7 @@ beforeEach(() => {
     },
   })
   useExploreStore.setState({ tile: { x: 4, y: 5 }, facing: 'up' })
+  resetProgressStoreForTests()
 })
 
 afterEach(() => {
@@ -61,6 +67,7 @@ afterEach(() => {
   localStorage.removeItem(CACHE_KEY)
   localStorage.removeItem(MATH_SETTINGS_KEY)
   localStorage.removeItem('pokemon-safari:analytics:v1')
+  resetProgressStoreForTests()
 })
 
 describe('SettingsScreen erase progress', () => {
@@ -167,6 +174,110 @@ describe('SettingsScreen erase progress', () => {
 
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
     expect(reload).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SettingsScreen question subjects and level', () => {
+  it('keeps Math always on and Science/World off by default', () => {
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    )
+
+    const math = screen.getByRole('checkbox', { name: /math/i })
+    expect(math).toBeChecked()
+    expect(math).toBeDisabled()
+    expect(screen.getByText(subjectCopy.mathAlways)).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /science/i })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /world/i })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: /sprout/i })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /explorer/i })).not.toBeChecked()
+  })
+
+  it('persists Science and World toggles to the progress store and save', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('checkbox', { name: /science/i }))
+    await user.click(screen.getByRole('checkbox', { name: /world/i }))
+
+    expect(useProgressStore.getState().settings.subjects).toEqual({
+      science: true,
+      world: true,
+    })
+    useProgressStore.getState().flushNow()
+    const envelope = JSON.parse(localStorage.getItem(SAVE_KEY)!) as {
+      data: { settings: { subjects: { science: boolean; world: boolean } } }
+    }
+    expect(envelope.data.settings.subjects).toEqual({ science: true, world: true })
+  })
+
+  it('changes the question level and persists it', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('radio', { name: /explorer/i }))
+
+    expect(useProgressStore.getState().settings.questionLevel).toBe('explorer')
+    useProgressStore.getState().flushNow()
+    const envelope = JSON.parse(localStorage.getItem(SAVE_KEY)!) as {
+      data: { settings: { questionLevel: string } }
+    }
+    expect(envelope.data.settings.questionLevel).toBe('explorer')
+  })
+
+  it('eraseProgress resets in-memory progress settings too', () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    useProgressStore.setState({
+      settings: {
+        subjects: { science: true, world: true },
+        questionLevel: 'explorer',
+      },
+    })
+
+    eraseProgress()
+
+    expect(useProgressStore.getState().settings).toEqual({
+      subjects: { science: false, world: false },
+      questionLevel: 'sprout',
+    })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SettingsScreen credits', () => {
+  it('opens the credits details and lists every asset with artist and terms', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>,
+    )
+
+    const summary = screen.getByText(subjectCopy.creditsHeading)
+    const details = summary.closest('details')
+    expect(details).not.toBeNull()
+    expect(details!.open).toBe(false)
+
+    await user.click(summary)
+    expect(details!.open).toBe(true)
+
+    for (const credit of ASSET_CREDITS) {
+      const item = screen.getByText(credit.asset).closest('li')
+      expect(item).not.toBeNull()
+      expect(item!.textContent).toContain(credit.artist)
+      expect(item!.textContent).toContain(credit.terms)
+    }
   })
 })
 

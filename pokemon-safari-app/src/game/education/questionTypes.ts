@@ -38,6 +38,34 @@ export type MathEducationQuestion = {
   recapLine: string
 }
 
+export type BankSubject = 'science' | 'world'
+export type QuestionBand = 'sprout' | 'explorer'
+
+export type BankQuestion = {
+  id: string
+  subject: BankSubject
+  band: QuestionBand
+  topic: string
+  prompt: string
+  options: [string, string, string]
+  correctOption: 0 | 1 | 2
+  explanation: string
+}
+
+export type BankEducationQuestion = {
+  category: BankSubject
+  factKey: `bank:${string}`
+  prompt: string
+  subject: BankSubject
+  band: QuestionBand
+  topic: string
+  options: [string, string, string]
+  correctOption: 0 | 1 | 2
+  expected: string
+  explanation: string
+  recapLine: string
+}
+
 export type SpellingEducationQuestion = {
   category: 'spelling'
   prompt: string
@@ -53,6 +81,7 @@ export type SpellingEducationQuestion = {
 export type EducationQuestion =
   | MathEducationQuestion
   | SpellingEducationQuestion
+  | BankEducationQuestion
 export type EducationCategory = EducationQuestion['category']
 
 export type MathAnswerResult = {
@@ -65,7 +94,12 @@ export type SpellingAnswerResult = {
   expected: string
   parsed: string | null
 }
-export type AnswerResult = MathAnswerResult | SpellingAnswerResult
+export type BankAnswerResult = {
+  ok: boolean
+  expected: string
+  parsed: string | null
+}
+export type AnswerResult = MathAnswerResult | SpellingAnswerResult | BankAnswerResult
 
 /** Seam later categories plug into without touching encounter flow (D-22). */
 export type EducationProvider = {

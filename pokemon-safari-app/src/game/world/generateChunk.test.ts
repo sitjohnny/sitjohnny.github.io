@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CHUNK_SIZE, SPAWN_CARVE_RADIUS, WORLD_SEED } from '@/data/worldConfig'
+import {
+  CHUNK_SIZE,
+  FOREST_WARDEN_CLEARING_RADIUS,
+  FOREST_WARDEN_TILE,
+  SPAWN_CARVE_RADIUS,
+  WORLD_SEED,
+} from '@/data/worldConfig'
 import { generateChunk, tileIdAt } from './generateChunk'
 import { noise2D } from './noise'
 
@@ -29,6 +35,22 @@ describe('tileIdAt', () => {
   it('carves a walkable ground region around spawn', () => {
     for (let y = -SPAWN_CARVE_RADIUS; y <= SPAWN_CARVE_RADIUS; y++) {
       for (let x = -SPAWN_CARVE_RADIUS; x <= SPAWN_CARVE_RADIUS; x++) {
+        expect(tileIdAt(WORLD_SEED, x, y)).toBe('ground')
+      }
+    }
+  })
+
+  it('carves the Warden clearing to ground before noise', () => {
+    for (
+      let y = FOREST_WARDEN_TILE.y - FOREST_WARDEN_CLEARING_RADIUS;
+      y <= FOREST_WARDEN_TILE.y + FOREST_WARDEN_CLEARING_RADIUS;
+      y++
+    ) {
+      for (
+        let x = FOREST_WARDEN_TILE.x - FOREST_WARDEN_CLEARING_RADIUS;
+        x <= FOREST_WARDEN_TILE.x + FOREST_WARDEN_CLEARING_RADIUS;
+        x++
+      ) {
         expect(tileIdAt(WORLD_SEED, x, y)).toBe('ground')
       }
     }

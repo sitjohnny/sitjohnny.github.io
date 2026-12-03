@@ -175,6 +175,7 @@ export function EncounterOverlay() {
             shiny={session.shiny}
             heading={session.lastCaught ? captureCopy.gotchaHeading : captureCopy.fleeHeading}
             equation={education.recapLine}
+            explanation={education.explanation}
             imageUrl={education.imageUrl}
             photographer={education.photographer}
             pexelsUrl={education.pexelsUrl}

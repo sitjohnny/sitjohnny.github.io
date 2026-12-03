@@ -5,11 +5,17 @@
  * React, Zustand, and browser globals.
  */
 
-import { spellingCopy, spellingMixProbability } from '@/data/educationConfig'
+import {
+  subjectCopy,
+  spellingCopy,
+  spellingMixProbability,
+} from '@/data/educationConfig'
+import { QUESTION_BANK } from '@/data/questions'
 import { spellingWordByFactKey } from '@/data/spellingWords'
 import type { RarityBand } from '@/types/encounter'
 import type { Rng } from '@/utils/rng'
 import { selectFact } from './adaptiveLearning'
+import { selectBankQuestion } from './bank'
 import { validateAnswer } from './answerValidator'
 import {
   defaultMathEducationSettings,
@@ -18,9 +24,12 @@ import {
 import { selectSpellingFact } from './spellingSelection'
 import type {
   AdaptiveStats,
+  BankQuestion,
+  BankSubject,
   EducationProvider,
   EducationQuestion,
   MathEducationQuestion,
+  QuestionBand,
   SpellingEducationQuestion,
   SpellingFactKey,
 } from './questionTypes'
@@ -162,27 +171,21 @@ export const spellingEducationProvider: EducationProvider = {
   },
 }
 
-export function nextEducationQuestion(
+export type NextQuestionOptions = {
+  subjects?: { science: boolean; world: boolean }
+  questionLevel?: QuestionBand
+  spellingEnabled?: boolean
+  mathSettings?: MathEducationSettings
+  bank?: readonly BankQuestion[]
+}
+
+function mathQuestion(
   rng: Rng,
   stats: AdaptiveStats,
   rarity: RarityBand,
-  excludeFactKey?: string | null,
-  options?: { spellingEnabled?: boolean; mathSettings?: MathEducationSettings },
+  excludeFactKey: string | null,
+  mathSettings: MathEducationSettings | undefined,
 ): EducationQuestion {
-  const spellingEnabled = options?.spellingEnabled ?? false
-  const mathSettings = options?.mathSettings
-  if (!spellingEnabled) {
-    return mathEducationProvider.nextQuestion(
-      rng,
-      stats,
-      rarity,
-      excludeFactKey,
-      mathSettings,
-    )
-  }
-  if (rng.next() < spellingMixProbability) {
-    return spellingEducationProvider.nextQuestion(rng, stats, rarity, excludeFactKey)
-  }
   return mathEducationProvider.nextQuestion(
     rng,
     stats,
@@ -191,6 +194,51 @@ export function nextEducationQuestion(
     mathSettings,
   )
 }
+
+/**
+ * Math is always available; Science and World join only when enabled. A bank
+ * subject with no usable questions falls back to Math rather than throwing.
+ */
+export function nextEducationQuestion(
+  rng: Rng,
+  stats: AdaptiveStats,
+  rarity: RarityBand,
+  excludeFactKey?: string | null,
+  options?: NextQuestionOptions,
+): EducationQuestion {
+  const spellingEnabled = options?.spellingEnabled ?? false
+  const mathSettings = options?.mathSettings
+  if (spellingEnabled && rng.next() < spellingMixProbability) {
+    return spellingEducationProvider.nextQuestion(rng, stats, rarity, excludeFactKey)
+  }
+
+  const enabled: Array<'math' | BankSubject> = ['math']
+  if (options?.subjects?.science) enabled.push('science')
+  if (options?.subjects?.world) enabled.push('world')
+  if (enabled.length === 1) {
+    return mathQuestion(rng, stats, rarity, excludeFactKey ?? null, mathSettings)
+  }
+
+  const index = Math.min(enabled.length - 1, Math.floor(rng.next() * enabled.length))
+  const subject = enabled[index] ?? 'math'
+  if (subject === 'math') {
+    return mathQuestion(rng, stats, rarity, excludeFactKey ?? null, mathSettings)
+  }
+
+  try {
+    return selectBankQuestion(
+      rng,
+      options?.bank ?? QUESTION_BANK,
+      subject,
+      options?.questionLevel ?? 'sprout',
+      excludeFactKey,
+    )
+  } catch {
+    return mathQuestion(rng, stats, rarity, excludeFactKey ?? null, mathSettings)
+  }
+}
+
+export { subjectCopy }
 
 /** @deprecated Prefer mathEducationProvider or nextEducationQuestion. */
 export const educationProvider = mathEducationProvider

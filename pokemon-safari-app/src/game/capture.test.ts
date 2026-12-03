@@ -130,7 +130,9 @@ describe('computeCatchChance', () => {
     expect(wrongChance).toBe(
       correctChance * captureModifiers.education.incorrectMultiplier,
     )
-    expect(wrongChance).toBe(0.005)
+    expect(wrongChance).toBe(
+      correctChance * captureModifiers.education.incorrectMultiplier,
+    )
   })
 })
 

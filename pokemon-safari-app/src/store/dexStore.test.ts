@@ -61,7 +61,7 @@ describe('dexStore debounce flush (D-19, D-21)', () => {
         explore: { x: number; y: number; facing: string }
       }
     }
-    expect(envelope.version).toBe(2)
+    expect(envelope.version).toBe(3)
     expect(envelope.data.dex['1']).toBeTruthy()
     expect(envelope.data.explore).toEqual(
       expect.objectContaining({
@@ -92,7 +92,7 @@ describe('dexStore debounce flush (D-19, D-21)', () => {
         explore: { x: number; y: number; facing: string }
       }
     }
-    expect(envelope.version).toBe(2)
+    expect(envelope.version).toBe(3)
     expect(envelope.data.dex['7']).toBeTruthy()
     expect(envelope.data.explore).toEqual({ x: 4, y: 5, facing: 'up' })
   })

@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import pokeballIcon from '@/assets/nav/pokeball.png'
 import dexIcon from '@/assets/nav/dex.png'
+import { useDuelStore } from '@/store/duelStore'
 import { useEncounterStore } from '@/store/encounterStore'
 import { useUiStore } from '@/store'
 
@@ -13,11 +14,15 @@ const NAV_ITEMS = [
 export function BottomNav() {
   const setLastRoute = useUiStore((s) => s.setLastRoute)
   const dexSheetOpen = useUiStore((s) => s.dexSheetOpen)
+  const gameSheetOpen = useUiStore((s) => s.gameSheetOpen)
   const encounterActive = useEncounterStore((s) => s.stage !== 'idle')
+  const duelActive = useDuelStore((s) => s.stage !== 'idle')
   const { pathname } = useLocation()
   const isGameRoute = pathname === '/game'
   const isDexRoute = pathname === '/dex'
-  const navInert = (isGameRoute && encounterActive) || (isDexRoute && dexSheetOpen)
+  const navInert =
+    (isGameRoute && (encounterActive || duelActive || gameSheetOpen)) ||
+    (isDexRoute && dexSheetOpen)
 
   return (
     <nav

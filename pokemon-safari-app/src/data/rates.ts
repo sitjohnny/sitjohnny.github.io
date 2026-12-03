@@ -16,7 +16,7 @@ export const educationCaptureBonus = {
   correct: 0.15,
   incorrect: 0,
   /** Multiplies clamped catch chance when the education answer is wrong. */
-  incorrectMultiplier: 0.01,
+  incorrectMultiplier: 0.25,
 } as const
 
 /** Max capture throws this encounter — wrong education answers get one shot. */
