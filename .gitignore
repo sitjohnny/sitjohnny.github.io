@@ -10,4 +10,11 @@ node_modules/
 .serena
 .claude/
 .scratch/
-safari-wiki/prototypes
+
+# Design studies: throwaway, so they stay on the machine that made them and out
+# of the repo. Serve them locally with a static file server; the pages, specs,
+# and ADRs describe what a study settled. Do not use `git add -f` for a study.
+# See safari-wiki/prototypes/README.md on this machine.
+safari-wiki/prototypes/
+
+.tmp-shots

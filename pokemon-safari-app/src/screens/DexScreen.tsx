@@ -18,6 +18,7 @@ import {
 import { hydrateFromStorage, getPokemon } from '@/services/pokeapi/cache'
 import { useUiStore } from '@/store'
 import { useDexStore } from '@/store/dexStore'
+import { WARDENS } from '@/data/wardens'
 import { useProgressStore } from '@/store/progressStore'
 
 const DEX_QUOTA_MESSAGE =
@@ -132,6 +133,10 @@ export function DexScreen() {
         teamCount={team.speciesIds.length}
         onOpenTeam={() => setTeamOpen(true)}
         badgeEarned={wardens.defeatedIds.includes('forest-warden')}
+        trailBadges={WARDENS.filter(
+          (warden) =>
+            warden.biome !== 'forest' && wardens.defeatedIds.includes(warden.id),
+        ).map((warden) => warden.badgeName)}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(48px,env(safe-area-inset-bottom))] pt-6">
         {speciesIds.length === 0 ? (

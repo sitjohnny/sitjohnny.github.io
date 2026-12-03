@@ -1,14 +1,18 @@
 import { useEffect } from 'react'
+import { BIOME_IDS, isBiomeUnlocked } from '@/data/biomes'
 import { duelConfig } from '@/data/duelConfig'
 import { wardenById } from '@/data/wardens'
 import { damageFor, effectiveness, tierFor, TIER_COPY } from '@/game/duel'
+import { pickLegendary } from '@/game/legendaryAward'
 import { loadAdaptiveStats } from '@/game/education/adaptiveStore'
 import { validateAnswer } from '@/game/education/answerValidator'
 import { loadMathEducationSettings } from '@/game/education/mathSettings'
 import { nextEducationQuestion } from '@/game/education/questionGenerator'
 import { getPokemon } from '@/services/pokeapi/cache'
+import { useDexStore } from '@/store/dexStore'
 import { useDuelStore, type DuelAttack } from '@/store/duelStore'
 import { useProgressStore } from '@/store/progressStore'
+import type { BiomeId } from '@/types/map'
 import { getDefaultRng, type Rng } from '@/utils/rng'
 import { prefersReducedMotion } from '@/hooks/useMapCamera'
 
@@ -59,13 +63,51 @@ function hold(ms: number) {
   }, ms)
 }
 
+/** The trail this win opens, or null when it was already open. */
+function openedTrailFor(
+  wardenId: string,
+  defeatedBefore: readonly string[],
+): BiomeId | null {
+  const warden = wardenById(wardenId)
+  if (!warden) return null
+  const next = BIOME_IDS[BIOME_IDS.indexOf(warden.biome) + 1]
+  if (!next) return null
+  return isBiomeUnlocked(next, defeatedBefore) ? null : next
+}
+
+/** Record the legendary catch and return its species id, or null if it cannot load. */
+function awardLegendary(): number | null {
+  const owned = Object.entries(useDexStore.getState().dex)
+    .filter(([, entry]) => entry.firstCapturedAt != null)
+    .map(([id]) => Number(id))
+  const speciesId = pickLegendary(getDefaultRng(), owned)
+  try {
+    getPokemon(speciesId)
+  } catch {
+    return null
+  }
+  useDexStore.getState().recordCatch({ speciesId, shiny: false })
+  return speciesId
+}
+
 function rewardWin() {
   const state = useDuelStore.getState()
   if (!state.wardenId) return
   const key = `${state.wardenId}:${state.team.join(',')}`
   if (rewardedDuelKey === key) return
   rewardedDuelKey = key
-  useProgressStore.getState().recordWardenWin(state.wardenId)
+
+  const progress = useProgressStore.getState()
+  const openedTrailId = openedTrailFor(
+    state.wardenId,
+    progress.wardens.defeatedIds,
+  )
+  progress.recordWardenWin(state.wardenId)
+
+  const speciesId = awardLegendary()
+  if (speciesId !== null) {
+    useDuelStore.setState({ reward: { speciesId, openedTrailId } })
+  }
 }
 
 function questionFor(memberSpeciesId: number, wardenSpeciesId: number): boolean {

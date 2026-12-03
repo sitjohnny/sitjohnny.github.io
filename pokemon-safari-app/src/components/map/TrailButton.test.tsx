@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TrailButton } from '@/components/map/TrailButton'
+import { FOREST_WARDEN } from '@/data/wardens'
 import type { WardenInteraction } from '@/hooks/useWardenInteraction'
 
 function makeInteraction(
@@ -9,6 +10,7 @@ function makeInteraction(
 ): WardenInteraction {
   return {
     progress: 4,
+    threshold: 10,
     ready: false,
     eligible: false,
     panelOpen: false,
@@ -17,6 +19,26 @@ function makeInteraction(
     openDuel: vi.fn(),
     team: [],
     defeated: false,
+    warden: FOREST_WARDEN,
+    biome: 'forest',
+    trails: [
+      { biome: 'forest', name: 'Forest', unlocked: true, current: true, lockReason: null },
+      {
+        biome: 'lake',
+        name: 'Lake',
+        unlocked: false,
+        current: false,
+        lockReason: 'Defeat Warden Fern to open this trail.',
+      },
+      {
+        biome: 'mountain',
+        name: 'Mountain',
+        unlocked: false,
+        current: false,
+        lockReason: 'Defeat Warden Brook to open this trail.',
+      },
+    ],
+    travelTo: vi.fn(),
     ...overrides,
   }
 }
@@ -32,7 +54,7 @@ describe('TrailButton', () => {
     render(<TrailButton interaction={makeInteraction({ progress: 4 })} />)
 
     const button = screen.getByRole('button', {
-      name: 'Forest trail progress, 4 of 10 catches',
+      name: 'Forest trail progress, 4 of 10 sightings',
     })
     expect(button).toHaveAttribute('data-ready', 'false')
     expect(button).toHaveTextContent('4/10')
@@ -48,7 +70,10 @@ describe('TrailButton', () => {
 
     expect(screen.getByText('Trail closed')).toBeInTheDocument()
     expect(
-      screen.getByText('Catch 10 Pokémon to call the Warden. You have 4.'),
+      screen.getByText('Catch 10 Pokémon on this trail to call the Warden. You have 4.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('The Forest trail counts only what you catch here.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Talk' })).not.toBeInTheDocument()
 
@@ -64,7 +89,7 @@ describe('TrailButton', () => {
     )
 
     const button = screen.getByRole('button', {
-      name: 'Forest trail ready, 10 of 10 catches',
+      name: 'Forest trail ready, 10 of 10 sightings',
     })
     expect(button).toHaveAttribute('data-ready', 'true')
     expect(button.className).toContain('trail-button--ready')
@@ -96,7 +121,7 @@ describe('TrailButton', () => {
   it('keeps the trigger at least 44px in both dimensions', () => {
     render(<TrailButton interaction={makeInteraction()} />)
     const button = screen.getByRole('button', {
-      name: 'Forest trail progress, 4 of 10 catches',
+      name: 'Forest trail progress, 4 of 10 sightings',
     })
     expect(button.className).toContain('min-h-11')
     expect(button.className).toContain('min-w-11')

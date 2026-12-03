@@ -3,24 +3,30 @@ import type { PocketId } from '@/data/pocketConfig'
 import { questTemplateById } from '@/data/questTemplates'
 import { WARDENS } from '@/data/wardens'
 import { replaceQuest } from '@/game/quests'
+import { recordSighting as recordSightingPure } from '@/game/sightings'
 import { getPokemon } from '@/services/pokeapi/cache'
 import { loadSave } from '@/services/save'
 import { flushSaveNow, scheduleSaveFlush } from '@/services/saveFlush'
 import { useDexStore } from '@/store/dexStore'
 import type {
+  BiomeSightings,
   EducationSettingsSave,
   QuestsSave,
   TeamSave,
   WardensSave,
 } from '@/types/save'
+import type { BiomeId } from '@/types/map'
 
 type ProgressState = {
   team: TeamSave
   wardens: WardensSave
+  /** Distinct species caught on each trail; drives the Trail Button cap. */
+  sightings: BiomeSightings
   quests: QuestsSave
   settings: EducationSettingsSave
   setTeam: (speciesIds: number[]) => void
   recordWardenWin: (wardenId: string) => void
+  recordSighting: (biome: BiomeId, speciesId: number) => void
   progressCatch: (speciesId: number) => void
   progressAnswer: (subject: 'math' | 'science' | 'world', correct: boolean) => void
   progressPocket: (pocket: PocketId) => void
@@ -59,6 +65,7 @@ const initial = loadSave()
 export const useProgressStore = create<ProgressState>((set, get) => ({
   team: initial.team,
   wardens: initial.wardens,
+  sightings: initial.sightings,
   quests: initial.quests,
   settings: initial.settings,
 
@@ -92,6 +99,14 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
       },
       quests: { ...get().quests, lurePending: true },
     })
+    scheduleSaveFlush()
+  },
+
+  recordSighting: (biome, speciesId) => {
+    const prev = get().sightings
+    const next = recordSightingPure(prev, biome, speciesId)
+    if (next === prev) return
+    set({ sightings: next })
     scheduleSaveFlush()
   },
 
@@ -218,6 +233,7 @@ export function resetProgressStoreForTests(): void {
   useProgressStore.setState({
     team: data.team,
     wardens: data.wardens,
+    sightings: data.sightings,
     quests: data.quests,
     settings: data.settings,
   })

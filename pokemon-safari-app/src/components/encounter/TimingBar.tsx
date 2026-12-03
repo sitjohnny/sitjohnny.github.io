@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EncounterActionButton } from '@/components/encounter/EncounterActionButton'
 import { EncounterCard } from '@/components/encounter/EncounterCard'
-import { captureCopy, oneThrowCopy } from '@/data/educationConfig'
+import { captureCopy } from '@/data/educationConfig'
 import { encounterTimingMs } from '@/data/rates'
 import { timingBar } from '@/data/timingBar'
 import { pingPong } from '@/game/timing'
@@ -17,7 +17,7 @@ type TimingBarProps = {
   pokemon: PokemonDto
   captureBonus: number
   attemptsUsed: number
-  /** Max throws allowed this encounter (3 correct / 1 incorrect education). */
+  /** Max throws allowed this encounter; only a correct answer reaches timing. */
   maxThrows: number
   sweetSpot: number
   rarity: RarityBand
@@ -124,11 +124,6 @@ export function TimingBar({
       <p className="font-[family-name:var(--font-label)] text-[14px] font-normal leading-[1.4] text-muted">
         {throwLabel}
       </p>
-      {maxThrows === 1 ? (
-        <p className="font-[family-name:var(--font-label)] text-[14px] font-semibold leading-[1.4] text-text">
-          {oneThrowCopy}
-        </p>
-      ) : null}
       {hasBoost ? (
         <p className="boost-chip" data-active="true">
           {boostLabel}

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { BIOMES } from '@/data/biomes'
 import { postEncounterPokemonImmunitySteps } from '@/data/rates'
 import { WORLD_SPAWN } from '@/data/worldConfig'
 import {
@@ -8,7 +9,13 @@ import {
 } from '@/game/events'
 import { loadSave } from '@/services/save'
 import { scheduleSaveFlush } from '@/services/saveFlush'
-import type { Direction, EncounterCandidateEvent, PlayerState, Vec2 } from '@/types/map'
+import type {
+  BiomeId,
+  Direction,
+  EncounterCandidateEvent,
+  PlayerState,
+  Vec2,
+} from '@/types/map'
 
 /**
  * Coarse explore session state.
@@ -20,10 +27,13 @@ import type { Direction, EncounterCandidateEvent, PlayerState, Vec2 } from '@/ty
 type ExploreState = {
   tile: Vec2
   facing: Direction
+  biome: BiomeId
   moving: boolean
   pendingEncounters: EncounterCandidateEvent[]
   pokemonImmunitySteps: number
   setPlayer: (next: PlayerState, options?: { tickImmunity?: boolean }) => void
+  /** Walk onto another trail; the player lands at that biome's spawn. */
+  travelTo: (biome: BiomeId) => void
   pushEncounters: (events: EncounterCandidateEvent[]) => void
   drainEncounters: () => EncounterCandidateEvent[]
   armPokemonImmunity: () => void
@@ -35,6 +45,7 @@ function spawnState() {
   return {
     tile: { ...WORLD_SPAWN },
     facing: 'down' as Direction,
+    biome: 'forest' as BiomeId,
     moving: false,
     pendingEncounters: [] as EncounterCandidateEvent[],
     pokemonImmunitySteps: 0,
@@ -46,6 +57,7 @@ function initialState() {
   return {
     tile: { x: explore.x, y: explore.y },
     facing: explore.facing,
+    biome: explore.biome ?? 'forest',
     moving: false,
     pendingEncounters: [] as EncounterCandidateEvent[],
     pokemonImmunitySteps: 0,
@@ -70,6 +82,18 @@ export const useExploreStore = create<ExploreState>((set, get) => ({
     if (tileChanged || facingChanged) {
       scheduleSaveFlush()
     }
+  },
+  travelTo: (biome) => {
+    const spawn = BIOMES[biome].spawn
+    set({
+      biome,
+      tile: { x: spawn.x, y: spawn.y },
+      facing: 'down',
+      moving: false,
+      pendingEncounters: [],
+      pokemonImmunitySteps: 0,
+    })
+    scheduleSaveFlush()
   },
   pushEncounters: (events) => {
     if (events.length === 0) {

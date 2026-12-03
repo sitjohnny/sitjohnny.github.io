@@ -122,12 +122,12 @@ describe('Chosen Team', () => {
 })
 
 describe('Warden rewards', () => {
-  it('records Fern, sets the Lure, and marks the Warden set complete', () => {
+  it('records Fern, sets the Lure, and leaves the Warden set incomplete', () => {
     useProgressStore.getState().recordWardenWin('forest-warden')
 
     expect(useProgressStore.getState().wardens).toEqual({
       defeatedIds: ['forest-warden'],
-      master: true,
+      master: false,
     })
     expect(useProgressStore.getState().quests.lurePending).toBe(true)
   })
@@ -166,9 +166,33 @@ describe('Warden rewards', () => {
     resetProgressStoreForTests()
     expect(useProgressStore.getState().wardens).toEqual({
       defeatedIds: ['forest-warden'],
-      master: true,
+      master: false,
     })
     expect(useProgressStore.getState().quests.lurePending).toBe(true)
+  })
+})
+
+describe('Trail sightings', () => {
+  it('counts a species once per trail and persists each trail separately', () => {
+    useProgressStore.getState().recordSighting('forest', 1)
+    useProgressStore.getState().recordSighting('forest', 1)
+    useProgressStore.getState().recordSighting('lake', 7)
+
+    expect(useProgressStore.getState().sightings).toEqual({
+      forest: [1],
+      lake: [7],
+      mountain: [],
+    })
+
+    useProgressStore.getState().flushNow()
+    expect(loadSave().sightings).toEqual({ forest: [1], lake: [7], mountain: [] })
+
+    resetProgressStoreForTests()
+    expect(useProgressStore.getState().sightings).toEqual({
+      forest: [1],
+      lake: [7],
+      mountain: [],
+    })
   })
 })
 

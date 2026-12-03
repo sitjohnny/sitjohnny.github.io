@@ -89,10 +89,8 @@ export function EncounterOverlay() {
   const education = session?.education
   const showRecap = stage === 'recap' && education && pokemon
   const grade = session?.lastGrade
-  const maxThrows =
-    session?.education?.correct === true
-      ? captureThrowLimits.educationCorrect
-      : captureThrowLimits.educationIncorrect
+  // Only a correct answer reaches the timing bar, so the limit is always three.
+  const maxThrows = captureThrowLimits.educationCorrect
 
   return (
     <div

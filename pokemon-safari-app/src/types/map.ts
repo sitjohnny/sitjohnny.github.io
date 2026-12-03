@@ -2,7 +2,7 @@
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type TileId = 'ground' | 'grass' | 'obstacle'
-export type BiomeId = 'forest'
+export type BiomeId = 'forest' | 'lake' | 'mountain'
 export type Vec2 = { x: number; y: number }
 
 /** Finite authored map — retained for legacy fixtures until explore fully migrates. */
@@ -19,6 +19,8 @@ export type MapDef = {
 export type TileSource = {
   id: BiomeId
   tileAt: (x: number, y: number) => TileId | null
+  /** True when a solid prop (tree, pine, rock) occupies the tile. */
+  isBlocked?: (x: number, y: number) => boolean
 }
 
 export type PlayerState = {

@@ -109,7 +109,6 @@ describe('DATA-03 config surface', () => {
     expect(educationCaptureBonus.incorrectMultiplier).toBe(0.25)
     expect(captureThrowLimits).toEqual({
       educationCorrect: 3,
-      educationIncorrect: 1,
     })
     for (const key of [
       'appearFlash',
@@ -327,19 +326,14 @@ describe('DATA-03 config surface', () => {
     expect(pocketTypes.meadow).toEqual(['bug', 'grass', 'fairy'])
     expect(pocketTypes.woodland).toEqual(['bug', 'grass', 'poison'])
     expect(pocketTypes.canopy).toEqual(['flying', 'bug', 'grass'])
-    expect(pocketDecor.wetland).toEqual(['reed', 'lily', 'cattail'])
+    expect(pocketDecor.wetland).toEqual(['flower-white', 'tree'])
     expect(pocketDecor.meadow).toEqual([
       'flower-red',
       'flower-blue',
       'flower-white',
     ])
-    expect(pocketDecor.woodland).toEqual([
-      'stump',
-      'mushroom-red',
-      'mushroom-brown',
-      'fern',
-    ])
-    expect(pocketDecor.canopy).toEqual(['fern', 'moss-rock'])
+    expect(pocketDecor.woodland).toEqual(['tree'])
+    expect(pocketDecor.canopy).toEqual(['tree'])
     for (const pocket of ['wetland', 'meadow', 'woodland', 'canopy'] as const) {
       expect(decorDensity[pocket]).toBeGreaterThan(0)
       expect(decorDensity[pocket]).toBeLessThan(1)

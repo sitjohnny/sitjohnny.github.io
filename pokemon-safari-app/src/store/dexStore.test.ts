@@ -94,7 +94,12 @@ describe('dexStore debounce flush (D-19, D-21)', () => {
     }
     expect(envelope.version).toBe(3)
     expect(envelope.data.dex['7']).toBeTruthy()
-    expect(envelope.data.explore).toEqual({ x: 4, y: 5, facing: 'up' })
+    expect(envelope.data.explore).toEqual({
+      x: 4,
+      y: 5,
+      facing: 'up',
+      biome: 'forest',
+    })
   })
 
   it('quota path sets saveSoftFail true without throwing', () => {

@@ -2,9 +2,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QuestSheet } from '@/components/quests/QuestSheet'
+import { FOREST_WARDEN } from '@/data/wardens'
 import { useDexStore } from '@/store/dexStore'
 import { useProgressStore } from '@/store/progressStore'
-import type { DexData, QuestsSave } from '@/types/save'
+import type { BiomeSightings, DexData, QuestsSave } from '@/types/save'
 
 function caughtDex(count: number): DexData {
   return Object.fromEntries(
@@ -54,8 +55,18 @@ function quests(overrides: Partial<QuestsSave> = {}): QuestsSave {
   }
 }
 
+const THRESHOLD = FOREST_WARDEN.catchThreshold
+
+function forestSightings(count: number): BiomeSightings {
+  return {
+    forest: Array.from({ length: count }, (_, index) => index + 1),
+    lake: [],
+    mountain: [],
+  }
+}
+
 function seed({
-  caught = 10,
+  caught = THRESHOLD,
   defeated = false,
   save = quests(),
 }: {
@@ -65,6 +76,7 @@ function seed({
 } = {}) {
   useDexStore.setState({ dex: caughtDex(caught), saveSoftFail: false })
   useProgressStore.setState({
+    sightings: forestSightings(caught),
     quests: save,
     wardens: {
       defeatedIds: defeated ? ['forest-warden'] : [],
@@ -81,6 +93,7 @@ afterEach(() => {
   cleanup()
   useDexStore.setState({ dex: {}, saveSoftFail: false })
   useProgressStore.setState({
+    sightings: forestSightings(0),
     quests: quests({ active: [] }),
     wardens: { defeatedIds: [], master: false },
   })
@@ -136,19 +149,25 @@ describe('QuestSheet field quests', () => {
 })
 
 describe('QuestSheet story and Lure', () => {
-  it('shows catch as current and the trail as closed before ten catches', () => {
+  it('shows catch as current and the trail as closed below the threshold', () => {
     seed({ caught: 4 })
     render(<QuestSheet onClose={() => {}} />)
 
-    expect(screen.getByText('4/10 caught')).toBeInTheDocument()
-    expect(screen.getByText('The trail opens at 10 catches.')).toBeInTheDocument()
+    expect(
+      screen.getByText(`4/${THRESHOLD} caught on this trail`),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(`The trail opens at ${THRESHOLD} catches.`),
+    ).toBeInTheDocument()
     expect(screen.queryByText('Open the Trail Button and talk to Fern.')).not.toBeInTheDocument()
   })
 
-  it('opens the challenge step at ten catches but not the defeat step', () => {
+  it('opens the challenge step at the catch threshold but not the defeat step', () => {
     render(<QuestSheet onClose={() => {}} />)
 
-    expect(screen.getByText('10/10 caught')).toBeInTheDocument()
+    expect(
+      screen.getByText(`${THRESHOLD}/${THRESHOLD} caught on this trail`),
+    ).toBeInTheDocument()
     expect(
       screen.getByText('Open the Trail Button and talk to Fern.'),
     ).toBeInTheDocument()
@@ -157,11 +176,13 @@ describe('QuestSheet story and Lure', () => {
   })
 
   it('derives the completed story and Lake road from the Warden win', () => {
-    seed({ caught: 10, defeated: true })
+    seed({ caught: THRESHOLD, defeated: true })
     render(<QuestSheet onClose={() => {}} />)
 
     expect(screen.getByText('The Lake road is open.')).toBeInTheDocument()
-    expect(screen.getByText('10/10 caught')).toBeInTheDocument()
+    expect(
+      screen.getByText(`${THRESHOLD}/${THRESHOLD} caught on this trail`),
+    ).toBeInTheDocument()
     expect(screen.getAllByText('✓')).toHaveLength(3)
   })
 

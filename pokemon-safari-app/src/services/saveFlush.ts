@@ -23,11 +23,13 @@ export function cancelPendingSaveFlush(): void {
 export function flushSaveNow(): void {
   clearFlushTimer()
   const dex = useDexStore.getState().dex
-  const { tile, facing } = useExploreStore.getState()
-  const { team, wardens, quests, settings } = useProgressStore.getState()
+  const { tile, facing, biome } = useExploreStore.getState()
+  const { team, wardens, sightings, quests, settings } =
+    useProgressStore.getState()
   const result = persistSave({
     dex,
-    explore: { x: tile.x, y: tile.y, facing },
+    explore: { x: tile.x, y: tile.y, facing, biome },
+    sightings,
     team,
     wardens,
     quests,

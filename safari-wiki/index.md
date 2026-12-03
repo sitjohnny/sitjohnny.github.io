@@ -16,6 +16,7 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 ## Specs
 
 - [Forest Warden vertical slice](specs/2026-12-02-forest-warden-slice.md) — implementation-ready plan for the first slice.
+- [Trails prototype mobile HUD](specs/2026-12-02-trails-prototype-mobile-hud.md) — study-only acceptance plan for the phone D-pad, one-label HUD, and slimmer trail pass.
 
 ## Decisions
 
@@ -25,10 +26,11 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 - [ADR 0004: Wardens gate biomes](adr/0004-wardens-gate-biomes.md)
 - [ADR 0005: Asset sourcing](adr/0005-asset-sourcing.md)
 - [ADR 0006: Analytics identifier without a consent banner](adr/0006-analytics-identifier-without-consent-banner.md)
+- [ADR 0007: A won duel hands over a legendary](adr/0007-won-duel-hands-over-a-legendary.md)
 
 ## Prototypes
 
-- [Prototypes](prototypes/README.md) — throwaway studies, served locally; currently Forest Duel (Warden Duel round).
+- Prototypes — throwaway studies, served locally from `prototypes/` and kept out of the repo. Forest Duel (Fern Warden Duel with team builder) and Habitats and Biomes (the Trails direction: paths through pocket habitats, with tile-biased encounters, a wrong-answer single throw, a three-band Poké Ball catch, a stamped trail record, and a lock-aware trail pass). Also local-only: Forest Trailhead (Trail Button is the kept Warden discovery treatment; older variants remain for comparison) and Forest Field Quests (three quest-board treatments, on hold).
 
 ## Sources
 

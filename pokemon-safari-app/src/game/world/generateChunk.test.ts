@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BIOMES } from '@/data/biomes'
 import {
   CHUNK_SIZE,
   FOREST_WARDEN_CLEARING_RADIUS,
@@ -67,6 +68,32 @@ describe('tileIdAt', () => {
       }
     }
     expect(seen.has('grass') || seen.has('obstacle')).toBe(true)
+  })
+})
+
+describe('Lake biome', () => {
+  const seed = BIOMES.lake.seed
+
+  it('has a body of water and a walkable bank', () => {
+    let water = 0
+    let ground = 0
+    for (let y = -24; y <= 24; y += 2) {
+      for (let x = -24; x <= 24; x += 2) {
+        const tile = tileIdAt(seed, x, y, 'lake')
+        if (tile === 'grass') water++
+        if (tile === 'ground') ground++
+      }
+    }
+    expect(water).toBeGreaterThan(100)
+    expect(ground).toBeGreaterThan(50)
+  })
+
+  it('keeps the spawn and Warden clearing dry and puts the pond beside spawn', () => {
+    expect(tileIdAt(seed, 0, 0, 'lake')).toBe('ground')
+    expect(tileIdAt(seed, FOREST_WARDEN_TILE.x, FOREST_WARDEN_TILE.y, 'lake')).toBe(
+      'ground',
+    )
+    expect(tileIdAt(seed, 4, 0, 'lake')).toBe('grass')
   })
 })
 

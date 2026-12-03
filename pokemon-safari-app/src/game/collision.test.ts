@@ -53,6 +53,14 @@ describe('isWalkable', () => {
     const world = createWorld()
     expect(isWalkable(world, 0, 0)).toBe(true)
   })
+
+  it('is false when a solid prop blocks the tile', () => {
+    const source: TileSource = {
+      ...gridSource({ '0,0': 'ground' }),
+      isBlocked: (x, y) => x === 0 && y === 0,
+    }
+    expect(isWalkable(source, 0, 0)).toBe(false)
+  })
 })
 
 describe('isGrass', () => {

@@ -97,11 +97,76 @@
 
   /* Stage behind the encountered Pokémon, tinted by its primary type. */
   .encounter-stage {
+    position: relative;
     background-color: color-mix(
       in srgb,
       var(--stage-color, var(--color-surface)) 22%,
       var(--color-surface)
     );
+  }
+
+  /* Duel result → legendary reward: the badge card fades back while the reward
+     card rises in its place, with one gold bloom behind the artwork. */
+  .duel-result-card {
+    transition:
+      opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .duel-result-card[data-leaving='true'] {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  .legend-card {
+    animation: legend-card-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  /* One bloom, then gone: the halo marks the arrival, it does not glow forever. */
+  .encounter-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 210px;
+    height: 210px;
+    margin: -105px 0 0 -105px;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-accent) 45%, transparent),
+      transparent 72%
+    );
+    opacity: 0;
+    pointer-events: none;
+    animation: legend-halo 620ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .legend-stamp {
+    align-self: center;
+    padding: 3px 10px;
+    border: 2px solid var(--color-text);
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--color-text) 30%, transparent);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+    animation: legend-stamp-in 320ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
+  }
+
+  .legend-trail {
+    border-left: 2px solid var(--color-accent);
+    padding-left: 12px;
+    text-align: left;
+    font-family: var(--font-label);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text);
+    animation: legend-line-in 240ms cubic-bezier(0.23, 1, 0.32, 1) 180ms both;
   }
 
   .encounter-flash {
@@ -170,13 +235,17 @@
     color: var(--color-text);
   }
 
-  /* Throw scene: one clearing tinted by the species' type, paper sheet below. */
+  /* Catch loop shell: the ball scenes use the same paper card as the question and
+     timing steps — same width, frame, radius and shadow — so the overlay never
+     jumps size when the ball comes out. The clearing stands in for the stage and
+     the sheet is the card body rather than a floating panel inside a scene. */
   .encounter-scene,
   .encounter-throw {
     position: relative;
-    height: calc(100dvh - 40px);
-    max-height: 820px;
     overflow: hidden;
+    border: 2px solid var(--color-text);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-text) 30%, transparent);
     background:
       radial-gradient(
         130% 58% at 50% 34%,
@@ -192,14 +261,15 @@
 
   .encounter-clearing {
     position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 24px 16px 8px;
+    /* The stage's height in the paper card: artwork, name, type badges. */
+    min-height: 240px;
+    padding: 20px 16px 12px;
     overflow: hidden;
   }
 
@@ -321,15 +391,12 @@
 
   .encounter-sheet {
     flex: 0 0 auto;
-    margin: 0 12px 12px;
-    padding: 14px 16px 16px;
-    border: 2px solid var(--color-text);
-    border-radius: 12px;
-    background-color: var(--color-surface);
-    box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-text) 22%, transparent);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+    padding: 16px;
+    border-top: 2px solid var(--color-text);
+    background-color: var(--color-surface);
   }
 
   .encounter-throw-head {
@@ -498,6 +565,53 @@
   }
   to {
     opacity: 0;
+  }
+}
+
+@keyframes legend-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes legend-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  55% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes legend-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes legend-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -86,12 +86,17 @@ describe('useExploreStore persistence', () => {
       version: number
       data: {
         dex: Record<string, unknown>
-        explore: { x: number; y: number; facing: string }
+        explore: { x: number; y: number; facing: string; biome?: string }
         pendingEncounters?: unknown
       }
     }
     expect(envelope.version).toBe(3)
-    expect(envelope.data.explore).toEqual({ x: 2, y: -1, facing: 'right' })
+    expect(envelope.data.explore).toEqual({
+      x: 2,
+      y: -1,
+      facing: 'right',
+      biome: 'forest',
+    })
     expect(envelope.data).not.toHaveProperty('pendingEncounters')
   })
 

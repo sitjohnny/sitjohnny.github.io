@@ -43,7 +43,7 @@ const SAMPLE_DEX: DexData = {
   },
 }
 
-const SAMPLE_EXPLORE: ExploreSave = { x: 3, y: -2, facing: 'left' }
+const SAMPLE_EXPLORE: ExploreSave = { x: 3, y: -2, facing: 'left', biome: 'forest' }
 
 function sampleSave(): LoadedSave {
   return {
@@ -216,8 +216,8 @@ describe('save service v3', () => {
     )
     const result = loadSaveWithMeta()
     expect(result.data.wardens).toEqual({
-      defeatedIds: ['forest-warden'],
-      master: true,
+      defeatedIds: ['forest-warden', 'lake-warden'],
+      master: false,
     })
     expect(result.recovered).toBe(true)
   })
@@ -380,6 +380,49 @@ describe('save service v3', () => {
     assertNeighborKeysUntouched()
   })
 
+  it('round-trips sightings per trail', () => {
+    const sightings = { forest: [1, 4], lake: [7], mountain: [] }
+    persistSave({ ...sampleSave(), sightings })
+
+    expect(loadSave().sightings).toEqual(sightings)
+  })
+
+  it('sanitizes sightings to roster ids once per trail and records recovery', () => {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 3,
+        savedAt: '2026-07-26T00:00:00.000Z',
+        data: {
+          ...sampleSave(),
+          sightings: { forest: [1, 1, 4, 999999], lake: 'no', mountain: [7], cave: [2] },
+        },
+      }),
+    )
+    const result = loadSaveWithMeta()
+
+    expect(result.data.sightings).toEqual({ forest: [1, 4], lake: [], mountain: [7] })
+    expect(result.recovered).toBe(true)
+  })
+
+  it('starts every trail at zero for a v3 save written before per-trail counts', () => {
+    const withoutSightings: Record<string, unknown> = { ...sampleSave() }
+    delete withoutSightings.sightings
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 3,
+        savedAt: '2026-07-26T00:00:00.000Z',
+        data: withoutSightings,
+      }),
+    )
+    const result = loadSaveWithMeta()
+
+    expect(result.data.dex).toEqual(SAMPLE_DEX)
+    expect(result.data.sightings).toEqual({ forest: [], lake: [], mountain: [] })
+    expect(result.recovered).toBe(false)
+  })
+
   it('default quest seed is stable and has three distinct quests', () => {
     expect(DEFAULT_QUEST_BOARD_SEED).toBe(defaultQuestsSave().boardSeed)
     const active = defaultQuestsSave().active
@@ -393,6 +436,7 @@ describe('save service v3', () => {
       x: WORLD_SPAWN.x,
       y: WORLD_SPAWN.y,
       facing: 'down',
+      biome: 'forest',
     })
   })
 })

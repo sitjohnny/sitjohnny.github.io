@@ -25,10 +25,10 @@ describe('saveFlush lifecycle', () => {
   function expectExploreSaved(x: number, y: number, facing: string) {
     const envelope = JSON.parse(localStorage.getItem(SAVE_KEY)!) as {
       version: number
-      data: { explore: { x: number; y: number; facing: string } }
+      data: { explore: { x: number; y: number; facing: string; biome: string } }
     }
     expect(envelope.version).toBe(3)
-    expect(envelope.data.explore).toEqual({ x, y, facing })
+    expect(envelope.data.explore).toEqual({ x, y, facing, biome: 'forest' })
   }
 
   it('flushSaveNow writes pending explore without waiting for debounce', () => {
@@ -115,7 +115,12 @@ describe('saveFlush with seeded save', () => {
         explore: { x: number; y: number; facing: string }
       }
     }
-    expect(envelope.data.explore).toEqual({ x: 3, y: 4, facing: 'left' })
+    expect(envelope.data.explore).toEqual({
+      x: 3,
+      y: 4,
+      facing: 'left',
+      biome: 'forest',
+    })
     expect(envelope.data.dex['1']).toBeDefined()
   })
 })

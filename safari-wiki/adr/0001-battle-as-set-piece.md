@@ -2,7 +2,7 @@
 
 **Status:** accepted
 
-The Safari's core is catch-and-collect, and its players are children in short sessions. A full battle mode (team of six, moves, HP, routes) would double the UI and content budget and risk turning the Safari into a preamble. We chose a short Warden Duel inside the existing encounter overlay: a Fixed Team, cached types, and Education Questions as attacks. It gives battle stakes and a use for caught Pokémon without building a second game.
+The Safari's core is catch-and-collect, and its players are children in short sessions. A full battle mode (team of six, moves, HP, routes) would double the UI and content budget and risk turning the Safari into a preamble. We chose a short Warden Duel inside the existing encounter overlay: a Chosen Team, cached types, and Education Questions as attacks. It gives battle stakes and a use for caught Pokémon without building a second game.
 
 ## Considered options
 

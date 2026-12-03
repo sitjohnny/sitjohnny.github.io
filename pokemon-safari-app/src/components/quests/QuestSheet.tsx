@@ -3,6 +3,7 @@ import { PixelButton } from '@/components/PixelButton'
 import { questTemplateById } from '@/data/questTemplates'
 import { FOREST_WARDEN } from '@/data/wardens'
 import { countCaught } from '@/game/dex'
+import { countSightings } from '@/game/sightings'
 import { useDexStore } from '@/store/dexStore'
 import { useProgressStore } from '@/store/progressStore'
 import type { QuestProgress } from '@/types/save'
@@ -109,9 +110,11 @@ export function QuestSheet({ onClose }: QuestSheetProps) {
   const claimQuest = useProgressStore((state) => state.claimQuest)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const sightings = useProgressStore((state) => state.sightings)
   const caught = countCaught(dex)
+  const caughtOnTrail = countSightings(sightings, FOREST_WARDEN.biome)
   const defeated = defeatedIds.includes(FOREST_WARDEN.id)
-  const challengeReady = caught >= FOREST_WARDEN.catchThreshold
+  const challengeReady = caughtOnTrail >= FOREST_WARDEN.catchThreshold
 
   useEffect(() => {
     previousFocusRef.current =
@@ -176,16 +179,16 @@ export function QuestSheet({ onClose }: QuestSheetProps) {
           </h3>
           <ol className="mt-2 flex flex-col gap-2">
             <StoryStep
-              label="Catch 10 Pokémon"
-              detail={`${Math.min(caught, 10)}/10 caught`}
-              state={caught >= 10 ? 'done' : 'current'}
+              label={`Catch ${FOREST_WARDEN.catchThreshold} Pokémon`}
+              detail={`${Math.min(caughtOnTrail, FOREST_WARDEN.catchThreshold)}/${FOREST_WARDEN.catchThreshold} caught on this trail`}
+              state={challengeReady ? 'done' : 'current'}
             />
             <StoryStep
               label="Challenge Warden Fern"
               detail={
                 challengeReady
                   ? 'Open the Trail Button and talk to Fern.'
-                  : 'The trail opens at 10 catches.'
+                  : `The trail opens at ${FOREST_WARDEN.catchThreshold} catches.`
               }
               state={
                 defeated || challengeReady ? (defeated ? 'done' : 'current') : 'upcoming'

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CacheGateNotice } from '@/components/CacheGateNotice'
 import { DPad } from '@/components/controls/DPad'
 import { DuelOverlay } from '@/components/duel/DuelOverlay'
@@ -10,6 +10,7 @@ import { TrailButton } from '@/components/map/TrailButton'
 import { WardenMarker } from '@/components/map/WardenMarker'
 import { QuestSheet } from '@/components/quests/QuestSheet'
 import { QuotaNote } from '@/components/QuotaNote'
+import { BIOMES } from '@/data/biomes'
 import type { TileImages } from '@/game/world/drawTerrain'
 import { createWorld } from '@/game/world/worldProvider'
 import { useEncounterFlow } from '@/hooks/useEncounterFlow'
@@ -55,8 +56,12 @@ function ExploreSurface({ quotaSoftFail, onDismissQuota }: ExploreSurfaceProps) 
   const playerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imagesRef = useRef<TileImages>({})
-  const worldRef = useRef(createWorld())
-  const world = worldRef.current
+  const biome = useExploreStore((state) => state.biome)
+  // One world per biome: its own seed, palette, props, and trailhead.
+  const world = useMemo(
+    () => createWorld({ biome, seed: BIOMES[biome].seed }),
+    [biome],
+  )
   const stage = useEncounterStore((state) => state.stage)
   const duelStage = useDuelStore((state) => state.stage)
   const setGameSheetOpen = useUiStore((state) => state.setGameSheetOpen)

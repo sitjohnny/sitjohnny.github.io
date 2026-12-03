@@ -148,6 +148,28 @@ describe('DuelOverlay result', () => {
     expect(screen.getByRole('button', { name: 'Leave' })).toBeInTheDocument()
   })
 
+  it('hands a win over to the legendary reward card and closes from there', async () => {
+    const user = userEvent.setup()
+    useDuelStore.setState({
+      stage: 'result',
+      result: 'win',
+      wardenId: FOREST_WARDEN.id,
+      team: [4, 7, 25],
+      reward: { speciesId: 144, openedTrailId: 'lake' },
+    })
+    render(<DuelOverlay />)
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    await waitFor(() => expect(useDuelStore.getState().stage).toBe('reward'))
+    expect(screen.getByText('Legendary reward')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'A legend joins you' })).toBeInTheDocument()
+    expect(screen.getByText(/The Lake trail is open\./)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Back to the trail' }))
+    expect(useDuelStore.getState().stage).toBe('idle')
+  })
+
   it('renders nothing while idle and restores focus when it closes', async () => {
     const { container } = render(
       <>
