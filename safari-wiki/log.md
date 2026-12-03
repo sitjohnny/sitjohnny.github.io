@@ -308,3 +308,79 @@ Append-only history. Newest entries at the bottom.
 - The duel field is rebuilt from the Forest Duel study: both fighters stand on the arena facing each other, the Warden's trainer stands on a ledge, each side has its own dark plate with that side's hearts and type badges, and a VS marker sits between them. Lake and Mountain get their own generated 720×1280 arena backgrounds; Forest keeps the prototype SVG. Intro portraits are unframed now, so the full sprite reads.
 - Fixed the trail counter to clamp at the threshold (Lake showed 22/20) and scaled the pips proportionally for 20- and 30-catch trails.
 - Verified: typecheck, lint, build, and the full test suite. Visually checked at phone width: Lake and Mountain worlds, the Lake duel field with Brook and Psyduck vs Squirtle, the Mountain field with Rook and Geodude, the Forest field with Fern and Bulbasaur, and the three portraits side by side.
+
+## [2026-12-03] change | One generated Wardens set and a full-bleed duel arena
+
+- Fern joins Brook and Rook as a generated original. The new portrait is a full-body pixel sprite keyed off its magenta field, despilled, cropped to the same 59×77 canvas with the boots on the bottom row, and reduced to 24 colours. All three Wardens now share framing, pixel density, and a staff silhouette; the Pokémon Showdown trainer sprite is retired from the app and from the three credit tables.
+- The duel arena no longer clips the fighters into a framed 5/4 panel. The biome backdrop is the stage: the Warden's trainer stands at 96 px on the back bank, the Warden's Pokémon holds the far side of the clearing, the player's Pokémon stands in the foreground, and each keeps a soft ground shadow. Lake keeps its shore, Mountain lifts and zooms its stone ring into place, and Forest keeps the stump floor.
+- The prompt tray is compact and pinned to the bottom edge (`p-3`, tighter header), so the field keeps more height for the fighters and their plates. Hearts stay on each side's plate.
+- Verified: typecheck, lint, build, and 650 tests. Visually checked at 390×844: Forest, Lake, and Mountain arenas with plates and shadows, the Lake and Mountain question trays, and the Lake/Mountain worlds with their recoloured tiles and props. Browser captures are still frames because the hidden tab pauses animation; nothing was clicked through beyond the duel flow itself.
+
+## [2026-12-03] change | One effectiveness line, FRLG terrain, and no pool under the ball
+
+- The duel printed the effectiveness twice: `QuestionBody`'s feedback line stayed up through the attack beat, and the arena added a second "Super effective / Not very effective" callout. The callout is gone; the feedback line is the single source.
+- Forest, Lake, and Mountain terrain now use Pokémon FireRed/LeafGreen overworld tiles instead of the script-drawn set. Forest is mint grass with a darker encounter patch; Lake is yellow sand with deep water; Mountain is grey rock with blue-grey snow. Obstacles are ground tiles with an FRLG tree or boulder baked in, so every impassable tile reads as a real prop rather than a flat colour block.
+- Decor now draws in a second pass at its source aspect (16×16 → 48×48, pines 16×35 → 48×105) and bottom-centre on its tile, so trees, pines, flowers, mushrooms, and rocks keep their FRLG silhouettes. New `tree` prop joins the Forest pockets; Lake gets reeds, white flowers, and shore trees; Mountain keeps pines, moss rock, and snow rock. Pocket densities were retuned for the larger silhouettes.
+- The throw scene no longer draws the pale clearing pool behind the shaking ball, removing the disc that read as a shadow while it rocked.
+- Recorded the two ripped tilesets (3863, and 3870 by Hoeloe) in `credits.ts`, both `ATTRIBUTION.md` files, and `ASSET-SOURCES.md` under ADR 0005.
+- Verified: typecheck, lint, build, and the full test suite. Visually checked Forest, Lake, and Mountain worlds and the arena at phone width.
+
+## [2026-12-03] change | Terrain reverted to project tiles, FRLG props kept
+
+- The FRLG terrain fields read as the wrong surfaces: grey rock was static noise, the Mountain "snow" was a brown floor tile, and one obstacle read as a white urn. All nine terrain tiles are back to the project's smooth art (green ground, tall grass, sand, wave water, grey rock, snow); the Lake and Mountain obstacle tiles are rebuilt from their project ground plus an FRLG rock.
+- The Forest encounter patch keeps a Pokémon silhouette: the project ground with the FRLG 16×8 tall-grass tuft along its bottom edge, so a patch reads as grass instead of dark coral.
+- Props stay FRLG: trees, pines, flowers, mushrooms, rocks, reeds, and the `tree` decor. `snow-rock` is palette-tinted cool grey to sit on snow; the mountain obstacle uses the grey boulder.
+- Verified in a visible tab at 390×844: forced a caught throw, paused `.ball-rock` mid-sway, and confirmed `.encounter-clearing-pool` is absent with no shadow under the ball; captured Forest, Lake, and Mountain. Typecheck, lint, tests, and build pass.
+
+## [2026-12-03] change | A real lake, a darker grass patch, and arena sides
+
+- The Lake was a dry sand field with scattered blue. Generation is now biome-aware: the Lake uses a low-frequency water field plus a soft pond boost beside spawn, so a body of water with an organic shoreline is in view on arrival. Rocks only sit on the dry side, and the spawn and Warden clearing stay sand.
+- `grass-lake.png` is the FRLG open-water tile; the Lake obstacle is the FRLG grey rock on sand, so boulders no longer float on a blue base. The sand ring beside water grows reeds and pale flowers, and land props no longer stand in the lake.
+- The Forest encounter patch is the project ground darkened with the FRLG tall-grass tuft along the bottom, so a patch reads as a field instead of rows on bare ground.
+- The duel arena puts the Warden's Pokémon on the left and the player's on the right, with the Warden trainer behind the left fighter, both plates at the top of their halves, and VS centred between the two fighters. The player's sprite is mirrored to face inward.
+- Verified in a visible tab at 390×844: Lake water and shore, the Forest patch, and the arena with Bulbasaur left / Charmander right. Typecheck, lint, tests, and build pass.
+
+## [2026-12-03] change | Player on the left, FRLG lake and grass tiles
+
+- The duel arena now puts the player's Pokémon bottom-left and the Warden's bottom-right. Both fighters face inward (the left sprite is drawn as-is, the right one is mirrored), the Warden trainer stands behind the right fighter, and each plate sits at the top of its own half with the VS marker between the fighters.
+- The Forest encounter patch fills its whole tile: the FRLG tall-grass tuft sits in both halves of a darkened project ground tile, the lower row shifted 8px, so a patch no longer shows bare ground above a bottom-edge tuft.
+- The Lake uses the FireRed/LeafGreen outdoor tiles: the FRLG sand tile for the ground, the FRLG open-water tile for the lake, and the FRLG rock on FRLG sand for obstacles. The Lake sand and water are credited to sheet 3863 (ripped by fabnt) alongside sheet 3870.
+- Verified: typecheck, lint, tests, and build pass; Lake, Forest patch, and arena checked as stills at 390×844.
+
+## [2026-12-03] change | Rippled lake water and solid props
+
+- The Lake water is the FRLG rippled water tile (wave arcs) instead of the flat blue crop, so the water body reads as water at a glance.
+- Trees, pines, moss rocks, and snow rocks now block their tile: the world provider reports them, collision consults that, and a step into one is refused. Flowers, mushrooms, reeds, cattails, lilies, stumps, the sign, and the ranger post stay walkable, and solid props never change encounter eligibility.
+- Verified in the running app: the Lake shows wave lines, and on the Mountain a step into a pine/rock tile is refused while the same step onto open ground moves. Typecheck, lint, and 654 tests pass.
+
+## [2026-12-03] fix | Arena fighters face each other
+
+- The PokeAPI front sprites face left, so the earlier mirroring put both fighters back to back. The left fighter is now mirrored and the right one is not, which turns the player's Pokemon and the Warden's toward the centre and each other. The Warden portrait stays unmirrored: it is front-facing art, so mirroring only swaps which hand holds the staff.
+
+## [2026-12-03] change | A won duel hands over a legendary
+
+- Winning a Warden duel now awards a random legendary on top of the trail. The pick comes from the curated `LEGENDARY_IDS` set, skipping species already caught until the whole set is owned, and it lands through the normal catch path, so it shows up in the Pokédex and the team builder without joining the team.
+- The win card's Continue no longer closes the duel: it fades and shrinks the badge card out over 140ms, then the reward stage rises in the same arena backdrop with the existing caught-Pokémon card, a gold "Legendary reward" stamp, one gold bloom behind the artwork, and a line naming the trail the win opened. Reduced motion cuts straight to the card.
+- The reward is keyed to warden plus team, so a re-render cannot hand out a second legendary, and the opened trail is computed from the defeats recorded before the win so the line only appears when the win actually unlocks something.
+- Recorded as ADR 0007 and folded into the current-loop page.
+- Verified: typecheck, lint, the reward and duel-overlay tests, and the full suite pass; the result card and the reward card checked as stills at 390×844 against the Forest arena with Articuno.
+
+## [2026-12-03] change | One catch cap for every Warden
+
+- The Trail Button capped each biome separately (Forest 10, Lake 20, Mountain 30 catches), so after a win the player moved onto a larger requirement and the bar dropped back from full. Every Warden now asks for the same count, defined once as `WARDEN_CATCH_THRESHOLD` in `src/data/wardens.ts`; the HUD reads the same cap in every biome.
+- The quest sheet's Green Trail story steps hardcoded 10 in their label, count, and copy while readiness already read the Warden's threshold. All four now come from the constant, so the story cannot disagree with the HUD.
+- The count stays the Pokédex total, as before, so the gate is catches rather than per-biome sightings; because one cap now covers every biome, reaching it also makes the next Warden available as soon as its trail opens.
+- Tuning only: the decision that Wardens gate biomes (ADR 0004) is unchanged.
+
+## [2026-12-03] change | Each trail counts its own sightings
+
+- The one shared catch count let a Forest win make Brook available at once, because the bar was the Pokédex total rather than what the player caught on that trail. Saves now carry `sightings`, one set of species per trail, and a successful wild catch adds to the trail the player is on. The Warden gates the same 30 for every trail, but each bar fills only from catches made there.
+- The Trail Button, its panel copy, and the quest sheet's Green Trail story read the current trail's count, so the top bar follows the biome in view and a win elsewhere leaves the next bar empty. Legendary duel rewards land in the dex without a sighting: they are awarded, not caught on a trail.
+- Counts start empty for every trail. Older saves carried no trail on their catches, so the Dex total is not credited to a trail; the guide and the badge stay, and each trail has to be filled where it is walked.
+- Verified: typecheck, lint, and the full suite pass (667 tests); the live HUD in the Mountain read "Mountain trail progress, 0 of 30 sightings", and the flushed save carried `sightings` next to `explore.biome`.
+
+## [2026-12-03] change | The catch loop keeps the card's footprint
+
+- The ball sway and the caught/flee/recap screens stretched to the viewport (`height: calc(100dvh - 40px)`, capped at 820px) while the appear, question, and timing steps were paper cards, so the overlay jumped to near full screen when the ball came out and shrank back after.
+- The scene shell now uses the same paper card as `.gba-dialog`: 2px border, 8px radius, the same offset shadow, and content-driven height. Inside it, the clearing behaves like the card's stage (240px minimum for the artwork, name, and badges) and the sheet is the card body with a top rule instead of a floating panel with its own border.
+- Kept the type-tinted clearing and the ball sway; only the footprint changed. Verified by measuring representative markup in the running app at 390×844: all three shells 358px wide with the same frame, timing card 414px tall, caught card 400px, throw card 328px (previously ~804px).

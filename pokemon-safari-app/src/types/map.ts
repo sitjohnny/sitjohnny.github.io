@@ -19,6 +19,8 @@ export type MapDef = {
 export type TileSource = {
   id: BiomeId
   tileAt: (x: number, y: number) => TileId | null
+  /** True when a solid prop (tree, pine, rock) occupies the tile. */
+  isBlocked?: (x: number, y: number) => boolean
 }
 
 export type PlayerState = {

@@ -911,6 +911,14 @@ describe('useEncounterFlow', () => {
       expect(entry?.firstCapturedAt).toBeTruthy()
       expect(entry?.shinyOwned).toBe(false)
       expect(entry?.seen).toBe(true)
+
+      // The catch counts as a sighting on this trail only.
+      const biome = useEncounterStore.getState().session!.biome
+      expect(useProgressStore.getState().sightings).toEqual({
+        forest: biome === 'forest' ? [speciesId] : [],
+        lake: biome === 'lake' ? [speciesId] : [],
+        mountain: biome === 'mountain' ? [speciesId] : [],
+      })
     })
 
     it('seeded Rng forces shiny true when roll < shinyRate', async () => {

@@ -1,5 +1,5 @@
 import { CHUNK_SIZE } from '@/data/worldConfig'
-import type { TileId, Vec2 } from '@/types/map'
+import type { BiomeId, TileId, Vec2 } from '@/types/map'
 import { generateChunk } from './generateChunk'
 
 export type ChunkCoord = { cx: number; cy: number }
@@ -15,14 +15,18 @@ export function worldToChunk(x: number, y: number, chunkSize: number = CHUNK_SIZ
   }
 }
 
-export function createChunkCache(seed: number, chunkSize: number = CHUNK_SIZE) {
+export function createChunkCache(
+  seed: number,
+  chunkSize: number = CHUNK_SIZE,
+  biome: BiomeId = 'forest',
+) {
   const cache = new Map<string, TileId[]>()
 
   function get(cx: number, cy: number): TileId[] {
     const key = chunkKey(cx, cy)
     let tiles = cache.get(key)
     if (!tiles) {
-      tiles = generateChunk(seed, cx, cy, chunkSize)
+      tiles = generateChunk(seed, cx, cy, chunkSize, biome)
       cache.set(key, tiles)
     }
     return tiles

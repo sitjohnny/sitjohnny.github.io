@@ -26,3 +26,5 @@ safari-wiki/prototypes/*
 # references it.
 safari-wiki/prototypes/*/*.png
 safari-wiki/prototypes/*/assets/*.png
+
+.tmp-shots

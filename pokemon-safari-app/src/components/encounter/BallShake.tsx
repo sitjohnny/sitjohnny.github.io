@@ -173,7 +173,6 @@ export function BallShake({
     >
       <div className="encounter-clearing">
         <span className="encounter-throw-flash" aria-hidden="true" />
-        <div className="encounter-clearing-pool" aria-hidden="true" />
         <div
           aria-hidden="true"
           className={slotClasses}

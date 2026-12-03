@@ -12,6 +12,8 @@ type EncounterCardProps = {
    * type-tinted clearing, for the Pokémon moments (result, recap).
    */
   variant?: 'card' | 'scene'
+  /** Gold bloom behind the artwork, for the legendary reveal. */
+  halo?: boolean
   children: ReactNode
 }
 
@@ -25,6 +27,7 @@ export function EncounterCard({
   pokemon,
   shiny = false,
   variant = 'card',
+  halo = false,
   children,
 }: EncounterCardProps) {
   const stageColor = primaryTypeColor(pokemon.types)
@@ -47,6 +50,7 @@ export function EncounterCard({
             : 'encounter-stage flex flex-col items-center justify-center gap-2 border-b-2 border-text px-4 py-6'
         }
       >
+        {halo ? <span className="encounter-halo" aria-hidden="true" /> : null}
         <PokemonSprite
           pokemon={pokemon}
           shiny={shiny}

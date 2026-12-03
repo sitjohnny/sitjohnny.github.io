@@ -304,6 +304,10 @@ export function onShakeComplete(): void {
       speciesId: session.speciesId,
       shiny: session.shiny === true,
     })
+    useProgressStore.getState().recordSighting(
+      session.biome,
+      session.speciesId,
+    )
     useProgressStore.getState().progressCatch(session.speciesId)
     useEncounterStore.getState().toResult()
     return

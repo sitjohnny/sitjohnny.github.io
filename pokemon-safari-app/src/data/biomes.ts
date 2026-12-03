@@ -40,9 +40,9 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     spawn: WORLD_SPAWN,
     wardenTile: WARDEN_TILE,
     tiles: {
-      ground: { fallback: '#6b8f4e' },
-      grass: { fallback: '#3d6b2f' },
-      obstacle: { fallback: '#2a4a1f' },
+      ground: { fallback: '#9ddfbf' },
+      grass: { fallback: '#8ed8b6' },
+      obstacle: { fallback: '#2f6b33' },
     },
     signatureTypes: ['grass', 'bug', 'poison', 'flying'],
     signatureWeight: 4,
@@ -57,13 +57,13 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     spawn: WORLD_SPAWN,
     wardenTile: WARDEN_TILE,
     tiles: {
-      ground: { fallback: '#c9b06e' },
-      grass: { fallback: '#4f8aa8' },
-      obstacle: { fallback: '#2f5a4a' },
+      ground: { fallback: '#e7de87' },
+      grass: { fallback: '#60a0d8' },
+      obstacle: { fallback: '#8a97a8' },
     },
     signatureTypes: ['water', 'grass', 'flying', 'bug'],
     signatureWeight: 6,
-    decor: { density: 0.2, choices: ['reed', 'lily', 'cattail'] },
+    decor: { density: 0.14, choices: ['reed', 'flower-white', 'tree'] },
   },
   mountain: {
     id: 'mountain',
@@ -74,13 +74,13 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     spawn: WORLD_SPAWN,
     wardenTile: WARDEN_TILE,
     tiles: {
-      ground: { fallback: '#8a8a80' },
-      grass: { fallback: '#d0e4ec' },
-      obstacle: { fallback: '#5a5a52' },
+      ground: { fallback: '#8e8887' },
+      grass: { fallback: '#969eab' },
+      obstacle: { fallback: '#b9c0cc' },
     },
     signatureTypes: ['rock', 'ground', 'steel', 'ice', 'flying', 'fire'],
     signatureWeight: 6,
-    decor: { density: 0.16, choices: ['moss-rock', 'snow-rock', 'pine'] },
+    decor: { density: 0.14, choices: ['moss-rock', 'snow-rock', 'pine'] },
   },
 }
 

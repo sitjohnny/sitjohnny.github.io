@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react'
 import { BIOME_IDS, BIOMES, isBiomeUnlocked } from '@/data/biomes'
 import { WARDENS, wardenForBiome, type WardenDef } from '@/data/wardens'
-import { countCaught } from '@/game/dex'
+import { countSightings } from '@/game/sightings'
 import { startDuel } from '@/hooks/useDuelFlow'
-import { useDexStore } from '@/store/dexStore'
 import { useExploreStore } from '@/store/exploreStore'
 import { useProgressStore } from '@/store/progressStore'
 import type { BiomeId } from '@/types/map'
@@ -19,7 +18,7 @@ export type TrailOption = {
 
 export type WardenInteraction = {
   progress: number
-  /** Catches needed to summon this biome's Warden. */
+  /** Catches on this trail only; a win elsewhere never fills this bar. */
   threshold: number
   ready: boolean
   eligible: boolean
@@ -42,15 +41,15 @@ export type WardenInteraction = {
  * from anywhere in its biome, and travel is limited to trails already opened.
  */
 export function useWardenInteraction(): WardenInteraction {
-  const dex = useDexStore((state) => state.dex)
   const team = useProgressStore((state) => state.team.speciesIds)
   const defeatedIds = useProgressStore((state) => state.wardens.defeatedIds)
+  const sightings = useProgressStore((state) => state.sightings)
   const biome = useExploreStore((state) => state.biome)
   const travel = useExploreStore((state) => state.travelTo)
   const [panelOpen, setPanelOpen] = useState(false)
 
   const warden = wardenForBiome(biome)
-  const progress = countCaught(dex)
+  const progress = countSightings(sightings, biome)
   const eligible = progress >= warden.catchThreshold
   const biomeOpen = isBiomeUnlocked(biome, defeatedIds)
   const ready = eligible && biomeOpen

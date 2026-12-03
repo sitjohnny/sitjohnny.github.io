@@ -31,7 +31,11 @@ export function tileAt(source: TileSource, x: number, y: number): TileId | null 
 
 export function isWalkable(source: TileSource, x: number, y: number): boolean {
   const tile = tileAt(source, x, y)
-  return tile === 'ground' || tile === 'grass'
+  if (tile !== 'ground' && tile !== 'grass') {
+    return false
+  }
+  // Solid props (trees, pines, rocks) stand on walkable terrain but block it.
+  return source.isBlocked?.(x, y) !== true
 }
 
 export function isGrass(source: TileSource, x: number, y: number): boolean {

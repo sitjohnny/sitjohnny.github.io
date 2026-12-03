@@ -18,6 +18,7 @@ import lily from '@/assets/decor/lily.png'
 import mossRock from '@/assets/decor/moss-rock.png'
 import snowRock from '@/assets/decor/snow-rock.png'
 import pine from '@/assets/decor/pine.png'
+import tree from '@/assets/decor/tree.png'
 import mushroomBrown from '@/assets/decor/mushroom-brown.png'
 import mushroomRed from '@/assets/decor/mushroom-red.png'
 import rangerPost from '@/assets/decor/ranger-post.png'
@@ -62,6 +63,7 @@ const DECOR_URLS: Record<DecorId, string> = {
   'moss-rock': mossRock,
   'snow-rock': snowRock,
   pine,
+  tree,
   sign,
   'ranger-post': rangerPost,
 }

@@ -45,6 +45,17 @@ Explore an infinite procedural Forest on a tile grid. Every grass step rolls an 
 - The Trail Button panel carries the trail pass: Forest is always open, the Forest Warden opens Lake, the Lake Warden opens Mountain.
 - Warden duels gate the trails; no inventory, currency, or shop.
 
+## Warden duels
+
+`intro → choose → question → feedback → attack → result → reward`
+
+- **Calling a Warden**: each trail counts the species caught on it. A catch increments only the trail the player is standing on, so the Trail Button tracks the biome in view and a win on one trail never fills the next one. Every trail asks for the same cap (`WARDEN_CATCH_THRESHOLD`, 30) from `wardens.ts`; the per-trail counts persist in the save envelope under `sightings`.
+- **Intro**: the Warden, the rules strip, and both teams; a team builder edits the caught roster.
+- **Question**: one Education Question per attack turn; right raises damage, wrong costs the turn.
+- **Result**: the badge, plus a free retry on a loss.
+- **Reward**: after a win, a random legendary joins the dex. The result card fades out and the legendary arrives in the same caught-Pokémon card, with a gold stamp and one bloom behind the artwork. The card names the trail the win opened; Continue returns to the map (ADR 0007).
+- The legendary is a normal catch: it lands in the Pokédex and the team builder, but it does not auto-join the team. Already-caught legendaries are skipped until the set is complete.
+
 ## Dormant progression
 
 Data files exist without consumers:

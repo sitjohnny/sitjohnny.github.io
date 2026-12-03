@@ -9,8 +9,8 @@ type TrailButtonProps = {
 /**
  * Biome HUD progress control and trail pass. The button is always available;
  * below the catch threshold the panel is a sighting card, and at the threshold
- * it reveals the Warden and Talk. The trail pass lists every trail and travels
- * only to ones already opened by a Warden win.
+ * it reveals the Warden and Talk. Progress counts the species caught on the
+ * trail the player stands on, so each trail fills on its own.
  */
 export function TrailButton({ interaction }: TrailButtonProps) {
   const {
@@ -27,7 +27,7 @@ export function TrailButton({ interaction }: TrailButtonProps) {
     travelTo,
   } = interaction
   const pipCount = Math.max(1, Math.min(10, threshold))
-  // Proportional so Lake (20) and Mountain (30) do not look full at 10 catches.
+  // Proportional: a bar fills against the Warden's cap, not against its pips.
   const shown = Math.min(progress, threshold)
   const pips = Math.round((shown / threshold) * pipCount)
   const biomeName = biomeLabel(biome)
@@ -40,8 +40,8 @@ export function TrailButton({ interaction }: TrailButtonProps) {
         aria-controls="warden-panel"
         aria-label={
           ready
-            ? `${biomeName} trail ready, ${shown} of ${threshold} catches`
-            : `${biomeName} trail progress, ${shown} of ${threshold} catches`
+            ? `${biomeName} trail ready, ${shown} of ${threshold} sightings`
+            : `${biomeName} trail progress, ${shown} of ${threshold} sightings`
         }
         onClick={togglePanel}
         data-ready={ready}
@@ -119,10 +119,10 @@ export function TrailButton({ interaction }: TrailButtonProps) {
                 Trail closed
               </p>
               <p className="font-[family-name:var(--font-body)] text-[13px] leading-[1.4] text-text">
-                Catch {threshold} Pokémon to call the Warden. You have {progress}.
+                Catch {threshold} Pokémon on this trail to call the Warden. You have {progress}.
               </p>
               <p className="font-[family-name:var(--font-label)] text-[12px] leading-[1.4] text-muted">
-                The {biomeName} remembers every catch in your Pokédex.
+                The {biomeName} trail counts only what you catch here.
               </p>
             </div>
           )}

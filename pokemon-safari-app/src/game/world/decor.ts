@@ -48,15 +48,33 @@ export function decorAt(
   }
   if (isSpawnCarve(x, y)) return null
 
-  const tile = tileIdAt(seed, x, y)
+  const tile = tileIdAt(seed, x, y, biome)
   if (tile !== 'grass' && tile !== 'ground') return null
+  // In the Lake the grass slot is open water; land props belong on the bank.
+  if (biome === 'lake' && tile === 'grass') return null
+
+  // Lake shore: the sand ring beside water grows reeds and pale flowers, which
+  // softens the tile-step edge of the water body.
+  const shore =
+    biome === 'lake' &&
+    tile === 'ground' &&
+    [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ].some(([nx, ny]) => tileIdAt(seed, nx!, ny!, biome) === 'grass')
 
   const fixed = BIOMES[biome].decor
   const pocket = pocketAt(seed, x, y)
-  const density = fixed ? fixed.density : decorDensity[pocket]
+  const density = shore ? 0.5 : fixed ? fixed.density : decorDensity[pocket]
   if (hashTile(seed ^ DENSITY_SEED, x, y) >= density) return null
 
-  const choices = fixed ? fixed.choices : pocketDecor[pocket]
+  const choices: readonly DecorId[] = shore
+    ? ['reed', 'flower-white']
+    : fixed
+      ? fixed.choices
+      : pocketDecor[pocket]
   if (choices.length === 0) return null
   const index = Math.min(
     choices.length - 1,

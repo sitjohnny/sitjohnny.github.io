@@ -11,11 +11,13 @@ import { QUEST_TEMPLATES } from '@/data/questTemplates'
 import { WARDENS } from '@/data/wardens'
 import { WORLD_SPAWN } from '@/data/worldConfig'
 import { createQuestBoardFromSeed } from '@/game/quests'
+import { emptySightings } from '@/game/sightings'
 import { SAVE_KEY } from '@/services/pokeapi/keys'
 import { NATIONAL_DEX_COUNT } from '@/services/pokeapi/keys'
 import type { QuestionBand } from '@/game/education/questionTypes'
 import type { BiomeId, Direction } from '@/types/map'
 import type {
+  BiomeSightings,
   DexData,
   DexEntry,
   EducationSettingsSave,
@@ -49,6 +51,10 @@ export function defaultWardensSave(): WardensSave {
   return { defeatedIds: [], master: false }
 }
 
+export function defaultSightings(): BiomeSightings {
+  return emptySightings()
+}
+
 export function defaultEducationSettings(): EducationSettingsSave {
   return {
     subjects: { science: false, world: false },
@@ -77,6 +83,7 @@ export function defaultLoadedSave(): LoadedSave {
   return {
     dex: {},
     explore: defaultExploreSave(),
+    sightings: defaultSightings(),
     team: defaultTeamSave(),
     wardens: defaultWardensSave(),
     quests: defaultQuestsSave(settings),
@@ -224,6 +231,37 @@ function sanitizeWardens(raw: unknown): { value: WardensSave; recovered: boolean
       typeof obj.master !== 'boolean' ||
       master !== obj.master,
   }
+}
+
+function sanitizeSightings(raw: unknown): {
+  value: BiomeSightings
+  recovered: boolean
+} {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { value: defaultSightings(), recovered: raw !== undefined }
+  }
+  const obj = raw as Record<string, unknown>
+  const value = defaultSightings()
+  let recovered = false
+  for (const key of Object.keys(obj)) {
+    if (!(BIOMES as ReadonlySet<string>).has(key)) recovered = true
+  }
+  for (const biome of BIOME_IDS) {
+    const list = obj[biome]
+    if (list === undefined) continue
+    if (!Array.isArray(list)) {
+      recovered = true
+      continue
+    }
+    for (const id of list) {
+      if (!isRosterSpecies(id) || value[biome].includes(id)) {
+        recovered = true
+        continue
+      }
+      value[biome].push(id)
+    }
+  }
+  return { value, recovered }
 }
 
 function sanitizeSettings(raw: unknown): {
@@ -377,6 +415,10 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
     if (obj.version === 3) {
       const explore = sanitizeExplore(data.explore)
       const exploreRecovered = !isExploreRawValid(data.explore)
+      // Pre-trail saves carry no sighting counts; every trail starts empty
+      // rather than inheriting Dex-wide catches.
+      const sightingsResult = sanitizeSightings(data.sightings)
+      const sightings = sightingsResult.value
       const settingsResult = sanitizeSettings(data.settings)
       const teamResult = sanitizeTeam(data.team, dex)
       const wardensResult = sanitizeWardens(data.wardens)
@@ -385,6 +427,7 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
         data: {
           dex,
           explore,
+          sightings,
           team: teamResult.value,
           wardens: wardensResult.value,
           quests: questsResult.value,
@@ -395,6 +438,7 @@ function parseToLoadedWithMeta(raw: string | null): LoadSaveResult {
           exploreRecovered ||
           teamResult.recovered ||
           wardensResult.recovered ||
+          sightingsResult.recovered ||
           questsResult.recovered ||
           settingsResult.recovered,
       }
@@ -415,8 +459,13 @@ export function loadSave(): LoadedSave {
   return loadSaveWithMeta().data
 }
 
-type SaveInput = Omit<LoadedSave, 'team' | 'wardens' | 'quests' | 'settings'> &
-  Partial<Pick<LoadedSave, 'team' | 'wardens' | 'quests' | 'settings'>>
+type SaveInput = Omit<
+  LoadedSave,
+  'team' | 'wardens' | 'quests' | 'settings' | 'sightings'
+> &
+  Partial<
+    Pick<LoadedSave, 'team' | 'wardens' | 'quests' | 'settings' | 'sightings'>
+  >
 
 function sanitizePersistInput(data: SaveInput): LoadedSave {
   const dexResult = sanitizeDex(data.dex)
@@ -425,6 +474,7 @@ function sanitizePersistInput(data: SaveInput): LoadedSave {
   return {
     dex,
     explore: sanitizeExplore(data.explore),
+    sightings: sanitizeSightings(data.sightings).value,
     team: sanitizeTeam(data.team, dex).value,
     wardens: sanitizeWardens(data.wardens).value,
     quests: sanitizeQuests(data.quests, settings).value,

@@ -3,6 +3,7 @@ import arenaUrl from '@/assets/overlays/forest-arena.svg'
 import lakeArenaUrl from '@/assets/overlays/lake-arena.jpg'
 import mountainArenaUrl from '@/assets/overlays/mountain-arena.jpg'
 import badgeUrl from '@/assets/overlays/trail-badge.png'
+import { LegendReward } from '@/components/duel/LegendReward'
 import { PixelButton } from '@/components/PixelButton'
 import { PokemonSprite } from '@/components/PokemonSprite'
 import { TeamSheet } from '@/components/dex/TeamSheet'
@@ -13,6 +14,7 @@ import { wardenPortrait } from '@/data/wardenArt'
 import { FOREST_WARDEN, wardenById, type WardenDef } from '@/data/wardens'
 import { effectiveness, tierFor } from '@/game/duel'
 import { useDuelFlow } from '@/hooks/useDuelFlow'
+import { prefersReducedMotion } from '@/hooks/useMapCamera'
 import { getPokemon } from '@/services/pokeapi/cache'
 import { useDexStore } from '@/store/dexStore'
 import { useDuelStore } from '@/store/duelStore'
@@ -356,28 +358,26 @@ function Arena({
   }
 
   return (
-    <div className="my-auto flex w-full max-w-sm flex-col gap-3">
-      <p className="mx-auto rounded-full border border-[#e9e2c4]/50 bg-[#0d160f]/85 px-3 py-1 font-[family-name:var(--font-label)] text-[10px] uppercase tracking-[0.12em] text-[#f5efd8]">
-        {biome.name} · Round {state.wardenIndex + 1} of 3
-      </p>
+    <div className="flex min-h-full w-full max-w-sm flex-col">
+      {/* The arena itself: no frame, no clipping — the biome backdrop is the
+          stage and each fighter stands on its clearing. Front sprites face
+          left, so the left fighter is mirrored and the right one is not:
+          both end up facing the centre and each other. */}
+      <div className="relative min-h-[340px] flex-1" data-testid="duel-field">
+        <p className="absolute left-1/2 top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e9e2c4]/50 bg-[#0d160f]/85 px-3 py-1 font-[family-name:var(--font-label)] text-[10px] uppercase tracking-[0.12em] text-[#f5efd8]">
+          {biome.name} · Round {state.wardenIndex + 1} of 3
+        </p>
 
-      {/* The duel field: both fighters on the arena, each plate on its own side. */}
-      <div
-        className="duel-field relative w-full overflow-hidden rounded-lg border-2 border-text/80 bg-[#0b140e]/20 shadow-[inset_0_0_44px_rgba(2,8,5,0.6)]"
-        data-testid="duel-field"
-      >
-        <div className="aspect-[5/4] w-full" aria-hidden="true" />
-
-        {/* Warden trainer on the ledge, as in the Forest Duel study. */}
+        {/* Warden trainer, standing behind the right-hand fighter. */}
         <img
           src={wardenPortrait(warden.id)}
           alt=""
           aria-hidden="true"
-          className="pixelated absolute right-[7%] top-0 h-14 w-auto drop-shadow-[0_2px_0_rgba(2,8,5,0.55)]"
+          className="pixelated absolute bottom-[136px] right-2 h-20 w-auto drop-shadow-[0_3px_0_rgba(2,8,5,0.55)]"
         />
 
-        {/* Warden side: plate top-left, lead Pokémon holding the right. */}
-        <div className="absolute left-2 top-2 w-[46%] rounded-md border-2 border-[#e9e2c4]/50 bg-[#0d160f]/90 px-2 py-1.5">
+        {/* Warden side: plate top-right, lead Pokémon lower-right. */}
+        <div className="absolute right-0 top-9 z-10 w-[47%] rounded-md border border-[#e9e2c4]/50 bg-[#0d160f]/88 px-2 py-1.5 text-right">
           <p className="font-[family-name:var(--font-label)] text-[9px] uppercase tracking-[0.12em] text-[#c9c2a4]">
             {ROLE_LABEL[state.wardenIndex]} · Warden
           </p>
@@ -398,10 +398,10 @@ function Arena({
             </span>
           </div>
         </div>
-        <div className="absolute right-1 top-[56px] -scale-x-100 drop-shadow-[0_3px_0_rgba(2,8,5,0.5)]">
+        <div className="absolute bottom-0 right-0 drop-shadow-[0_4px_0_rgba(2,8,5,0.5)]">
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-1/2 h-2 w-16 -translate-x-1/2 rounded-full bg-black/30 blur-[2px]"
+            className="absolute bottom-[22px] left-1/2 h-2 w-16 -translate-x-1/2 rounded-full bg-black/35 blur-[2px]"
           />
           <PokemonSprite
             pokemon={activePokemon}
@@ -411,16 +411,16 @@ function Arena({
           />
         </div>
 
-        <span className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 rounded-[4px] border-2 border-[#e9e2c4]/60 bg-[#0d160f]/90 px-2 py-1 font-[family-name:var(--font-numeral)] text-[13px] leading-none text-[#f5efd8]">
+        <span className="absolute bottom-[53px] left-1/2 z-10 -translate-x-1/2 rounded-[4px] border border-[#e9e2c4]/60 bg-[#0d160f]/90 px-2 py-1 font-[family-name:var(--font-numeral)] text-[13px] leading-none text-[#f5efd8]">
           VS
         </span>
 
-        {/* Player side: fighter on the left, plate lower-right. */}
+        {/* Player side: fighter lower-left, plate top-left. */}
         {playerPokemon ? (
-          <div className="absolute bottom-[18px] left-1 drop-shadow-[0_3px_0_rgba(2,8,5,0.5)]">
+          <div className="absolute bottom-0 left-0 -scale-x-100 drop-shadow-[0_4px_0_rgba(2,8,5,0.5)]">
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-1/2 h-2 w-16 -translate-x-1/2 rounded-full bg-black/30 blur-[2px]"
+              className="absolute bottom-[22px] left-1/2 h-2 w-20 -translate-x-1/2 rounded-full bg-black/35 blur-[2px]"
             />
             <PokemonSprite
               pokemon={playerPokemon}
@@ -430,7 +430,7 @@ function Arena({
             />
           </div>
         ) : null}
-        <div className="absolute bottom-2 right-2 w-[46%] rounded-md border-2 border-[#e9e2c4]/50 bg-[#0d160f]/90 px-2 py-1.5">
+        <div className="absolute left-0 top-9 z-10 w-[47%] rounded-md border border-[#e9e2c4]/50 bg-[#0d160f]/88 px-2 py-1.5">
           <p className="font-[family-name:var(--font-label)] text-[9px] uppercase tracking-[0.12em] text-[#c9c2a4]">
             You
           </p>
@@ -438,12 +438,7 @@ function Arena({
             {playerPokemon?.name ?? 'Your team'}
           </p>
           <div className="mt-1 flex items-center justify-between gap-1">
-            <Hearts
-              count={state.playerHearts}
-              max={3}
-              label="Your hearts"
-              tone="player"
-            />
+            <Hearts count={state.playerHearts} max={3} label="Your hearts" tone="player" />
             <span className="flex shrink-0 gap-0.5">
               {playerPokemon?.types.map((type) => (
                 <MiniType key={type} type={type} />
@@ -453,59 +448,80 @@ function Arena({
         </div>
       </div>
 
-      {state.stage === 'choose' ? (
-        <div className="gba-dialog p-3">
-          <TeamChoice onChoose={flow.chooseMember} />
-        </div>
-      ) : null}
-
-      {state.stage === 'question' ||
-      state.stage === 'feedback' ||
-      state.stage === 'attack' ? (
-        <div className="gba-dialog flex flex-col gap-3 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-[family-name:var(--font-label)] text-[12px] text-muted">
-              {member ? `${member.name} answers` : 'Answer'}
-            </p>
-            <p className="font-[family-name:var(--font-label)] text-[12px] text-muted">
-              {warden.name} · {ROLE_LABEL[state.wardenIndex]}
-            </p>
+      {/* Prompt tray: low on the screen and compact, so the arena keeps the height. */}
+      <div className="relative z-20 mt-2 shrink-0">
+        {state.stage === 'choose' ? (
+          <div className="gba-dialog p-3">
+            <TeamChoice onChoose={flow.chooseMember} />
           </div>
-          {state.question ? (
-            <QuestionBody
-              key={state.question.factKey}
-              question={state.question}
-              feedback={state.feedback}
-              onSubmit={flow.submitAnswer}
-            />
-          ) : null}
-          {state.stage === 'attack' && state.attack ? (
-            <p
-              aria-live="polite"
-              className="rounded-md border-2 border-text bg-dominant px-3 py-2 font-[family-name:var(--font-label)] text-[13px] leading-[1.4] text-text"
-            >
-              {state.attack.tier === 'super'
-                ? 'Super effective! 2 hearts.'
-                : state.attack.damage === 0
-                  ? 'No effect — try another teammate!'
-                  : state.attack.tier === 'resist'
-                    ? 'Not very effective… 1 heart.'
-                    : 'A solid hit! 1 heart.'}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+        ) : null}
+
+        {state.stage === 'question' ||
+        state.stage === 'feedback' ||
+        state.stage === 'attack' ? (
+          <div className="gba-dialog flex flex-col gap-2 p-3 shadow-[0_-3px_0_rgba(26,51,36,0.3)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-[family-name:var(--font-label)] text-[11px] text-muted">
+                {member ? `${member.name} answers` : 'Answer'}
+              </p>
+              <p className="font-[family-name:var(--font-label)] text-[11px] text-muted">
+                {warden.name} · {ROLE_LABEL[state.wardenIndex]}
+              </p>
+            </div>
+            {state.question ? (
+              <QuestionBody
+                key={state.question.factKey}
+                question={state.question}
+                feedback={state.feedback}
+                onSubmit={flow.submitAnswer}
+              />
+            ) : null}
+            {/* No extra attack callout: QuestionBody's feedback line already
+                states the effectiveness once, during both feedback and attack. */}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
 
 function Result({ flow, warden }: { flow: ReturnType<typeof useDuelFlow>; warden: WardenDef }) {
   const result = useDuelStore((state) => state.result)
+  const reward = useDuelStore((state) => state.reward)
   const lurePending = useProgressStore((state) => state.quests.lurePending)
   const win = result === 'win'
   const badgeShort = warden.badgeName.replace(/ Badge$/, '')
+  const reduce = prefersReducedMotion()
+  // The card fades itself out, then the legendary card takes its place, so the
+  // badge and the reward read as one continuous moment instead of a hard cut.
+  const [leaving, setLeaving] = useState(false)
+
+  useEffect(() => {
+    if (!leaving) return
+    const timer = window.setTimeout(
+      () => useDuelStore.getState().showReward(),
+      reduce ? 0 : 140,
+    )
+    return () => window.clearTimeout(timer)
+  }, [leaving, reduce])
+
+  function continueFromWin() {
+    if (!reward) {
+      flow.close()
+      return
+    }
+    if (reduce) {
+      useDuelStore.getState().showReward()
+      return
+    }
+    setLeaving(true)
+  }
+
   return (
-    <div className="gba-dialog my-auto w-full max-w-sm p-5 text-center">
+    <div
+      className="duel-result-card gba-dialog my-auto w-full max-w-sm p-5 text-center"
+      data-leaving={leaving}
+    >
       <img
         src={badgeUrl}
         alt={win ? warden.badgeName : ''}
@@ -533,7 +549,12 @@ function Result({ flow, warden }: { flow: ReturnType<typeof useDuelFlow>; warden
       ) : null}
       <div className="mt-5 flex flex-col gap-2">
         {win ? (
-          <PixelButton variant="primary" className="w-full" onClick={flow.close}>
+          <PixelButton
+            variant="primary"
+            className="w-full"
+            disabled={leaving}
+            onClick={continueFromWin}
+          >
             Continue
           </PixelButton>
         ) : (
@@ -551,22 +572,27 @@ function Result({ flow, warden }: { flow: ReturnType<typeof useDuelFlow>; warden
   )
 }
 
+/**
+ * Each arena's own art, positioned so the clearing sits under the fighters.
+ * The stone ring is drawn low in its 720×1280 plate, so the Mountain art is
+ * lifted and slightly zoomed rather than letting Rook fight in the trees.
+ */
+const ARENA_ART: Record<BiomeId, { url: string; size: string; position: string }> = {
+  forest: { url: arenaUrl, size: 'cover', position: 'center bottom' },
+  lake: { url: lakeArenaUrl, size: 'cover', position: 'center 46%' },
+  mountain: { url: mountainArenaUrl, size: 'auto 110%', position: 'center 60%' },
+}
+
 /** Biome arena: each trail fights on its own ground. */
 function arenaStyle(warden: WardenDef): CSSProperties {
-  if (warden.biome === 'forest') {
-    return {
-      // Prototype arena art, with its vignette instead of a flat green
-      // wash so the field reads behind the battle cards.
-      backgroundImage: `radial-gradient(ellipse at 50% 43%, transparent 34%, rgba(2, 8, 5, 0.55) 100%), url(${arenaUrl})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center bottom',
-    }
-  }
-  const art = warden.biome === 'lake' ? lakeArenaUrl : mountainArenaUrl
+  const art = ARENA_ART[warden.biome]
   return {
-    backgroundImage: `radial-gradient(ellipse at 50% 44%, transparent 44%, rgba(2, 8, 5, 0.5) 100%), url(${art})`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
+    // Prototype vignette over the biome plate so the plates and sprites read.
+    backgroundImage: `radial-gradient(ellipse at 50% 43%, transparent 34%, rgba(2, 8, 5, 0.55) 100%), url(${art.url})`,
+    backgroundSize: `cover, ${art.size}`,
+    backgroundPosition: `center, ${art.position}`,
+    backgroundRepeat: 'no-repeat',
+    backgroundColor: '#0b140e',
   }
 }
 
@@ -574,6 +600,7 @@ function arenaStyle(warden: WardenDef): CSSProperties {
 export function DuelOverlay() {
   const stage = useDuelStore((state) => state.stage)
   const wardenId = useDuelStore((state) => state.wardenId)
+  const reward = useDuelStore((state) => state.reward)
   const flow = useDuelFlow()
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
@@ -596,7 +623,11 @@ export function DuelOverlay() {
 
   const labelledBy = stage === 'intro' ? 'duel-intro-heading' : 'duel-stage-heading'
   const heading =
-    stage === 'intro' ? `${biome.name} Duel with ${warden.name}` : `${biome.name} Duel`
+    stage === 'intro'
+      ? `${biome.name} Duel with ${warden.name}`
+      : stage === 'reward'
+        ? `${biome.name} legendary reward`
+        : `${biome.name} Duel`
 
   if (stage === 'idle') return null
   const showArena = stage !== 'intro' && stage !== 'result' && stage !== 'error'
@@ -609,7 +640,7 @@ export function DuelOverlay() {
       aria-labelledby={labelledBy}
       tabIndex={-1}
       data-arena={showArena ? warden.biome : undefined}
-      className="encounter-scrim fixed inset-0 z-30 flex flex-col items-center overflow-y-auto overscroll-contain bg-cover bg-center px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(16px,env(safe-area-inset-top))]"
+      className="encounter-scrim fixed inset-0 z-30 flex flex-col items-center overflow-y-auto overscroll-contain px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))]"
       style={showArena ? arenaStyle(warden) : undefined}
     >
       <h2 id={labelledBy} className="sr-only">
@@ -619,6 +650,8 @@ export function DuelOverlay() {
         <Intro flow={flow} warden={warden} />
       ) : stage === 'result' ? (
         <Result flow={flow} warden={warden} />
+      ) : stage === 'reward' && reward ? (
+        <LegendReward reward={reward} warden={warden} onContinue={flow.close} />
       ) : stage === 'error' ? (
         <div className="gba-dialog my-auto w-full max-w-sm p-4">
           <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-text">

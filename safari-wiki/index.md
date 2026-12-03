@@ -26,6 +26,7 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 - [ADR 0004: Wardens gate biomes](adr/0004-wardens-gate-biomes.md)
 - [ADR 0005: Asset sourcing](adr/0005-asset-sourcing.md)
 - [ADR 0006: Analytics identifier without a consent banner](adr/0006-analytics-identifier-without-consent-banner.md)
+- [ADR 0007: A won duel hands over a legendary](adr/0007-won-duel-hands-over-a-legendary.md)
 
 ## Prototypes
 

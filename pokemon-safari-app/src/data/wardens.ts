@@ -8,6 +8,13 @@ export type WardenTeamMember = {
 
 export type WardenId = 'forest-warden' | 'lake-warden' | 'mountain-warden'
 
+/**
+ * Catches that call a Warden. One number for every biome: the trail HUD caps
+ * out at the same value wherever the player stands, so moving on after a win
+ * never restarts the bar against a different requirement.
+ */
+export const WARDEN_CATCH_THRESHOLD = 30
+
 /** `team` is ordered lead → ace and must contain exactly three members. */
 export type WardenDef = {
   id: WardenId
@@ -38,7 +45,7 @@ export const WARDENS: readonly WardenDef[] = [
       { speciesId: 3, hearts: 3 }, // Venusaur
     ],
     tile: WARDEN_TILE,
-    catchThreshold: 10,
+    catchThreshold: WARDEN_CATCH_THRESHOLD,
     badgeName: 'Green Trail Badge',
     intro: 'This trail is older than the trees. Show me you can read it.',
     win: 'The green trail is yours. The Lake road opens behind me.',
@@ -56,7 +63,7 @@ export const WARDENS: readonly WardenDef[] = [
       { speciesId: 130, hearts: 3 }, // Gyarados
     ],
     tile: WARDEN_TILE,
-    catchThreshold: 20,
+    catchThreshold: WARDEN_CATCH_THRESHOLD,
     badgeName: 'Blue Trail Badge',
     intro: 'The lake remembers every ripple. Show me you can read the water.',
     win: 'The blue trail is yours. The mountain road rises beyond the shore.',
@@ -74,7 +81,7 @@ export const WARDENS: readonly WardenDef[] = [
       { speciesId: 95, hearts: 3 }, // Onix
     ],
     tile: WARDEN_TILE,
-    catchThreshold: 30,
+    catchThreshold: WARDEN_CATCH_THRESHOLD,
     badgeName: 'Stone Trail Badge',
     intro: 'The mountain has stood longer than any of us. Show me you can read the stone.',
     win: 'The stone trail is yours. You have walked the whole Safari.',

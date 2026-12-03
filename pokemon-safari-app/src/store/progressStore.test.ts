@@ -172,6 +172,30 @@ describe('Warden rewards', () => {
   })
 })
 
+describe('Trail sightings', () => {
+  it('counts a species once per trail and persists each trail separately', () => {
+    useProgressStore.getState().recordSighting('forest', 1)
+    useProgressStore.getState().recordSighting('forest', 1)
+    useProgressStore.getState().recordSighting('lake', 7)
+
+    expect(useProgressStore.getState().sightings).toEqual({
+      forest: [1],
+      lake: [7],
+      mountain: [],
+    })
+
+    useProgressStore.getState().flushNow()
+    expect(loadSave().sightings).toEqual({ forest: [1], lake: [7], mountain: [] })
+
+    resetProgressStoreForTests()
+    expect(useProgressStore.getState().sightings).toEqual({
+      forest: [1],
+      lake: [7],
+      mountain: [],
+    })
+  })
+})
+
 describe('Field Quest progress', () => {
   it('increments a matching catch-type quest and clamps at its target', () => {
     setQuests([

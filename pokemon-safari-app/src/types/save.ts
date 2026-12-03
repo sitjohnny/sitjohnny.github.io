@@ -13,6 +13,9 @@ export type DexEntry = {
 
 export type DexData = Record<string, DexEntry>
 
+/** Species caught on each trail; the Warden gate counts one trail at a time. */
+export type BiomeSightings = Record<BiomeId, number[]>
+
 export type ExploreSave = {
   x: number
   y: number
@@ -77,6 +80,7 @@ export type SaveEnvelopeV3 = {
   data: {
     dex: DexData
     explore: ExploreSave
+    sightings: BiomeSightings
     team: TeamSave
     wardens: WardensSave
     quests: QuestsSave

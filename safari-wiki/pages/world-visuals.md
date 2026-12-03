@@ -7,7 +7,7 @@ updated: 2026-12-03
 
 ## Today
 
-Three biomes, each rendered from the same three 16×16 tiles (ground, grass, obstacle) recoloured with its own ramp: Forest green, Lake sand and water, Mountain rock and snow. The trailhead and props carry the rest of the read: reeds, lilies, and cattails at the lake; pines, moss rock, and snow-capped rock on the mountain. Terrain is still pure noise; the habitat pockets that bias encounters are invisible.
+Three biomes share one family of 16×16 project terrain tiles and differ by palette and props: Forest green with a full tall-grass encounter tile, Lake Pokémon sand around a real body of water, Mountain grey rock and snow. The Lake sand and water and the Lake/Mountain obstacle tiles are FireRed/LeafGreen crops (sand tile, rippled water tile, grey rock cluster, grey boulder), and the Forest patch fills its whole tile with the FRLG tall-grass tuft over darkened project ground, so a walkable patch and an impassable tile each read as real ground. The water tile carries the FRLG wave arcs, so a lake reads as water rather than flat blue. Lake water is a low-frequency field plus a guaranteed pond beside spawn, and the sand ring next to a water tile grows reeds and pale flowers. Decor draws at source aspect in a second pass: trees, pines, flowers, mushrooms, rocks, and reeds keep their GBA silhouettes. Trees, pines, and both rock props occupy their tile, so the Mountain's height is something to walk around rather than through. Terrain is still pure noise; the habitat pockets that bias encounters are invisible.
 
 ## Goal
 
@@ -65,7 +65,7 @@ single location label.
 - 16×16 pixel art, nearest-neighbor, matching the existing tiles.
 - Deterministic from the world seed; props must not flicker as chunks evict.
 - Canvas-drawn; no DOM node per prop.
-- Props are decorative: they must not change walkability or encounter eligibility in the first slice.
+- Props never change encounter eligibility. Trees, pines, moss rocks, and snow rocks block their tile; flowers, mushrooms, reeds, cattails, lilies, stumps, signs, and the ranger post stay walkable.
 - Type affinity layers on top of the existing habitat weighting; it never empties a rarity pool.
 
 ## Asset policy
@@ -87,6 +87,8 @@ The project must remain non-commercial: no paywalls, ads, or asset resale.
 - **Mountain** (spec only): Ekat99 All Cliffs / Snowpoint; Magiscarf Crystal Caves; J-Treecko252 Rock Tiles.
 
 Each candidate's page must be checked for credit and edit terms before import. The index is a meta-list, not a license.
+
+**Shipped instead:** the terrain fields are the project's own smooth tiles; the discrete props (trees, pines, flowers, mushrooms, rocks, reeds) and the three composited tile sprites use FireRed/LeafGreen sheet 3870 (ripped by Hoeloe), recorded in `ASSET-SOURCES.md` and both `ATTRIBUTION.md` files. This is the ripped-tileset path in ADR 0005, item 3; the fan-pack candidates above are kept for future landmark work.
 
 ## Open
 

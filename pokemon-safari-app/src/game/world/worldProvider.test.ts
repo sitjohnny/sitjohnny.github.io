@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BIOMES } from '@/data/biomes'
 import { CHUNK_SIZE, WORLD_SEED } from '@/data/worldConfig'
 import { tileIdAt } from './generateChunk'
 import { createChunkCache, worldToChunk } from './chunkCache'
@@ -73,7 +74,8 @@ describe('WorldProvider', () => {
         const t = world.tileAt(x, y)
         if (t === 'grass') {
           expect(world.isGrass(x, y)).toBe(true)
-          expect(world.isWalkable(x, y)).toBe(true)
+          // Walkable unless a solid prop stands on the tile.
+          expect(world.isWalkable(x, y)).toBe(!world.isBlocked(x, y))
           foundGrass = true
         }
         if (t === 'obstacle') {
@@ -83,6 +85,21 @@ describe('WorldProvider', () => {
       }
     }
     expect(foundGrass || foundBlocked).toBe(true)
+  })
+
+  it('trees and rocks block the tile they stand on', () => {
+    const world = createWorld({ biome: 'mountain', seed: BIOMES.mountain.seed })
+    let found = false
+    for (let y = -40; y <= 40 && !found; y++) {
+      for (let x = -40; x <= 40 && !found; x++) {
+        if (!world.isBlocked(x, y)) continue
+        const tile = world.tileAt(x, y)
+        expect(tile === 'ground' || tile === 'grass').toBe(true)
+        expect(world.isWalkable(x, y)).toBe(false)
+        found = true
+      }
+    }
+    expect(found).toBe(true)
   })
 
   it('ensureAround warms neighborhood and bounds cache size', () => {

@@ -326,7 +326,7 @@ describe('DATA-03 config surface', () => {
     expect(pocketTypes.meadow).toEqual(['bug', 'grass', 'fairy'])
     expect(pocketTypes.woodland).toEqual(['bug', 'grass', 'poison'])
     expect(pocketTypes.canopy).toEqual(['flying', 'bug', 'grass'])
-    expect(pocketDecor.wetland).toEqual(['reed', 'lily', 'cattail'])
+    expect(pocketDecor.wetland).toEqual(['reed', 'flower-white', 'tree'])
     expect(pocketDecor.meadow).toEqual([
       'flower-red',
       'flower-blue',
@@ -336,9 +336,9 @@ describe('DATA-03 config surface', () => {
       'stump',
       'mushroom-red',
       'mushroom-brown',
-      'fern',
+      'tree',
     ])
-    expect(pocketDecor.canopy).toEqual(['fern', 'moss-rock'])
+    expect(pocketDecor.canopy).toEqual(['tree', 'moss-rock', 'mushroom-brown'])
     for (const pocket of ['wetland', 'meadow', 'woodland', 'canopy'] as const) {
       expect(decorDensity[pocket]).toBeGreaterThan(0)
       expect(decorDensity[pocket]).toBeLessThan(1)

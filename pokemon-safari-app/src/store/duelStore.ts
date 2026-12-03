@@ -3,6 +3,7 @@ import { duelConfig } from '@/data/duelConfig'
 import { WARDENS, wardenById } from '@/data/wardens'
 import type { EffectivenessTier } from '@/game/duel'
 import type { EducationQuestion } from '@/game/education/questionTypes'
+import type { BiomeId } from '@/types/map'
 
 export type DuelStage =
   | 'idle'
@@ -12,7 +13,14 @@ export type DuelStage =
   | 'feedback'
   | 'attack'
   | 'result'
+  | 'reward'
   | 'error'
+
+/** The legendary a won duel hands over, plus the trail that opened with it. */
+export type DuelReward = {
+  speciesId: number
+  openedTrailId: BiomeId | null
+}
 
 export type DuelAttack = {
   multiplier: number
@@ -32,6 +40,7 @@ type DuelState = {
   feedback: { ok: boolean; message: string } | null
   attack: DuelAttack | null
   result: 'win' | 'lose' | null
+  reward: DuelReward | null
   lastFactKey: string | null
   start: (wardenId: string, team: number[]) => void
   begin: () => void
@@ -43,6 +52,8 @@ type DuelState = {
   toAttack: () => void
   /** Returns the terminal result when this answer ended the duel. */
   advance: () => 'win' | 'lose' | null
+  /** Move from the win result to the legendary card; ignored without a reward. */
+  showReward: () => void
   retry: () => void
   fail: () => void
   close: () => void
@@ -61,6 +72,7 @@ function initialState() {
     feedback: null as { ok: boolean; message: string } | null,
     attack: null as DuelAttack | null,
     result: null as 'win' | 'lose' | null,
+    reward: null as DuelReward | null,
     lastFactKey: null as string | null,
   }
 }
@@ -158,6 +170,12 @@ export const useDuelStore = create<DuelState>((set, get) => ({
       })
     }
     return null
+  },
+
+  showReward: () => {
+    const state = get()
+    if (state.stage !== 'result' || !state.reward) return
+    set({ stage: 'reward' })
   },
 
   retry: () => {
