@@ -410,3 +410,15 @@ Append-only history. Newest entries at the bottom.
 
 - Nothing under `safari-wiki/prototypes/` is tracked any more. `.gitignore` ignores the whole folder instead of naming the studies a page cites, and the 69 committed files are removed from the index while staying on this machine.
 - The studies are still the evidence behind the specs — `2026-12-02-trails-prototype-mobile-hud.md` cites the Habitats and Biomes code and screenshots — so those links now resolve only where the folder exists. The index entry and the folder's README keep the convention: a study is throwaway, and whatever settles is written up in `pages/`, `specs/`, or `adr/`.
+
+## [2026-12-03] change | The question bank doubles to 240
+
+- Each subject and band held 30 questions, and the picker's only guard is skipping the immediately previous fact key, so a session met the same Science or World prompt again quickly.
+- Added 30 questions per subject per band in the existing row format: Science gains more living things, earth and space, matter and energy, and health prompts; World gains maps, geography, community, and cultures prompts. Sprout stays the simpler wording and Explorer the grade 3–4 one.
+- The bank is now 120 per subject, 60 per band, with no repeated prompt or repeated option within a question. Selection logic is unchanged: the immediate-repeat exclusion is still the only guard, so a long session can still meet a question twice after other questions intervene.
+
+## [2026-12-03] change | Recently asked questions are skipped
+
+- The picker only excluded the immediately previous fact key, so with 60 questions in a band a run of encounters still met the same prompt again after one or two others.
+- `selectBankQuestion` now also skips a recent window: the last 40 Science and World fact keys, kept beside the adaptive stats in `EDU_STATS_KEY` (old envelopes read as an empty window; facts and the window survive each other's writes). Both the encounter and duel flows pass the window in and remember the question they served. Math and spelling are untouched.
+- The pools narrow rather than fail: band without repeat or recent, band without repeat only, same across the subject's bands, then the untouched band, so a window covering a whole band still serves a question. The window sits in `bankRecencyWindow` in `src/data/educationConfig.ts`, below a band's 60 to keep fresh questions available.

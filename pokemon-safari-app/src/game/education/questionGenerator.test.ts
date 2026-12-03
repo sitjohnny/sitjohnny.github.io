@@ -34,6 +34,16 @@ function isMathCategory(
   )
 }
 
+function seededRng(seedValue: number): Rng {
+  let seed = seedValue >>> 0
+  return {
+    next() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 4294967296
+    },
+  }
+}
+
 function stubRng(values: number[]): Rng {
   let i = 0
   return {
@@ -153,5 +163,24 @@ describe('nextEducationQuestion', () => {
   it('defaults to spelling-disabled when options omitted', () => {
     const q = nextEducationQuestion(stubRng([0, 0.1, 0]), {}, 'common', null)
     expect(isMathCategory(q.category)).toBe(true)
+  })
+
+  it('never repeats a bank question while the recent window covers the draws', () => {
+    const rng = seededRng(20261203)
+    const recent: string[] = []
+    let bankDraws = 0
+    for (let i = 0; i < 40; i += 1) {
+      const question = nextEducationQuestion(rng, {}, 'common', null, {
+        spellingEnabled: false,
+        subjects: { science: true, world: true },
+        questionLevel: 'sprout',
+        recentBankFactKeys: recent,
+      })
+      if (question.category !== 'science' && question.category !== 'world') continue
+      bankDraws += 1
+      expect(recent, question.factKey).not.toContain(question.factKey)
+      recent.push(question.factKey)
+    }
+    expect(bankDraws).toBeGreaterThan(10)
   })
 })

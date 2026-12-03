@@ -28,6 +28,12 @@ export const levelDigitPairs: Record<
   6: [3, 3],
 }
 
+/**
+ * Science/World bank: how many recently asked questions are skipped. Smaller
+ * than one band's pool (60), so a fresh question is always available.
+ */
+export const bankRecencyWindow = 40
+
 export const DEFAULT_MATH_EDUCATION_SETTINGS = {
   operators: {
     addition: true,

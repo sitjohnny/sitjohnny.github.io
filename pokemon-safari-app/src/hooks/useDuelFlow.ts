@@ -4,10 +4,15 @@ import { duelConfig } from '@/data/duelConfig'
 import { wardenById } from '@/data/wardens'
 import { damageFor, effectiveness, tierFor, TIER_COPY } from '@/game/duel'
 import { pickLegendary } from '@/game/legendaryAward'
-import { loadAdaptiveStats } from '@/game/education/adaptiveStore'
+import {
+  loadAdaptiveStats,
+  loadRecentBankFactKeys,
+  rememberBankFactKey,
+} from '@/game/education/adaptiveStore'
 import { validateAnswer } from '@/game/education/answerValidator'
 import { loadMathEducationSettings } from '@/game/education/mathSettings'
 import { nextEducationQuestion } from '@/game/education/questionGenerator'
+import type { EducationQuestion } from '@/game/education/questionTypes'
 import { getPokemon } from '@/services/pokeapi/cache'
 import { useDexStore } from '@/store/dexStore'
 import { useDuelStore, type DuelAttack } from '@/store/duelStore'
@@ -110,6 +115,13 @@ function rewardWin() {
   }
 }
 
+/** Bank subjects join the recency window; math and spelling do not. */
+function rememberBankQuestion(question: EducationQuestion): void {
+  if (question.category === 'science' || question.category === 'world') {
+    rememberBankFactKey(question.factKey)
+  }
+}
+
 function questionFor(memberSpeciesId: number, wardenSpeciesId: number): boolean {
   const state = useDuelStore.getState()
   try {
@@ -130,8 +142,10 @@ function questionFor(memberSpeciesId: number, wardenSpeciesId: number): boolean 
       mathSettings: loadMathEducationSettings(),
       subjects: settings.subjects,
       questionLevel: settings.questionLevel,
+      recentBankFactKeys: loadRecentBankFactKeys(),
     },
   )
+  rememberBankQuestion(question)
   const memberIndex = state.team.indexOf(memberSpeciesId)
   state.choose(memberIndex, question)
   return true

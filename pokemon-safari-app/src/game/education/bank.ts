@@ -47,9 +47,18 @@ function pickUniform<T>(rng: Rng, values: readonly T[]): T {
   return values[index]!
 }
 
+function factKeyOf(question: BankQuestion): string {
+  return `bank:${question.id}`
+}
+
 /**
- * Filters by subject and band, preferring an immediate-repeat-free question.
- * Falls back to the same subject across bands, then throws on an empty bank.
+ * Filters by subject and band, skipping the immediate repeat and every key in
+ * the recent window so a session rarely meets the same prompt twice.
+ *
+ * The pools narrow in order: the band with the immediate repeat and the recent
+ * window excluded, the band with only the immediate repeat excluded, the same
+ * two across the subject's bands, then the untouched band. A window that covers
+ * a whole band therefore still returns a question. Throws on an empty bank.
  */
 export function selectBankQuestion(
   rng: Rng,
@@ -57,6 +66,7 @@ export function selectBankQuestion(
   subject: BankSubject,
   band: QuestionBand,
   excludeFactKey?: string | null,
+  recentFactKeys: readonly string[] = [],
 ): BankEducationQuestion {
   const subjectQuestions = bank.filter((question) => question.subject === subject)
   if (subjectQuestions.length === 0) {
@@ -64,9 +74,18 @@ export function selectBankQuestion(
   }
   const inBand = subjectQuestions.filter((question) => question.band === band)
   const primary = inBand.length > 0 ? inBand : subjectQuestions
-  const withoutRepeat = primary.filter(
-    (question) => `bank:${question.id}` !== excludeFactKey,
-  )
-  const pool = withoutRepeat.length > 0 ? withoutRepeat : primary
+  const recent = new Set(recentFactKeys)
+  const notImmediate = (question: BankQuestion) => factKeyOf(question) !== excludeFactKey
+  const notRecent = (question: BankQuestion) => !recent.has(factKeyOf(question))
+
+  const pools: readonly (readonly BankQuestion[])[] = [
+    primary.filter((question) => notImmediate(question) && notRecent(question)),
+    primary.filter(notImmediate),
+    subjectQuestions.filter((question) => notImmediate(question) && notRecent(question)),
+    subjectQuestions.filter(notImmediate),
+    primary,
+    subjectQuestions,
+  ]
+  const pool = pools.find((candidate) => candidate.length > 0) ?? subjectQuestions
   return toEducationQuestion(pickUniform(rng, pool))
 }

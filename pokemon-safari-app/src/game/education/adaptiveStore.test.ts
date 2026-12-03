@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CACHE_KEY, EDU_STATS_KEY, SAVE_KEY } from '@/services/pokeapi/keys'
+import { bankRecencyWindow } from '@/data/educationConfig'
 import {
   loadAdaptiveStats,
+  loadRecentBankFactKeys,
   persistAdaptiveStats,
   recordAttempt,
+  rememberBankFactKey,
   resetAdaptiveStatsForTests,
 } from './adaptiveStore'
 
@@ -118,5 +121,38 @@ describe('adaptiveStore (DATA-04, D-16)', () => {
     ).toThrow('disk exploded')
     assertNeighborKeysUntouched()
     vi.restoreAllMocks()
+  })
+
+  it('rememberBankFactKey keeps a capped, de-duplicated window', () => {
+    for (let i = 0; i < bankRecencyWindow + 5; i += 1) {
+      rememberBankFactKey(`bank:q-${i}`)
+    }
+    const keys = loadRecentBankFactKeys()
+    expect(keys).toHaveLength(bankRecencyWindow)
+    expect(keys[0]).toBe('bank:q-5')
+    expect(keys[keys.length - 1]).toBe(`bank:q-${bankRecencyWindow + 4}`)
+
+    rememberBankFactKey('bank:q-10')
+    const moved = loadRecentBankFactKeys()
+    expect(moved[moved.length - 1]).toBe('bank:q-10')
+    expect(moved.filter((key) => key === 'bank:q-10')).toHaveLength(1)
+    assertNeighborKeysUntouched()
+  })
+
+  it('persistAdaptiveStats preserves the recent bank window', () => {
+    rememberBankFactKey('bank:sci-sprout-001')
+    persistAdaptiveStats(recordAttempt({}, '7x8', true))
+
+    expect(loadRecentBankFactKeys()).toEqual(['bank:sci-sprout-001'])
+    expect(loadAdaptiveStats()).toEqual({ '7x8': { correct: 1, incorrect: 0 } })
+    assertNeighborKeysUntouched()
+  })
+
+  it('ignores malformed recent bank entries', () => {
+    localStorage.setItem(
+      EDU_STATS_KEY,
+      JSON.stringify({ version: 1, facts: {}, recentBankKeys: [1, 'junk', 'bank:ok'] }),
+    )
+    expect(loadRecentBankFactKeys()).toEqual(['bank:ok'])
   })
 })

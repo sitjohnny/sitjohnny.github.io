@@ -177,6 +177,8 @@ export type NextQuestionOptions = {
   spellingEnabled?: boolean
   mathSettings?: MathEducationSettings
   bank?: readonly BankQuestion[]
+  /** `bank:` fact keys asked recently; skipped while the band has fresher ones. */
+  recentBankFactKeys?: readonly string[]
 }
 
 function mathQuestion(
@@ -232,6 +234,7 @@ export function nextEducationQuestion(
       subject,
       options?.questionLevel ?? 'sprout',
       excludeFactKey,
+      options?.recentBankFactKeys ?? [],
     )
   } catch {
     return mathQuestion(rng, stats, rarity, excludeFactKey ?? null, mathSettings)

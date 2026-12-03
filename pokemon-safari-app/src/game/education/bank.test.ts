@@ -19,10 +19,10 @@ function questionFor(
 }
 
 describe('Science and World question bank', () => {
-  it('has 120 questions with 30 in each subject and band', () => {
-    expect(QUESTION_BANK).toHaveLength(120)
-    expect(SCIENCE_QUESTIONS).toHaveLength(60)
-    expect(WORLD_QUESTIONS).toHaveLength(60)
+  it('has 240 questions with 60 in each subject and band', () => {
+    expect(QUESTION_BANK).toHaveLength(240)
+    expect(SCIENCE_QUESTIONS).toHaveLength(120)
+    expect(WORLD_QUESTIONS).toHaveLength(120)
     for (const subject of SUBJECTS) {
       for (const band of BANDS) {
         expect(
@@ -30,7 +30,7 @@ describe('Science and World question bank', () => {
             (question) => question.subject === subject && question.band === band,
           ),
           `${subject} ${band}`,
-        ).toHaveLength(30)
+        ).toHaveLength(60)
       }
     }
   })
@@ -41,7 +41,7 @@ describe('Science and World question bank', () => {
     for (const subject of SUBJECTS) {
       for (const band of BANDS) {
         const prefix = subject === 'science' ? 'sci' : 'world'
-        for (let i = 1; i <= 30; i += 1) {
+        for (let i = 1; i <= 60; i += 1) {
           expect(ids).toContain(
             `${prefix}-${band}-${String(i).padStart(3, '0')}`,
           )
@@ -88,6 +88,40 @@ describe('selectBankQuestion', () => {
       `bank:${excluded.id}`,
     )
     expect(question.factKey).not.toBe(`bank:${excluded.id}`)
+  })
+
+  it('skips every fact key in the recent window', () => {
+    const band = QUESTION_BANK.filter(
+      (question) => question.subject === 'science' && question.band === 'sprout',
+    )
+    const recent = band.slice(0, band.length - 1).map((question) => `bank:${question.id}`)
+    const question = selectBankQuestion(
+      { next: () => 0 },
+      QUESTION_BANK,
+      'science',
+      'sprout',
+      null,
+      recent,
+    )
+    expect(question.factKey).toBe(`bank:${band[band.length - 1]!.id}`)
+  })
+
+  it('still returns a band question when the recent window covers it all', () => {
+    const band = QUESTION_BANK.filter(
+      (question) => question.subject === 'world' && question.band === 'explorer',
+    )
+    const recent = band.map((question) => `bank:${question.id}`)
+    const question = selectBankQuestion(
+      { next: () => 0 },
+      QUESTION_BANK,
+      'world',
+      'explorer',
+      null,
+      recent,
+    )
+    expect(question.subject).toBe('world')
+    expect(question.band).toBe('explorer')
+    expect(recent).toContain(question.factKey)
   })
 
   it('falls back to the subject across bands when the band is empty', () => {

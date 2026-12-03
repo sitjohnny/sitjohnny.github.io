@@ -1,11 +1,12 @@
 /**
- * Namespaced, versioned localStorage adapter for per-fact math progress (D-16).
+ * Namespaced, versioned localStorage adapter for education progress (D-16).
  *
  * This is the only education module allowed to touch a browser global. It may
  * read and write `EDU_STATS_KEY` and nothing else — never the poke-cache or
  * player save, and never a blanket clear of all origin storage.
  */
 
+import { bankRecencyWindow } from '@/data/educationConfig'
 import { EDU_STATS_KEY } from '@/services/pokeapi/keys'
 import type { AdaptiveStats, FactStat } from './questionTypes'
 
@@ -14,6 +15,8 @@ export const EDU_STATS_SCHEMA_VERSION = 1
 type EduStatsEnvelope = {
   version: number
   facts: AdaptiveStats
+  /** `bank:` fact keys asked most recently, oldest first. */
+  recentBankKeys: string[]
 }
 
 function isQuotaError(e: unknown): boolean {
@@ -48,6 +51,23 @@ function sanitizeFacts(raw: unknown): AdaptiveStats | null {
   return out
 }
 
+/** Keeps only well-formed `bank:` keys, newest last, capped to the window. */
+function sanitizeRecentBankKeys(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    return []
+  }
+  const out: string[] = []
+  for (const entry of raw) {
+    if (typeof entry !== 'string' || !entry.startsWith('bank:')) {
+      continue
+    }
+    if (!out.includes(entry)) {
+      out.push(entry)
+    }
+  }
+  return out.slice(-bankRecencyWindow)
+}
+
 function parseEnvelope(raw: string | null): EduStatsEnvelope | null {
   if (!raw) return null
   try {
@@ -63,16 +83,38 @@ function parseEnvelope(raw: string | null): EduStatsEnvelope | null {
     if (facts === null) {
       return null
     }
-    return { version: EDU_STATS_SCHEMA_VERSION, facts }
+    return {
+      version: EDU_STATS_SCHEMA_VERSION,
+      facts,
+      recentBankKeys: sanitizeRecentBankKeys(obj.recentBankKeys),
+    }
   } catch {
     return null
   }
 }
 
+function readEnvelope(): EduStatsEnvelope | null {
+  return parseEnvelope(localStorage.getItem(EDU_STATS_KEY))
+}
+
+function writeEnvelope(envelope: EduStatsEnvelope): 'ok' | 'quota' {
+  try {
+    localStorage.setItem(EDU_STATS_KEY, JSON.stringify(envelope))
+    return 'ok'
+  } catch (e) {
+    if (isQuotaError(e)) return 'quota'
+    throw e
+  }
+}
+
 /** Returns `{}` on missing, corrupt, wrong-version, or malformed facts. */
 export function loadAdaptiveStats(): AdaptiveStats {
-  const envelope = parseEnvelope(localStorage.getItem(EDU_STATS_KEY))
-  return envelope?.facts ?? {}
+  return readEnvelope()?.facts ?? {}
+}
+
+/** Bank fact keys asked recently, oldest first. */
+export function loadRecentBankFactKeys(): string[] {
+  return readEnvelope()?.recentBankKeys ?? []
 }
 
 /** Pure: increments the target fact counter without mutating `stats`. */
@@ -92,17 +134,28 @@ export function recordAttempt(
 }
 
 export function persistAdaptiveStats(stats: AdaptiveStats): 'ok' | 'quota' {
-  const envelope: EduStatsEnvelope = {
+  return writeEnvelope({
     version: EDU_STATS_SCHEMA_VERSION,
     facts: stats,
-  }
-  try {
-    localStorage.setItem(EDU_STATS_KEY, JSON.stringify(envelope))
-    return 'ok'
-  } catch (e) {
-    if (isQuotaError(e)) return 'quota'
-    throw e
-  }
+    recentBankKeys: loadRecentBankFactKeys(),
+  })
+}
+
+/**
+ * Moves a bank question to the front of the recency window, evicting the
+ * oldest key once the window is full. Facts are preserved untouched.
+ */
+export function rememberBankFactKey(factKey: string): 'ok' | 'quota' {
+  const envelope = readEnvelope()
+  const previous = envelope?.recentBankKeys ?? []
+  const next = [...previous.filter((key) => key !== factKey), factKey].slice(
+    -bankRecencyWindow,
+  )
+  return writeEnvelope({
+    version: EDU_STATS_SCHEMA_VERSION,
+    facts: envelope?.facts ?? {},
+    recentBankKeys: next,
+  })
 }
 
 /** Removes only EDU_STATS_KEY (adaptive progress). Never touches poke-cache or save. */

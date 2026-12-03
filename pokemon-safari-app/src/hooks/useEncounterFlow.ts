@@ -12,8 +12,10 @@ import { WORLD_SEED } from '@/data/worldConfig'
 import { computeCatchChance, rollCapture } from '@/game/capture'
 import {
   loadAdaptiveStats,
+  loadRecentBankFactKeys,
   persistAdaptiveStats,
   recordAttempt,
+  rememberBankFactKey,
 } from '@/game/education/adaptiveStore'
 import { captureBonusFor, validateAnswer } from '@/game/education/answerValidator'
 import { loadMathEducationSettings } from '@/game/education/mathSettings'
@@ -29,6 +31,7 @@ import { useDexStore } from '@/store/dexStore'
 import { useEncounterStore } from '@/store/encounterStore'
 import { useExploreStore } from '@/store/exploreStore'
 import { useProgressStore } from '@/store/progressStore'
+import type { EducationQuestion } from '@/game/education/questionTypes'
 import type { EncounterEducationOutcome } from '@/types/encounter'
 import { getDefaultRng, type Rng } from '@/utils/rng'
 
@@ -84,6 +87,13 @@ function buildFeedbackMessage(ok: boolean, rng: Rng): string {
   return line
 }
 
+/** Bank subjects join the recency window; math and spelling do not. */
+function rememberBankQuestion(question: EducationQuestion): void {
+  if (question.category === 'science' || question.category === 'world') {
+    rememberBankFactKey(question.factKey)
+  }
+}
+
 function doAdvanceFromAppear(rng: Rng): void {
   const state = useEncounterStore.getState()
   if (state.stage !== 'appear') return
@@ -102,8 +112,10 @@ function doAdvanceFromAppear(rng: Rng): void {
       mathSettings,
       subjects: settings.subjects,
       questionLevel: settings.questionLevel,
+      recentBankFactKeys: loadRecentBankFactKeys(),
     },
   )
+  rememberBankQuestion(question)
   useEncounterStore.getState().askQuestion(question)
 }
 
@@ -135,9 +147,11 @@ function doReplaceSpellingWithMath(rng: Rng): void {
             mathSettings: loadMathEducationSettings(),
             subjects: settings.subjects,
             questionLevel: settings.questionLevel,
+            recentBankFactKeys: loadRecentBankFactKeys(),
           },
         )
       : question
+  rememberBankQuestion(next)
   useEncounterStore.getState().askQuestion(next)
 }
 

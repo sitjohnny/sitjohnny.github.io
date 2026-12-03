@@ -9,6 +9,6 @@ No design decisions remain. The prototype is approved; the [Forest Warden slice 
 
 Remaining work is not design:
 
-- Review the 120-question bank for accuracy and reading level.
+- Review the 240-question bank for accuracy and reading level.
 - Playtest the balance values (`incorrectMultiplier`, type weight, duel hearts).
 - Audit each imported asset's credit and edit terms.
