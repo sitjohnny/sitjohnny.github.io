@@ -29,7 +29,7 @@ Catalog of maintained design knowledge for Pokémon Safari. Read this first.
 
 ## Prototypes
 
-- [Prototypes](prototypes/README.md) — throwaway studies, served locally; currently Forest Duel (Fern Warden Duel with team builder), Forest Trailhead (Trail Button is the kept Warden discovery treatment; older variants remain for comparison), Forest Field Quests (three quest-board treatments, on hold), and Habitats and Biomes (the Trails direction: paths through pocket habitats, with tile-biased encounters, a wrong-answer flee, a three-band Poké Ball catch, a stamped trail record, and a lock-aware trail pass).
+- [Prototypes](prototypes/README.md) — throwaway studies, served locally; only studies cited as a reference source are versioned. Versioned: Forest Duel (Fern Warden Duel with team builder) and Habitats and Biomes (the Trails direction: paths through pocket habitats, with tile-biased encounters, a wrong-answer flee, a three-band Poké Ball catch, a stamped trail record, and a lock-aware trail pass). Local-only, absent from a clone: Forest Trailhead (Trail Button is the kept Warden discovery treatment; older variants remain for comparison) and Forest Field Quests (three quest-board treatments, on hold).
 
 ## Sources
 

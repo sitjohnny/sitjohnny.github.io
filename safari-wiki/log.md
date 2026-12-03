@@ -268,3 +268,11 @@ Append-only history. Newest entries at the bottom.
 - The pass fits without internal scrolling at both sizes; the tag's `aria-haspopup`/`aria-expanded`/`aria-controls` and the dialog's `aria-labelledby` are intact; `node --check` and the console are clean.
 - Removed the CSS left behind by three retired treatments: the three-button biome switch, the intermediate wild-encounter card (and its `encounter-in` keyframes and reduced-motion block), and the prototype picker. No class in the stylesheet is now unreferenced.
 - The study is gitignored, so this entry is the durable record; the spec status is `implemented`.
+
+## [2026-12-03] decision | Prototype versioning follows citation
+
+- Settled how `safari-wiki/prototypes/` is versioned. The folder stays ignored, but the studies a tracked page, spec, or ADR cites as a reference source are now named exceptions in `.gitignore` instead of surviving through undisclosed `git add -f`: Forest Duel and Habitats and Biomes. That matches `prototypes/README.md`'s existing rule that a study can be deleted unless a page links to it.
+- Forest Trailhead and Forest Field Quests stay local; they are about 13 MB together, mostly screenshot variants, and no doc links to either folder.
+- Inside a versioned study, the HTML, JS, CSS, and referenced assets are committed. Loose screenshots and spare sprites stay local; an image is force-added only once the study or a doc references it, the one `-f` the policy now allows.
+- Updated the new Versioning section in `prototypes/README.md` and the Prototypes entry in `index.md`, which now labels both local-only studies as absent from a clone. This supersedes the previous entry's "the study is gitignored": Habitats and Biomes is tracked.
+- Verified: `git check-ignore` ignores Forest Trailhead, Forest Field Quests, and loose images inside the two versioned studies, while `README.md`, both study pages, and the cited shots remain commit-able; no tracked file is ignored; 69 tracked prototype files are unchanged; doc links resolve; working tree shows only the three edited files.

@@ -17,7 +17,28 @@ framework, no tests. When a study is accepted, the decision is written up in
 `pages/`, and a spec follows in `specs/`; the study folder can then be deleted
 unless the page links to it as a reference.
 
-The Forest Trailhead study embeds the live game rather than a mock scene. Start
+## Versioning
+
+Studies are throwaway, so `safari-wiki/prototypes/*` is gitignored and a study
+lives only on the machine that made it. The exception is a study that a
+tracked wiki page, spec, or ADR cites as a reference source: that one folder is
+named as a `!` line in `.gitignore` and committed, so its code and referenced
+assets are part of the repo.
+
+Versioned: **Forest Duel** and **Habitats and Biomes**. Local-only, so absent
+from a fresh clone: **Forest Trailhead** and **Forest Field Quests**.
+
+A new study needs no `git add -f`. It stays ignored until a doc cites it, at
+which point add `!safari-wiki/prototypes/<study>/` to `.gitignore`.
+
+Inside a versioned study, the HTML, JS, CSS, and referenced assets are
+committed. Loose images are not: screenshot sweeps and spare sprites stay
+local. An image joins the repo with `git add -f` only once the study or a doc
+references it; an explicit `git add` on an ignored path fails rather than
+skipping silently, which is the cue to reach for `-f`. That is the one place
+the policy allows a force-add.
+
+The Forest Trailhead study (local-only, not versioned) embeds the live game rather than a mock scene. Start
 the app on port 5175 before opening the study:
 
 ```sh
@@ -33,8 +54,8 @@ progress, not the live game's Dex.
 The Trail Button is the kept discovery treatment. The earlier Field Note,
 Trail Sign, and Trail Pass remain in the picker for reference only. The pre-duel card and caught-team builder are sized for the study, not the production app.
 
-The Forest Field Quests study compares three quest-board treatments behind
-the shared picker: Ledger, Map, and Deck. It is a design study; no spec follows
+The Forest Field Quests study (local-only, not versioned) compares three
+quest-board treatments behind the shared picker: Ledger, Map, and Deck. It is a design study; no spec follows
 until a direction is picked. Direction is on hold while the world study is open.
 
 The Habitats and Biomes study is now the **Trails** direction: a warped path

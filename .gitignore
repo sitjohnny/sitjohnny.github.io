@@ -10,4 +10,19 @@ node_modules/
 .serena
 .claude/
 .scratch/
-safari-wiki/prototypes
+
+# Design studies: throwaway, so they stay on the machine that made them. A
+# study is versioned only when a tracked wiki page, spec, or ADR cites it as a
+# reference source; that folder gets a ! line below. Do not use `git add -f`
+# for a new study — add the folder here instead. See
+# safari-wiki/prototypes/README.md.
+safari-wiki/prototypes/*
+!safari-wiki/prototypes/README.md
+!safari-wiki/prototypes/forest-duel/
+!safari-wiki/prototypes/world-habitats/
+
+# Loose images inside a versioned study are scratch: screenshot sweeps and
+# spare sprites. Commit one with `git add -f` only once a study or doc
+# references it.
+safari-wiki/prototypes/*/*.png
+safari-wiki/prototypes/*/assets/*.png
