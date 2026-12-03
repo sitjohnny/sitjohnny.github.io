@@ -384,3 +384,24 @@ Append-only history. Newest entries at the bottom.
 - The ball sway and the caught/flee/recap screens stretched to the viewport (`height: calc(100dvh - 40px)`, capped at 820px) while the appear, question, and timing steps were paper cards, so the overlay jumped to near full screen when the ball came out and shrank back after.
 - The scene shell now uses the same paper card as `.gba-dialog`: 2px border, 8px radius, the same offset shadow, and content-driven height. Inside it, the clearing behaves like the card's stage (240px minimum for the artwork, name, and badges) and the sheet is the card body with a top rule instead of a floating panel with its own border.
 - Kept the type-tinted clearing and the ball sway; only the footprint changed. Verified by measuring representative markup in the running app at 390×844: all three shells 358px wide with the same frame, timing card 414px tall, caught card 400px, throw card 328px (previously ~804px).
+
+## [2026-12-03] change | The Forest's grass patches come back from main
+
+- The Forest map read as one dark-green field instead of separate patches: `updates to biomes` had replaced `grass.png` with the FRLG tuft mirrored over a darkened ground so blades filled the whole 16×16 tile.
+- Restored the tile from `main`, where the tuft sits as distinct clumps on the lighter ground, and moved `grass.png` back into the original-art rows of `tiles/ATTRIBUTION.md` and `credits.ts`. No tile uses the tuft now.
+- Only the Forest tile changed: the Lake water and Mountain grass variants keep their own art.
+
+## [2026-12-03] change | The Forest grows trees, stumps, flowers, and reeds only
+
+- Forest props come from the pocket pools, and two reads did not belong on a green trail: the canopy pool mixed in the icy moss rock, and woodland mixed in the red and brown mushrooms, so rocks and mushrooms appeared between the trees as if they were Mountain dressing.
+- The Forest pools are now wetland (reed, pale flower, tree), meadow (red, blue, and white flowers), woodland (stump, tree), and canopy (tree). Density is unchanged, so the same tiles carry props; only the choices shrank. The Lake shore and the Mountain's own rock-and-pine set are untouched.
+
+## [2026-12-03] change | The Forest drops the stump prop
+
+- The stump (brown cut trunk with green sprigs on top) read as a weed patch sitting on the grass, so the Forest's woodland pool now places trees only; canopy was already trees only.
+- Forest props are now trees, wildflowers, and reeds, plus the trailhead post and sign. Density is unchanged; the Lake shore and the Mountain set are untouched, and the stump art stays in the asset set unused.
+
+## [2026-12-03] change | No reeds on the Lake or Forest, and the Mountain pines carry snow
+
+- The reed clump read as an odd green tuft on both trails, so it is out of the Forest's wetland pool and out of the Lake's fixed prop set and shore set. The Lake shore now grows only pale flowers, which still soften the water's tile-step edge.
+- The Mountain pines were the same summer-green sprite as a Forest tree. `pine.png` is the same FireRed/LeafGreen pine recoloured through a snow ramp (white and ice highlights, cold greens, trunk untouched), so the trail reads as snow-covered rather than green with grey rocks around it.

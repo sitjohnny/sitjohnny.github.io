@@ -78,6 +78,7 @@ export const ASSET_CREDITS: readonly AssetCredit[] = [
   {
     asset: 'Terrain tiles',
     files: [
+      'src/assets/tiles/grass.png',
       'src/assets/tiles/ground.png',
       'src/assets/tiles/obstacle.png',
       'src/assets/tiles/ground-mountain.png',
@@ -92,7 +93,6 @@ export const ASSET_CREDITS: readonly AssetCredit[] = [
   {
     asset: 'Pokémon FireRed/LeafGreen overworld props and tile sprites',
     files: [
-      'src/assets/tiles/grass.png',
       'src/assets/tiles/obstacle-lake.png',
       'src/assets/tiles/obstacle-mountain.png',
       'src/assets/decor/tree.png',
@@ -110,7 +110,7 @@ export const ASSET_CREDITS: readonly AssetCredit[] = [
     sourceUrl: 'https://www.spriters-resource.com/game_boy_advance/pokemonfireredleafgreen/asset/3870/',
     terms: 'Pokémon © Nintendo/Creatures/GAME FREAK; non-commercial fan use recorded under ADR 0005',
     edits:
-      'Keyed the magenta sheet background and cropped each sprite, composited the tall-grass tuft across a whole tile and two rocks into terrain tiles, tinted one mushroom and the snow rock',
+      'Keyed the magenta sheet background and cropped each sprite, composited two rocks into terrain tiles, tinted one mushroom and the snow rock, and recoloured the pine through a snow ramp',
     creditText:
       'Pokémon FireRed/LeafGreen overworld props and tile sprites — © Nintendo / Creatures Inc. / GAME FREAK inc.; sheet 3870 from The Spriters Resource (ripped by Hoeloe).',
   },

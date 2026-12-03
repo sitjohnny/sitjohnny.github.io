@@ -53,8 +53,8 @@ export function decorAt(
   // In the Lake the grass slot is open water; land props belong on the bank.
   if (biome === 'lake' && tile === 'grass') return null
 
-  // Lake shore: the sand ring beside water grows reeds and pale flowers, which
-  // softens the tile-step edge of the water body.
+  // Lake shore: the sand ring beside water grows pale flowers, which settle the
+  // tile-step edge of the water body.
   const shore =
     biome === 'lake' &&
     tile === 'ground' &&
@@ -71,7 +71,7 @@ export function decorAt(
   if (hashTile(seed ^ DENSITY_SEED, x, y) >= density) return null
 
   const choices: readonly DecorId[] = shore
-    ? ['reed', 'flower-white']
+    ? ['flower-white']
     : fixed
       ? fixed.choices
       : pocketDecor[pocket]

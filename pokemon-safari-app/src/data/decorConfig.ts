@@ -27,10 +27,10 @@ export const solidDecor: ReadonlySet<DecorId> = new Set<DecorId>([
 ])
 
 export const pocketDecor: Record<PocketId, readonly DecorId[]> = {
-  wetland: ['reed', 'flower-white', 'tree'],
+  wetland: ['flower-white', 'tree'],
   meadow: ['flower-red', 'flower-blue', 'flower-white'],
-  woodland: ['stump', 'mushroom-red', 'mushroom-brown', 'tree'],
-  canopy: ['tree', 'moss-rock', 'mushroom-brown'],
+  woodland: ['tree'],
+  canopy: ['tree'],
 }
 
 export const decorDensity: Record<PocketId, number> = {

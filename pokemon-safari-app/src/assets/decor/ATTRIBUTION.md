@@ -15,7 +15,7 @@ without rescaling.
 | Asset | File | Edits |
 | --- | --- | --- |
 | Tree | `tree.png` | Keyed background, cropped |
-| Pine | `pine.png` | Keyed background, cropped |
+| Pine | `pine.png` | Keyed background, cropped, then recoloured through a snow ramp so the Mountain's pines carry snow |
 | Moss rock | `moss-rock.png` | Keyed background, cropped |
 | Snow rock | `snow-rock.png` | Keyed, cropped, tinted cool grey |
 | Red flower | `flower-red.png` | Keyed background, cropped |

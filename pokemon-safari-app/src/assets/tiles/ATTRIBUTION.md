@@ -1,9 +1,8 @@
 # Tile assets attribution
 
-Terrain fields are original project art (CC0-1.0). Five tiles use Pokémon
-FireRed/LeafGreen art: the Forest encounter patch fills a whole 16×16 tile with
-the FRLG tall-grass tuft, the Lake ground is the FRLG sand tile, the Lake water
-is the FRLG open-water tile, and the Lake and Mountain obstacle tiles use FRLG
+Terrain fields are original project art (CC0-1.0). Four tiles use Pokémon
+FireRed/LeafGreen art: the Lake ground is the FRLG sand tile, the Lake water is
+the FRLG open-water tile, and the Lake and Mountain obstacle tiles use FRLG
 rocks. The ripped sprites are recorded here, in `credits.ts`, and in
 `safari-wiki/ASSET-SOURCES.md` under ADR 0005.
 
@@ -11,19 +10,18 @@ rocks. The ripped sprites are recorded here, in `credits.ts`, and in
 
 | File | Artist | Terms | Edits |
 |------|--------|-------|-------|
-| `ground.png`, `obstacle.png` | Project contributors | CC0-1.0 | None |
+| `grass.png`, `ground.png`, `obstacle.png` | Project contributors | CC0-1.0 | None |
 | `ground-mountain.png`, `grass-mountain.png` | Project contributors | CC0-1.0 | None |
 
 ## Pokémon FireRed/LeafGreen sprites composited into tiles
 
-Props, the tall-grass tuft, and the rocks come from
+Props and the rocks come from
 [sheet 3870](https://www.spriters-resource.com/game_boy_advance/pokemonfireredleafgreen/asset/3870/)
 ("Ripped by Hoeloe — No Credit Needed"). Sprites are keyed off the sheet's
 magenta background and cropped to their opaque bounds.
 
 | File | Sprite | Edits |
 |------|--------|-------|
-| `grass.png` | Tall-grass tuft (16×8) | Darkened project ground + the tuft in both halves, the lower row shifted 8px, so blades fill the tile |
 | `obstacle-lake.png` | Grey rock cluster | FRLG sand + rock resized to 13×12 |
 | `obstacle-mountain.png` | Grey boulder | Project rock ground + boulder |
 

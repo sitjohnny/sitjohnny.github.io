@@ -63,7 +63,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     },
     signatureTypes: ['water', 'grass', 'flying', 'bug'],
     signatureWeight: 6,
-    decor: { density: 0.14, choices: ['reed', 'flower-white', 'tree'] },
+    decor: { density: 0.14, choices: ['flower-white', 'tree'] },
   },
   mountain: {
     id: 'mountain',
